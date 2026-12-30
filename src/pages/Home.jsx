@@ -5,8 +5,8 @@ import Icon, { categoryIcon } from '../components/Icons.jsx'
 import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
 
 const FEATURES = [
-  ['truck', 'ارسال سریع', 'تحویل به سراسر کشور'],
-  ['shield', 'ضمانت اصالت', 'کالای اصل با گارانتی'],
+  ['truck', 'ارسال مطمئن', 'بسته‌بندی ایمن برای آثار شکستنی'],
+  ['shield', 'اصالت اثر', 'کار دست هنرمندان ایرانی'],
   ['wallet', 'پرداخت امن', 'از طریق درگاه بانکی'],
   ['headset', 'پشتیبانی', 'پاسخ‌گویی هر روز هفته'],
 ]
@@ -26,9 +26,9 @@ export default function Home({ categories }) {
     <>
       <section className="hero">
         <div className="hero-text">
-          <span className="hero-kicker">تازه‌ترین کالاها رسید</span>
-          <h1>هر چه لازم دارید،<br />یک‌جا و با خیال راحت</h1>
-          <p>موبایل، لپ‌تاپ، لوازم جانبی و لوازم خانه؛ با ضمانت اصالت و ارسال به سراسر کشور.</p>
+          <span className="hero-kicker">هنر دست ایرانی</span>
+          <h1>صنایع دستی اصیل،<br />مستقیم از کارگاه هنرمند</h1>
+          <p>سفال لالجین، خاتم اصفهان، گلیم قشقایی، مس زنجان و ترمه‌ی یزد؛ با ارسال مطمئن به سراسر کشور.</p>
           <div className="hero-cta">
             <Link to="/products" className="btn btn-lg btn-white">
               مشاهده‌ی محصولات <Icon name="arrow" size={18} />
@@ -37,9 +37,9 @@ export default function Home({ categories }) {
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
-          <span className="hero-tile t1"><Icon name="laptop" size={64} /></span>
-          <span className="hero-tile t2"><Icon name="mobile" size={48} /></span>
-          <span className="hero-tile t3"><Icon name="accessories" size={48} /></span>
+          <span className="hero-tile t1"><Icon name="pottery" size={72} /></span>
+          <span className="hero-tile t2"><Icon name="carpet" size={48} /></span>
+          <span className="hero-tile t3"><Icon name="metal" size={48} /></span>
         </div>
       </section>
 
@@ -60,7 +60,7 @@ export default function Home({ categories }) {
       </div>
       <div className="cat-grid">
         {categories.map((c, i) => (
-          <Link key={c.id} to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 4}`}>
+          <Link key={c.id} to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 5}`}>
             <Icon name={categoryIcon(c.slug)} size={40} />
             <strong>{c.name}</strong>
             <span>{c.products_count.toLocaleString('fa-IR')} کالا</span>
@@ -70,7 +70,7 @@ export default function Home({ categories }) {
       </div>
 
       <div className="section-head">
-        <h2>جدیدترین محصولات</h2>
+        <h2>تازه‌ترین آثار</h2>
         <Link to="/products" className="more">مشاهده‌ی همه <Icon name="arrow" size={16} /></Link>
       </div>
       {error && <p className="alert error">{error}</p>}

@@ -35,8 +35,8 @@ function Header({ categories }) {
     <header className="header">
       <div className="container header-top">
         <Link to="/" className="brand">
-          <span className="brand-mark"><Icon name="cart" size={22} /></span>
-          فروشگاه
+          <span className="brand-mark"><Icon name="pottery" size={22} /></span>
+          صنایع دستی
         </Link>
 
         <form className="search" onSubmit={search} role="search">
@@ -88,10 +88,10 @@ function Footer({ categories }) {
       <div className="container footer-grid">
         <div>
           <div className="brand">
-            <span className="brand-mark"><Icon name="cart" size={22} /></span>
-            فروشگاه
+            <span className="brand-mark"><Icon name="pottery" size={22} /></span>
+            صنایع دستی
           </div>
-          <p>خرید آسان کالای دیجیتال و لوازم خانه، با ارسال به سراسر کشور.</p>
+          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با ارسال به سراسر کشور.</p>
         </div>
         <div>
           <h4>دسته‌بندی‌ها</h4>
@@ -104,7 +104,7 @@ function Footer({ categories }) {
           <Link to="/login">ورود به حساب</Link>
         </div>
       </div>
-      <div className="container footer-bottom">فروشگاه نمونه — ساخته‌شده با لاراول و ری‌اکت</div>
+      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت</div>
     </footer>
   )
 }

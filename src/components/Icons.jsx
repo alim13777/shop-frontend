@@ -7,10 +7,12 @@ const PATHS = {
   shield: 'M12 3 5 6v5c0 4.5 2.9 8.3 7 10 4.1-1.7 7-5.5 7-10V6l-7-3Zm-3 9 2 2 4-4',
   headset: 'M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v5H5a1 1 0 0 1-1-1v-4Zm16 0h-3v5h2a1 1 0 0 0 1-1v-4Zm-3 5c0 1.7-2 3-5 3',
   wallet: 'M4 7a2 2 0 0 1 2-2h11v3M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H6a2 2 0 0 1-2-1Zm12 6.5h.01',
-  mobile: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 15h2',
-  laptop: 'M5 6a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9H5V6Zm-2 12h18M10 18h4',
-  accessories: 'M5 14v-2a7 7 0 0 1 14 0v2M5 14h2.5v5H6a1 1 0 0 1-1-1v-4Zm14 0h-2.5v5H18a1 1 0 0 0 1-1v-4Z',
-  home: 'm4 11 8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
+  // دسته‌های صنایع دستی: کوزه، فرش، جعبه‌ی خاتم، کتری مسی، پارچه
+  pottery: 'M9 3h6M10 3v3c-3 2-4 5-4 8 0 4 2.5 7 6 7s6-3 6-7c0-3-1-6-4-8V3M6.5 12h11',
+  carpet: 'M5 5h14v14H5zM8 5V3M12 5V3M16 5V3M8 21v-2M12 21v-2M16 21v-2M12 9l3 3-3 3-3-3 3-3Z',
+  wood: 'M4 9h16v10H4zM4 9l2-4h12l2 4M12 11.5l2.5 2.5-2.5 2.5L9.5 14l2.500-2.500Z',
+  metal: 'M7 10h10l-1 8a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2l-1-8Zm-1 0h12M10 10V8a2 2 0 0 1 4 0v2M17 12c2 0 3 1 3 2.5S19 17 16.500 17M7 13l-3-2',
+  textile: 'M4 6c3-2 5 2 8 0s5-2 8 0v12c-3-2-5 2-8 0s-5-2-8 0V6ZM4 12c3-2 5 2 8 0s5-2 8 0',
   box: 'm12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9',
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
@@ -20,7 +22,7 @@ const PATHS = {
   check: 'm5 12 4.5 4.5L19 7',
 }
 
-const CATEGORY_ICONS = ['mobile', 'laptop', 'accessories', 'home']
+const CATEGORY_ICONS = ['pottery', 'carpet', 'wood', 'metal', 'textile']
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const categoryIcon = (slug) => (CATEGORY_ICONS.includes(slug) ? slug : 'box')

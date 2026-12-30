@@ -40,8 +40,8 @@ export default function ProductDetail() {
           <h1>{product.name}</h1>
           <p className="detail-desc">{product.description}</p>
           <ul className="perks">
-            <li><Icon name="shield" size={18} />ضمانت اصالت و سلامت کالا</li>
-            <li><Icon name="truck" size={18} />ارسال به سراسر کشور</li>
+            <li><Icon name="shield" size={18} />کار دست هنرمند ایرانی با ضمانت اصالت</li>
+            <li><Icon name="truck" size={18} />بسته‌بندی ایمن و ارسال به سراسر کشور</li>
           </ul>
         </div>
 

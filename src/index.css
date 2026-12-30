@@ -5,10 +5,11 @@
   --text: #2b2942;
   --muted: #7a7891;
   --border: #e9e8f1;
-  --primary: #5b3df5;
-  --primary-dark: #4527d6;
-  --primary-soft: #efecff;
-  --accent: #ff7a45;
+  /* فیروزه‌ای و آجری، رنگ‌های آشنای کاشی و سفال ایرانی */
+  --primary: #0d7f8c;
+  --primary-dark: #0a6470;
+  --primary-soft: #e1f4f5;
+  --accent: #c8553d;
   --danger: #e11d48;
   --success: #0f9f6e;
   --radius: 18px;
@@ -32,7 +33,7 @@ h2 { font-size: 1.25rem; font-weight: 800; margin: 0; }
 h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
 .icon { flex-shrink: 0; }
 
-.container { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 1.25rem; }
+.container { width: 100%; padding: 0 clamp(1rem, 2.5vw, 2.5rem); }
 .main { flex: 1; padding-top: 1.75rem; padding-bottom: 4rem; }
 .center { text-align: center; padding: 3rem 0; }
 .muted { color: var(--muted); }
@@ -47,7 +48,7 @@ h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
 .header { background: var(--surface); box-shadow: 0 1px 0 var(--border), 0 8px 24px -18px rgb(22 19 45 / 30%); position: sticky; top: 0; z-index: 20; }
 .header-top { display: flex; align-items: center; gap: 1.5rem; height: 76px; }
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 1.35rem; font-weight: 900; color: var(--ink); }
-.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--primary), #9b5cff); box-shadow: 0 6px 14px -6px var(--primary); }
+.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--primary), #2fbcb6); box-shadow: 0 6px 14px -6px var(--primary); }
 .search { flex: 1; max-width: 560px; display: flex; align-items: center; gap: 0.6rem; background: var(--bg); border: 1.5px solid transparent; border-radius: 14px; padding: 0 1rem; height: 48px; color: var(--muted); transition: 0.2s; }
 .search:focus-within { background: var(--surface); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
 .search input { flex: 1; border: 0; background: transparent; outline: 0; padding: 0; height: 100%; box-shadow: none; }
@@ -96,9 +97,9 @@ h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
   position: relative; overflow: hidden; display: flex; align-items: center; gap: 2rem;
   min-height: 340px; padding: 3rem 3.25rem; border-radius: 28px; color: #fff;
   background:
-    radial-gradient(circle at 12% 20%, rgb(255 122 69 / 55%), transparent 38%),
-    radial-gradient(circle at 85% 110%, rgb(155 92 255 / 80%), transparent 45%),
-    linear-gradient(120deg, #3a1fc4, #5b3df5 55%, #7c4dff);
+    radial-gradient(circle at 12% 20%, rgb(200 85 61 / 60%), transparent 38%),
+    radial-gradient(circle at 85% 110%, rgb(45 190 190 / 70%), transparent 45%),
+    linear-gradient(120deg, #073f4a, #0d7f8c 55%, #14a3a8);
 }
 .hero-text { flex: 1; position: relative; z-index: 1; }
 .hero-kicker { display: inline-block; font-size: 0.82rem; font-weight: 600; padding: 0.25rem 0.9rem; border-radius: 999px; background: rgb(255 255 255 / 16%); border: 1px solid rgb(255 255 255 / 28%); }
@@ -123,10 +124,11 @@ h3 { font-size: 1rem; font-weight: 700; margin: 1.5rem 0 0.75rem; }
 .section-head h2::before { content: ''; position: absolute; inset-inline-start: 0; top: 15%; height: 70%; width: 4px; border-radius: 4px; background: var(--accent); }
 .more { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; font-weight: 600; color: var(--primary); }
 
-.tone-0 { --tone: #5b3df5; --tone-bg: #efecff; }
-.tone-1 { --tone: #0e9f8f; --tone-bg: #e2f7f3; }
-.tone-2 { --tone: #e8590c; --tone-bg: #fff0e6; }
-.tone-3 { --tone: #d6336c; --tone-bg: #ffeaf2; }
+.tone-0 { --tone: #1f4e9c; --tone-bg: #e8effb; }
+.tone-1 { --tone: #0d7f8c; --tone-bg: #e1f4f5; }
+.tone-2 { --tone: #b4532a; --tone-bg: #fbeee4; }
+.tone-3 { --tone: #a3324b; --tone-bg: #fbe9ee; }
+.tone-4 { --tone: #8a6a14; --tone-bg: #f8f1dc; }
 
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
 .cat-card { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 1.4rem; border-radius: var(--radius); background: var(--tone-bg); color: var(--tone); transition: 0.2s; }

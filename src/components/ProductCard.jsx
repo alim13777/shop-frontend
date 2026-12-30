@@ -18,7 +18,7 @@ export function ProductImage({ product, iconSize = 72 }) {
     return <img className="product-img" src={product.image_url} alt={product.name} />
   }
   return (
-    <div className={`product-img tile tone-${(product.category_id || 0) % 4}`}>
+    <div className={`product-img tile tone-${(product.category_id || 0) % 5}`}>
       <Icon name={categoryIcon(product.category?.slug)} size={iconSize} />
     </div>
   )
