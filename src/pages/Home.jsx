@@ -41,15 +41,12 @@ function Slider() {
 
 export default function Home({ categories }) {
   const [latest, setLatest] = useState(null)
-  const [cheapest, setCheapest] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    Promise.all([api.get('/products'), api.get('/products', { params: { sort: 'price_asc' } })])
-      .then(([a, b]) => {
-        setLatest(a.data.data)
-        setCheapest(b.data.data.filter((p) => p.stock > 0).slice(0, 8))
-      })
+    api
+      .get('/products')
+      .then(({ data }) => setLatest(data.data))
       .catch((e) => setError(errorMessage(e)))
   }, [])
 
@@ -57,31 +54,7 @@ export default function Home({ categories }) {
     <>
       <Slider />
 
-      <div className="quick">
-        {categories.map((c) => (
-          <Link key={c.id} to={`/products?category=${c.slug}`} className={`tone-${c.id % 5}`}>
-            <span className="quick-icon"><Icon name={categoryIcon(c.slug)} size={26} /></span>
-            {c.name}
-          </Link>
-        ))}
-        <Link to="/products">
-          <span className="quick-icon"><Icon name="menu" size={26} /></span>
-          همه‌ی کالاها
-        </Link>
-      </div>
-
       {error && <p className="alert error">{error}</p>}
-
-      {cheapest?.length > 0 && (
-        <section className="special">
-          <div className="special-head">
-            <strong>خرید<br />به‌صرفه</strong>
-            <Icon name="percent" size={56} />
-            <Link to="/products?sort=price_asc">مشاهده‌ی همه <Icon name="chevron" size={16} /></Link>
-          </div>
-          {cheapest.map((p) => <ProductCard key={p.id} product={p} />)}
-        </section>
-      )}
 
       <h2 className="section-title">خرید بر اساس دسته‌بندی</h2>
       <div className="cat-grid">

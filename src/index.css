@@ -133,19 +133,6 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.6rem; }
 .dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 50%); cursor: pointer; transition: 0.2s; }
 .dots button.active { width: 22px; background: #fff; }
 
-.quick { display: flex; justify-content: center; flex-wrap: wrap; gap: clamp(1rem, 3vw, 3rem); padding: 1.5rem 0 0.5rem; }
-.quick a { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--ink); width: 84px; text-align: center; line-height: 1.7; }
-.quick-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--tone-bg, var(--line)); color: var(--tone, var(--text)); transition: transform 0.2s; }
-.quick a:hover .quick-icon { transform: translateY(-3px); }
-
-.special { display: flex; gap: 2px; background: var(--primary); border-radius: var(--radius-lg); padding: 1.25rem 0.75rem; margin-top: 1.25rem; overflow-x: auto; scrollbar-width: thin; }
-.special-head { flex: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; color: #fff; text-align: center; }
-.special-head strong { font-size: 1.5rem; font-weight: 900; line-height: 1.5; }
-.special-head a { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.86rem; }
-.special .product-card { flex: 0 0 182px; border: 0; }
-.special .product-card:first-of-type { border-radius: 0 var(--radius) var(--radius) 0; }
-.special .product-card:last-of-type { border-radius: var(--radius) 0 0 var(--radius); }
-
 .section-title { text-align: center; font-size: 1.3rem; margin: 2.25rem 0 1.25rem; }
 .tone-0 { --tone: #1f4e9c; --tone-bg: #e8effb; }
 .tone-1 { --tone: #0d7f8c; --tone-bg: #e1f4f5; }
