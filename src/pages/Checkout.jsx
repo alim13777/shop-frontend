@@ -9,7 +9,7 @@ const FIELDS = [
   ['recipient', 'نام گیرنده'],
   ['phone', 'شماره تماس'],
   ['province', 'استان'],
-  ['city', 'شهر'],
+  ['city', 'شهرستان'],
   ['postal_code', 'کد پستی'],
   ['address', 'نشانی کامل'],
 ]
@@ -18,6 +18,11 @@ export default function Checkout() {
   const { cart, loadCart, toast } = useShop()
   const navigate = useNavigate()
   const [addresses, setAddresses] = useState(null)
+  const [provinces, setProvinces] = useState({})
+
+  useEffect(() => {
+    api.get('/provinces').then(({ data }) => setProvinces(data)).catch(() => {})
+  }, [])
   const [selected, setSelected] = useState(null)
   const [form, setForm] = useState(EMPTY)
   const [error, setError] = useState('')
@@ -101,11 +106,24 @@ export default function Checkout() {
             {FIELDS.map(([key, label]) => (
               <label key={key}>
                 {label}
-                <input
-                  required
-                  value={form[key]}
-                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-                />
+                {key === 'province' ? (
+                  // با عوض شدن استان، شهرستان قبلی دیگر معتبر نیست و خالی می‌شود.
+                  <select required value={form.province} onChange={(e) => setForm({ ...form, province: e.target.value, city: '' })}>
+                    <option value="">انتخاب استان</option>
+                    {Object.keys(provinces).map((name) => <option key={name}>{name}</option>)}
+                  </select>
+                ) : key === 'city' ? (
+                  <select required disabled={!form.province} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })}>
+                    <option value="">{form.province ? 'انتخاب شهرستان' : 'اول استان را انتخاب کنید'}</option>
+                    {(provinces[form.province] || []).map((name) => <option key={name}>{name}</option>)}
+                  </select>
+                ) : (
+                  <input
+                    required
+                    value={form[key]}
+                    onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                  />
+                )}
               </label>
             ))}
             <button className="btn btn-ghost">ذخیره‌ی آدرس</button>

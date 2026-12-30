@@ -190,7 +190,122 @@ function OrdersTab({ onError }) {
   )) ?? <p className="muted">در حال بارگذاری…</p>
 }
 
-const TABS = [['products', 'محصولات'], ['categories', 'دسته‌بندی‌ها'], ['orders', 'سفارش‌ها']]
+function LocationsTab({ onError }) {
+  const [provinces, setProvinces] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
+  const [provinceName, setProvinceName] = useState('')
+  const [cityName, setCityName] = useState('')
+  const selected = provinces?.find((p) => p.id === selectedId) || null
+
+  const load = useCallback(
+    () => api.get('/admin/provinces')
+      .then(({ data }) => {
+        setProvinces(data)
+        setSelectedId((id) => (data.some((p) => p.id === id) ? id : data[0]?.id ?? null))
+      })
+      .catch((e) => onError(errorMessage(e))),
+    [onError],
+  )
+  useEffect(() => { load() }, [load])
+
+  const run = async (action) => {
+    onError('')
+    try {
+      const result = await action()
+      await load()
+      return result
+    } catch (err) {
+      onError(errorMessage(err))
+    }
+  }
+
+  const addProvince = async (e) => {
+    e.preventDefault()
+    const result = await run(() => api.post('/admin/provinces', { name: provinceName.trim() }))
+    if (result) {
+      setProvinceName('')
+      setSelectedId(result.data.id)
+    }
+  }
+
+  const addCity = async (e) => {
+    e.preventDefault()
+    if (await run(() => api.post(`/admin/provinces/${selected.id}/cities`, { name: cityName.trim() }))) setCityName('')
+  }
+
+  const rename = (label, current, url) => {
+    const name = window.prompt(`نام جدید ${label}:`, current)?.trim()
+    if (name && name !== current) run(() => api.put(url, { name }))
+  }
+
+  if (!provinces) return <p className="muted">در حال بارگذاری…</p>
+
+  return (
+    <div className="two-col">
+      <div className="card">
+        <div className="pad row">
+          <strong>
+            شهرستان‌های {selected ? `استان ${selected.name}` : '—'}
+            {selected && <span className="count">{selected.cities.length.toLocaleString('fa-IR')} مورد</span>}
+          </strong>
+          {selected && (
+            <form className="inline" onSubmit={addCity}>
+              <input required placeholder="نام شهرستان جدید" value={cityName} onChange={(e) => setCityName(e.target.value)} />
+              <button className="btn">افزودن شهرستان</button>
+            </form>
+          )}
+        </div>
+        <table className="table">
+          <tbody>
+            {selected?.cities.map((c) => (
+              <tr key={c.id}>
+                <td>{c.name}</td>
+                <td className="actions">
+                  <button className="btn btn-ghost" onClick={() => rename('شهرستان', c.name, `/admin/cities/${c.id}`)}>ویرایش</button>
+                  <button
+                    className="btn btn-danger"
+                    onClick={() => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`))}
+                  >حذف</button>
+                </td>
+              </tr>
+            ))}
+            {selected?.cities.length === 0 && <tr><td className="muted">هنوز شهرستانی ثبت نشده است.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card pad form">
+        <h2>استان‌ها <span className="count">{provinces.length.toLocaleString('fa-IR')} مورد</span></h2>
+        <label>انتخاب استان
+          <select value={selectedId ?? ''} onChange={(e) => setSelectedId(Number(e.target.value))}>
+            {provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+        {selected && (
+          <div className="actions">
+            <button className="btn btn-ghost" onClick={() => rename('استان', selected.name, `/admin/provinces/${selected.id}`)}>
+              ویرایش نام استان
+            </button>
+            <button
+              className="btn btn-danger"
+              onClick={() =>
+                window.confirm(`استان «${selected.name}» با ${selected.cities.length} شهرستانش حذف شود؟`) &&
+                run(() => api.delete(`/admin/provinces/${selected.id}`))}
+            >حذف استان</button>
+          </div>
+        )}
+        <form className="form" onSubmit={addProvince}>
+          <label>استان جدید
+            <input required placeholder="نام استان" value={provinceName} onChange={(e) => setProvinceName(e.target.value)} />
+          </label>
+          <button className="btn block">افزودن استان</button>
+        </form>
+      </div>
+    </div>
+  )
+}
+
+const TABS = [['products', 'محصولات'], ['categories', 'دسته‌بندی‌ها'], ['orders', 'سفارش‌ها'], ['locations', 'استان و شهرستان']]
 
 export default function Admin() {
   const [tab, setTab] = useState('products')
@@ -217,6 +332,7 @@ export default function Admin() {
       {tab === 'products' && <ProductsTab categories={categories} onError={setError} />}
       {tab === 'categories' && <CategoriesTab categories={categories} reload={loadCategories} onError={setError} />}
       {tab === 'orders' && <OrdersTab onError={setError} />}
+      {tab === 'locations' && <LocationsTab onError={setError} />}
     </>
   )
 }
