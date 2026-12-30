@@ -12,6 +12,7 @@ import { Login, Register } from './pages/Auth.jsx'
 import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
 import PaymentResult from './pages/PaymentResult.jsx'
+import Credits from './pages/Credits.jsx'
 
 const FEATURES = [
   ['truck', 'ارسال به سراسر کشور'],
@@ -147,7 +148,7 @@ function Footer({ categories }) {
           <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با بسته‌بندی ایمن و ارسال به سراسر کشور.</p>
         </div>
       </div>
-      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت</div>
+      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت · <Link to="/credits">منبع عکس‌ها</Link></div>
     </footer>
   )
 }
@@ -183,6 +184,7 @@ export default function App() {
           <Route path="/checkout" element={<Protected><Checkout /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
           <Route path="/payment/result" element={<PaymentResult />} />
+          <Route path="/credits" element={<Credits />} />
           <Route path="/admin" element={<Protected admin><Admin /></Protected>} />
           <Route path="*" element={<p className="center">صفحه پیدا نشد.</p>} />
         </Routes>
