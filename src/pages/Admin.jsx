@@ -4,10 +4,12 @@ import { useShop } from '../store.jsx'
 import Icon from '../components/Icons.jsx'
 import Reveal from '../components/Reveal.jsx'
 import DataTable from '../components/DataTable.jsx'
+import Modal, { useConfirm } from '../components/Modal.jsx'
 import { OrderCard } from './Orders.jsx'
 
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
 const EMPTY_CATEGORY = { id: null, name: '', slug: '' }
+const EMPTY_USER = { id: null, name: '', phone: '', password: '', is_admin: false }
 
 // سرور عکس بزرگ‌تر از ۲ مگابایت را نمی‌پذیرد؛ عکس‌های بزرگ (مثلاً عکس گوشی) پیش از ارسال
 // در مرورگر تا ضلع ۱۶۰۰ پیکسل کوچک و به JPEG تبدیل می‌شوند. اگر نشد، همان فایل اصلی برمی‌گردد.
@@ -31,26 +33,57 @@ async function shrinkImage(file, maxSide = 1600) {
   }
 }
 
-// بعد از زدن «ویرایش»، فرم را (که ممکن است زیر جدول باشد) جلوی چشم می‌آورد.
-const showForm = () => setTimeout(() => document.querySelector('.admin form.form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
+// دکمه‌ی «افزودن» بالای جدول‌ها
+const AddButton = ({ children, onClick }) => (
+  <button type="button" className="btn" onClick={onClick}><Icon name="plus" size={18} /> {children}</button>
+)
 
-function ProductsTab({ categories, onError }) {
-  const [products, setProducts] = useState(null)
-  const [form, setForm] = useState(EMPTY_PRODUCT)
-  const [image, setImage] = useState(null)
-  const [extras, setExtras] = useState([]) // عکس‌های بیشترِ تازه انتخاب‌شده که هنوز ذخیره نشده‌اند
+// پایین هر فرمِ داخل مودال: پیام خطا و دکمه‌های انصراف و ذخیره
+const FormFooter = ({ error, busy, submitText, onCancel }) => (
+  <>
+    {error && <p className="error">{error}</p>}
+    <div className="modal-actions">
+      <button type="button" className="btn btn-ghost" onClick={onCancel}>انصراف</button>
+      <button className="btn" disabled={busy}>{busy ? 'در حال ذخیره…' : submitText}</button>
+    </div>
+  </>
+)
 
-  // حذف یکی از عکس‌های بیشترِ ذخیره‌شده؛ بلافاصله روی سرور انجام می‌شود.
-  const removeImage = async (img) => {
-    if (!window.confirm('این عکس حذف شود؟')) return
+// وضعیت مشترک فرم‌های مودالی: form تهی یعنی مودال بسته است.
+function useModalForm() {
+  const [form, setForm] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const open = (values) => { setError(''); setForm(values) }
+  const close = useCallback(() => setForm(null), [])
+  // کار ذخیره را اجرا می‌کند؛ اگر خطا داد، پیام داخل همان مودال می‌ماند و مودال بسته نمی‌شود.
+  const submit = async (action) => {
+    setError('')
+    setBusy(true)
     try {
-      await api.delete(`/admin/product-images/${img.id}`)
-      setForm((f) => ({ ...f, images: f.images.filter((i) => i.id !== img.id) }))
-      load()
+      await action()
+      setForm(null)
+      return true
     } catch (err) {
-      onError(errorMessage(err))
+      setError(errorMessage(err))
+      return false
+    } finally {
+      setBusy(false)
     }
   }
+
+  return { form, setForm, error, busy, open, close, submit }
+}
+
+function ProductsTab({ categories, onError }) {
+  const { toast } = useShop()
+  const [products, setProducts] = useState(null)
+  const modal = useModalForm()
+  const { form, setForm } = modal
+  const [image, setImage] = useState(null)
+  const [extras, setExtras] = useState([]) // عکس‌های بیشترِ تازه انتخاب‌شده که هنوز ذخیره نشده‌اند
+  const [confirm, confirmModal] = useConfirm()
 
   const load = useCallback(
     () => api.get('/admin/products').then(({ data }) => setProducts(data)).catch((e) => onError(errorMessage(e))),
@@ -58,9 +91,14 @@ function ProductsTab({ categories, onError }) {
   )
   useEffect(() => { load() }, [load])
 
+  const open = (product) => {
+    setImage(null)
+    setExtras([])
+    modal.open({ ...EMPTY_PRODUCT, ...product })
+  }
+
   const save = async (e) => {
     e.preventDefault()
-    onError('')
     const body = new FormData()
     for (const key of ['name', 'category_id', 'price', 'stock', 'description']) body.append(key, form[key] ?? '')
     body.append('is_active', form.is_active ? '1' : '0')
@@ -68,22 +106,31 @@ function ProductsTab({ categories, onError }) {
     for (const file of extras) body.append('images[]', file)
     // PHP فایل را در درخواست PUT نمی‌خواند؛ برای ویرایش از POST با ‎_method استفاده می‌شود.
     if (form.id) body.append('_method', 'PUT')
+    const saved = await modal.submit(() => api.post(form.id ? `/admin/products/${form.id}` : '/admin/products', body))
+    if (saved) {
+      toast(form.id ? 'تغییرات محصول ذخیره شد' : 'محصول اضافه شد')
+      load()
+    }
+  }
+
+  const remove = async (product) => {
+    if (!(await confirm({ title: 'حذف محصول', text: `محصول «${product.name}» حذف شود؟`, note: 'عکس‌های آن هم حذف می‌شوند.' }))) return
+    onError('')
     try {
-      await api.post(form.id ? `/admin/products/${form.id}` : '/admin/products', body)
-      setForm(EMPTY_PRODUCT)
-      setImage(null)
-      setExtras([])
-      e.target.reset()
+      await api.delete(`/admin/products/${product.id}`)
+      toast('محصول حذف شد')
       load()
     } catch (err) {
       onError(errorMessage(err))
     }
   }
 
-  const remove = async (product) => {
-    if (!window.confirm(`«${product.name}» حذف شود؟`)) return
+  // حذف یکی از عکس‌های بیشترِ ذخیره‌شده؛ بلافاصله روی سرور انجام می‌شود.
+  const removeImage = async (img) => {
+    if (!(await confirm({ title: 'حذف عکس', text: 'این عکس از محصول حذف شود؟' }))) return
     try {
-      await api.delete(`/admin/products/${product.id}`)
+      await api.delete(`/admin/product-images/${img.id}`)
+      setForm((f) => f && { ...f, images: f.images.filter((i) => i.id !== img.id) })
       load()
     } catch (err) {
       onError(errorMessage(err))
@@ -93,13 +140,13 @@ function ProductsTab({ categories, onError }) {
   const field = (key) => ({ value: form[key] ?? '', onChange: (e) => setForm({ ...form, [key]: e.target.value }) })
 
   return (
-    <div className="two-col">
+    <>
       <DataTable
         title="محصولات"
         rows={products ?? []}
         loading={!products}
-        activeKey={form.id}
         emptyText="هنوز محصولی ثبت نشده است"
+        toolbar={<AddButton onClick={() => open(EMPTY_PRODUCT)}>محصول جدید</AddButton>}
         columns={[
           {
             key: 'name', label: 'نام', sortable: true,
@@ -122,118 +169,131 @@ function ProductsTab({ categories, onError }) {
           },
         ]}
         rowActions={[
-          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (p) => { setForm({ ...EMPTY_PRODUCT, ...p }); showForm() } },
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: open },
           { label: 'حذف', icon: 'trash', tone: 'danger', onAction: remove },
         ]}
       />
 
-      <form className="card pad form" onSubmit={save}>
-        <h2>{form.id ? 'ویرایش محصول' : 'محصول جدید'}</h2>
-        <label>نام<input required {...field('name')} /></label>
-        <label>دسته
-          <select required {...field('category_id')}>
-            <option value="">انتخاب کنید</option>
-            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-        </label>
-        <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
-        <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
-        <label>توضیحات<textarea rows="3" {...field('description')} /></label>
-        <label>تصویر اصلی
-          <input type="file" accept="image/*" onChange={async (e) => setImage(await shrinkImage(e.target.files[0] || null))} />
-        </label>
-        {(image || form.image_url) && (
-          <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر اصلی" />
-        )}
-        <label>عکس‌های بیشتر (می‌توانید چند فایل را با هم انتخاب کنید)
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={async (e) => setExtras(await Promise.all([...e.target.files].map((f) => shrinkImage(f))))}
-          />
-        </label>
-        {(form.images?.length > 0 || extras.length > 0) && (
-          <div className="form-gallery">
-            {form.images?.map((img) => (
-              <span key={img.id} className="form-thumb">
-                <img src={img.url} alt="" />
-                <button type="button" aria-label="حذف این عکس" onClick={() => removeImage(img)}><Icon name="trash" size={14} /></button>
-              </span>
-            ))}
-            {extras.map((file, i) => (
-              <span key={`${file.name}-${i}`} className="form-thumb new" title="هنوز ذخیره نشده">
-                <img src={URL.createObjectURL(file)} alt="" />
-              </span>
-            ))}
-          </div>
-        )}
-        <label className="radio">
-          <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
-          <span>نمایش در فروشگاه</span>
-        </label>
-        <button className="btn block">{form.id ? 'ذخیره‌ی تغییرات' : 'افزودن محصول'}</button>
-        {form.id && (
-          <button type="button" className="btn btn-ghost block" onClick={() => setForm(EMPTY_PRODUCT)}>انصراف</button>
-        )}
-      </form>
-    </div>
+      {form && (
+        <Modal title={form.id ? 'ویرایش محصول' : 'محصول جدید'} onClose={modal.close} size="lg">
+          <form className="form form-grid" onSubmit={save}>
+            <label className="span-2">نام<input required {...field('name')} /></label>
+            <label>دسته
+              <select required {...field('category_id')}>
+                <option value="">انتخاب کنید</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+            <label className="radio align-end">
+              <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+              <span>نمایش در فروشگاه</span>
+            </label>
+            <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
+            <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
+            <label className="span-2">توضیحات<textarea rows="3" {...field('description')} /></label>
+            <div>
+              <label>تصویر اصلی
+                <input type="file" accept="image/*" onChange={async (e) => setImage(await shrinkImage(e.target.files[0] || null))} />
+              </label>
+              {(image || form.image_url) && (
+                <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر اصلی" />
+              )}
+            </div>
+            <div>
+              <label>عکس‌های بیشتر (چند فایل با هم)
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={async (e) => setExtras(await Promise.all([...e.target.files].map((f) => shrinkImage(f))))}
+                />
+              </label>
+              {(form.images?.length > 0 || extras.length > 0) && (
+                <div className="form-gallery">
+                  {form.images?.map((img) => (
+                    <span key={img.id} className="form-thumb">
+                      <img src={img.url} alt="" />
+                      <button type="button" aria-label="حذف این عکس" onClick={() => removeImage(img)}><Icon name="trash" size={14} /></button>
+                    </span>
+                  ))}
+                  {extras.map((file, i) => (
+                    <span key={`${file.name}-${i}`} className="form-thumb new" title="هنوز ذخیره نشده">
+                      <img src={URL.createObjectURL(file)} alt="" />
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="span-2">
+              <FormFooter error={modal.error} busy={modal.busy} submitText={form.id ? 'ذخیره‌ی تغییرات' : 'افزودن محصول'} onCancel={modal.close} />
+            </div>
+          </form>
+        </Modal>
+      )}
+      {confirmModal}
+    </>
   )
 }
 
 function CategoriesTab({ categories, reload, onError }) {
-  const [form, setForm] = useState(EMPTY_CATEGORY)
+  const { toast } = useShop()
+  const modal = useModalForm()
+  const { form, setForm } = modal
+  const [confirm, confirmModal] = useConfirm()
 
-  const run = async (action) => {
+  const save = async (e) => {
+    e.preventDefault()
+    const body = { name: form.name, slug: form.slug }
+    const saved = await modal.submit(() => (form.id ? api.put(`/admin/categories/${form.id}`, body) : api.post('/admin/categories', body)))
+    if (saved) {
+      toast(form.id ? 'تغییرات دسته ذخیره شد' : 'دسته اضافه شد')
+      reload()
+    }
+  }
+
+  const remove = async (c) => {
+    if (!(await confirm({ title: 'حذف دسته', text: `دسته‌ی «${c.name}» حذف شود؟` }))) return
     onError('')
     try {
-      await action()
-      setForm(EMPTY_CATEGORY)
+      await api.delete(`/admin/categories/${c.id}`)
+      toast('دسته حذف شد')
       reload()
     } catch (err) {
       onError(errorMessage(err))
     }
   }
 
-  const save = (e) => {
-    e.preventDefault()
-    const body = { name: form.name, slug: form.slug }
-    run(() => (form.id ? api.put(`/admin/categories/${form.id}`, body) : api.post('/admin/categories', body)))
-  }
-
   return (
-    <div className="two-col">
+    <>
       <DataTable
         title="دسته‌بندی‌ها"
         rows={categories}
-        activeKey={form.id}
         emptyText="هنوز دسته‌ای ثبت نشده است"
+        toolbar={<AddButton onClick={() => modal.open(EMPTY_CATEGORY)}>دسته‌ی جدید</AddButton>}
         columns={[
           { key: 'name', label: 'نام', sortable: true },
           { key: 'slug', label: 'نامک', sortable: true, ltr: true },
           { key: 'products_count', label: 'تعداد محصول', sortable: true, render: (c) => c.products_count.toLocaleString('fa-IR') },
         ]}
         rowActions={[
-          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => { setForm(c); showForm() } },
-          {
-            label: 'حذف', icon: 'trash', tone: 'danger',
-            onAction: (c) => window.confirm(`«${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/categories/${c.id}`)),
-          },
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => modal.open({ id: c.id, name: c.name, slug: c.slug }) },
+          { label: 'حذف', icon: 'trash', tone: 'danger', onAction: remove },
         ]}
       />
 
-      <form className="card pad form" onSubmit={save}>
-        <h2>{form.id ? 'ویرایش دسته' : 'دسته‌ی جدید'}</h2>
-        <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-        <label>نامک (حروف کوچک انگلیسی، عدد و خط تیره)
-          <input required dir="ltr" pattern="[a-z0-9\-]+" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
-        </label>
-        <button className="btn block">{form.id ? 'ذخیره‌ی تغییرات' : 'افزودن دسته'}</button>
-        {form.id && (
-          <button type="button" className="btn btn-ghost block" onClick={() => setForm(EMPTY_CATEGORY)}>انصراف</button>
-        )}
-      </form>
-    </div>
+      {form && (
+        <Modal title={form.id ? 'ویرایش دسته' : 'دسته‌ی جدید'} onClose={modal.close}>
+          <form className="form" onSubmit={save}>
+            <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+            <label>نامک (حروف کوچک انگلیسی، عدد و خط تیره)
+              <input required dir="ltr" pattern="[a-z0-9\-]+" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} />
+            </label>
+            <FormFooter error={modal.error} busy={modal.busy} submitText={form.id ? 'ذخیره‌ی تغییرات' : 'افزودن دسته'} onCancel={modal.close} />
+          </form>
+        </Modal>
+      )}
+      {confirmModal}
+    </>
   )
 }
 
@@ -272,9 +332,13 @@ function OrdersTab({ onError }) {
 }
 
 function LocationsTab({ onError }) {
+  const { toast } = useShop()
   const [provinces, setProvinces] = useState(null)
   const [openId, setOpenId] = useState(null) // استانی که فهرست شهرستان‌هایش باز است؛ null یعنی جدول استان‌ها
-  const [name, setName] = useState('')
+  // فرم مودال: { kind: 'province' | 'city', id (در ویرایش), name }
+  const modal = useModalForm()
+  const { form, setForm } = modal
+  const [confirm, confirmModal] = useConfirm()
   const opened = provinces?.find((p) => p.id === openId) || null
 
   const load = useCallback(
@@ -283,46 +347,53 @@ function LocationsTab({ onError }) {
   )
   useEffect(() => { load() }, [load])
 
-  const run = async (action) => {
+  const label = form?.kind === 'city' ? 'شهرستان' : 'استان'
+
+  const save = async (e) => {
+    e.preventDefault()
+    const body = { name: form.name.trim() }
+    const request = form.id
+      ? () => api.put(form.kind === 'city' ? `/admin/cities/${form.id}` : `/admin/provinces/${form.id}`, body)
+      : () => api.post(form.kind === 'city' ? `/admin/provinces/${opened.id}/cities` : '/admin/provinces', body)
+    if (await modal.submit(request)) {
+      toast(form.id ? `نام ${label} تغییر کرد` : `${label} اضافه شد`)
+      load()
+    }
+  }
+
+  const remove = async (kind, item) => {
+    const isCity = kind === 'city'
+    const ok = await confirm({
+      title: isCity ? 'حذف شهرستان' : 'حذف استان',
+      text: `${isCity ? 'شهرستان' : 'استان'} «${item.name}» حذف شود؟`,
+      note: isCity ? null : `${item.cities.length.toLocaleString('fa-IR')} شهرستان این استان هم حذف می‌شود.`,
+    })
+    if (!ok) return
     onError('')
     try {
-      const result = await action()
-      await load()
-      return result
+      await api.delete(isCity ? `/admin/cities/${item.id}` : `/admin/provinces/${item.id}`)
+      toast(isCity ? 'شهرستان حذف شد' : 'استان حذف شد')
+      load()
     } catch (err) {
       onError(errorMessage(err))
     }
   }
 
-  const open = (id) => {
-    onError('')
-    setName('')
-    setOpenId(id)
-  }
-
-  // یک فرم برای هر دو حالت: در جدول استان‌ها استان می‌سازد و در فهرست شهرستان‌ها، شهرستان.
-  const add = async (e) => {
-    e.preventDefault()
-    const url = opened ? `/admin/provinces/${opened.id}/cities` : '/admin/provinces'
-    if (await run(() => api.post(url, { name: name.trim() }))) setName('')
-  }
-
-  const rename = (label, current, url) => {
-    const next = window.prompt(`نام جدید ${label}:`, current)?.trim()
-    if (next && next !== current) run(() => api.put(url, { name: next }))
-  }
-
-  const addForm = (placeholder) => (
-    <form className="inline" onSubmit={add}>
-      <input required placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
-      <button className="btn">افزودن</button>
-    </form>
+  const nameModal = form && (
+    <Modal title={`${form.id ? 'ویرایش نام' : 'افزودن'} ${label}${form.kind === 'city' && opened ? ` (استان ${opened.name})` : ''}`} onClose={modal.close}>
+      <form className="form" onSubmit={save}>
+        <label>نام {label}
+          <input required maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        </label>
+        <FormFooter error={modal.error} busy={modal.busy} submitText={form.id ? 'ذخیره‌ی تغییرات' : `افزودن ${label}`} onCancel={modal.close} />
+      </form>
+    </Modal>
   )
 
   if (opened) {
     return (
       <>
-        <button type="button" className="back-link" onClick={() => open(null)}>
+        <button type="button" className="back-link" onClick={() => { onError(''); setOpenId(null) }}>
           <Icon name="arrow" size={16} /> بازگشت به استان‌ها
         </button>
         <DataTable
@@ -331,56 +402,54 @@ function LocationsTab({ onError }) {
           rows={opened.cities}
           emptyText="هنوز شهرستانی ثبت نشده است"
           columns={[{ key: 'name', label: 'نام شهرستان', sortable: true }]}
-          toolbar={addForm('نام شهرستان جدید')}
+          toolbar={<AddButton onClick={() => modal.open({ kind: 'city', id: null, name: '' })}>شهرستان جدید</AddButton>}
           rowActions={[
-            { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => rename('شهرستان', c.name, `/admin/cities/${c.id}`) },
-            {
-              label: 'حذف', icon: 'trash', tone: 'danger',
-              onAction: (c) => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`)),
-            },
+            { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => modal.open({ kind: 'city', id: c.id, name: c.name }) },
+            { label: 'حذف', icon: 'trash', tone: 'danger', onAction: (c) => remove('city', c) },
           ]}
         />
+        {nameModal}
+        {confirmModal}
       </>
     )
   }
 
   return (
-    <DataTable
-      title="استان‌ها"
-      rows={provinces ?? []}
-      loading={!provinces}
-      emptyText="هنوز استانی ثبت نشده است"
-      columns={[
-        {
-          key: 'name', label: 'نام استان', sortable: true,
-          render: (p) => <button type="button" className="link strong" onClick={() => open(p.id)}>{p.name}</button>,
-        },
-        {
-          key: 'cities', label: 'تعداد شهرستان', sortable: true, value: (p) => p.cities.length,
-          render: (p) => p.cities.length.toLocaleString('fa-IR'),
-        },
-      ]}
-      toolbar={addForm('نام استان جدید')}
-      rowActions={[
-        { label: 'فهرست شهرستان‌ها', icon: 'menu', onAction: (p) => open(p.id) },
-        { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (p) => rename('استان', p.name, `/admin/provinces/${p.id}`) },
-        {
-          label: 'حذف', icon: 'trash', tone: 'danger',
-          onAction: (p) =>
-            window.confirm(`استان «${p.name}» با ${p.cities.length} شهرستانش حذف شود؟`) &&
-            run(() => api.delete(`/admin/provinces/${p.id}`)),
-        },
-      ]}
-    />
+    <>
+      <DataTable
+        title="استان‌ها"
+        rows={provinces ?? []}
+        loading={!provinces}
+        emptyText="هنوز استانی ثبت نشده است"
+        columns={[
+          {
+            key: 'name', label: 'نام استان', sortable: true,
+            render: (p) => <button type="button" className="link strong" onClick={() => { onError(''); setOpenId(p.id) }}>{p.name}</button>,
+          },
+          {
+            key: 'cities', label: 'تعداد شهرستان', sortable: true, value: (p) => p.cities.length,
+            render: (p) => p.cities.length.toLocaleString('fa-IR'),
+          },
+        ]}
+        toolbar={<AddButton onClick={() => modal.open({ kind: 'province', id: null, name: '' })}>استان جدید</AddButton>}
+        rowActions={[
+          { label: 'فهرست شهرستان‌ها', icon: 'menu', onAction: (p) => { onError(''); setOpenId(p.id) } },
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (p) => modal.open({ kind: 'province', id: p.id, name: p.name }) },
+          { label: 'حذف', icon: 'trash', tone: 'danger', onAction: (p) => remove('province', p) },
+        ]}
+      />
+      {nameModal}
+      {confirmModal}
+    </>
   )
 }
-
-const EMPTY_USER = { id: null, name: '', phone: '', password: '', is_admin: false }
 
 function UsersTab({ onError }) {
   const { user: me, toast } = useShop()
   const [users, setUsers] = useState(null)
-  const [form, setForm] = useState(EMPTY_USER)
+  const modal = useModalForm()
+  const { form, setForm } = modal
+  const [confirm, confirmModal] = useConfirm()
 
   const load = useCallback(
     () => api.get('/admin/users').then(({ data }) => setUsers(data)).catch((e) => onError(errorMessage(e))),
@@ -390,24 +459,21 @@ function UsersTab({ onError }) {
 
   const save = async (e) => {
     e.preventDefault()
-    onError('')
     const body = { name: form.name, phone: form.phone, is_admin: form.is_admin }
     if (form.password) body.password = form.password
-    try {
-      await (form.id ? api.put(`/admin/users/${form.id}`, body) : api.post('/admin/users', body))
+    const saved = await modal.submit(() => (form.id ? api.put(`/admin/users/${form.id}`, body) : api.post('/admin/users', body)))
+    if (saved) {
       toast(form.id ? 'تغییرات کاربر ذخیره شد' : 'کاربر جدید ساخته شد')
-      setForm(EMPTY_USER)
       load()
-    } catch (err) {
-      onError(errorMessage(err))
     }
   }
 
   const remove = async (u) => {
-    if (!window.confirm(`کاربر «${u.name}» حذف شود؟`)) return
+    if (!(await confirm({ title: 'حذف کاربر', text: `کاربر «${u.name}» حذف شود؟` }))) return
     onError('')
     try {
       await api.delete(`/admin/users/${u.id}`)
+      toast('کاربر حذف شد')
       load()
     } catch (err) {
       onError(errorMessage(err))
@@ -415,13 +481,13 @@ function UsersTab({ onError }) {
   }
 
   return (
-    <div className="two-col">
+    <>
       <DataTable
         title="کاربران"
         rows={users ?? []}
         loading={!users}
-        activeKey={form.id}
         emptyText="کاربری ثبت نشده است"
+        toolbar={<AddButton onClick={() => modal.open(EMPTY_USER)}>کاربر جدید</AddButton>}
         columns={[
           {
             key: 'name', label: 'نام', sortable: true,
@@ -440,38 +506,39 @@ function UsersTab({ onError }) {
           },
         ]}
         rowActions={[
-          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (u) => { setForm({ ...EMPTY_USER, ...u }); showForm() } },
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (u) => modal.open({ ...EMPTY_USER, id: u.id, name: u.name, phone: u.phone, is_admin: u.is_admin }) },
           { label: 'حذف', icon: 'trash', tone: 'danger', onAction: remove },
         ]}
       />
 
-      <form className="card pad form" onSubmit={save}>
-        <h2>{form.id ? 'ویرایش کاربر' : 'کاربر جدید'}</h2>
-        <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-        <label>شماره موبایل
-          <input required type="tel" dir="ltr" placeholder="09xxxxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-        </label>
-        <label>{form.id ? 'رمز عبور جدید (اگر خالی بماند عوض نمی‌شود)' : 'رمز عبور (دست‌کم ۸ نویسه)'}
-          <input
-            type="password"
-            dir="ltr"
-            autoComplete="new-password"
-            minLength={8}
-            required={!form.id}
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-          />
-        </label>
-        <label className="radio">
-          <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })} />
-          <span>دسترسی مدیریت</span>
-        </label>
-        <button className="btn block">{form.id ? 'ذخیره‌ی تغییرات' : 'افزودن کاربر'}</button>
-        {form.id && (
-          <button type="button" className="btn btn-ghost block" onClick={() => setForm(EMPTY_USER)}>انصراف</button>
-        )}
-      </form>
-    </div>
+      {form && (
+        <Modal title={form.id ? 'ویرایش کاربر' : 'کاربر جدید'} onClose={modal.close}>
+          <form className="form" onSubmit={save}>
+            <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+            <label>شماره موبایل
+              <input required type="tel" dir="ltr" placeholder="09xxxxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+            </label>
+            <label>{form.id ? 'رمز عبور جدید (اگر خالی بماند عوض نمی‌شود)' : 'رمز عبور (دست‌کم ۸ نویسه)'}
+              <input
+                type="password"
+                dir="ltr"
+                autoComplete="new-password"
+                minLength={8}
+                required={!form.id}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+              />
+            </label>
+            <label className="radio">
+              <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })} />
+              <span>دسترسی مدیریت</span>
+            </label>
+            <FormFooter error={modal.error} busy={modal.busy} submitText={form.id ? 'ذخیره‌ی تغییرات' : 'افزودن کاربر'} onCancel={modal.close} />
+          </form>
+        </Modal>
+      )}
+      {confirmModal}
+    </>
   )
 }
 
@@ -630,7 +697,6 @@ export default function Admin() {
       </aside>
 
       <div className="admin-main">
-        <h1>{TABS.find(([key]) => key === tab)[1]}</h1>
         {error && <p className="error">{error}</p>}
         {/* key باعث می‌شود با عوض شدن بخش، انیمیشن ورود دوباره اجرا شود */}
         <div key={tab} className="page">
