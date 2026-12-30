@@ -398,8 +398,12 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 .footer { border-top: 0; }
 
 /* ---------- پنل مدیریت: نوار کناری و داشبورد ---------- */
-.admin { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-.admin-side { position: sticky; top: 130px; border-radius: var(--radius-lg); overflow: hidden; background: var(--shamseh-dark), var(--lajvard); color: #fff; }
+/* نوار کناری از زیر سربرگ تا پایین صفحه کشیده می‌شود و به لبه‌ی صفحه می‌چسبد */
+.main.admin-page { padding-top: 0; padding-bottom: 0; display: flex; }
+.admin { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.5rem; align-items: stretch; margin-inline-start: calc(-1 * var(--gutter)); }
+.admin-side { background: var(--shamseh-dark), var(--lajvard); color: #fff; }
+.admin-side-inner { position: sticky; top: var(--header-h, 110px); }
+.admin-main { padding: 1.25rem 0 2.5rem; }
 .admin-user { display: flex; align-items: center; gap: 0.7rem; padding: 1.1rem 1rem; border-bottom: 1px solid rgb(255 255 255 / 12%); }
 .admin-user strong { display: block; font-size: 0.95rem; }
 .admin-user span { font-size: 0.78rem; color: #ffe2a8; }
@@ -450,8 +454,10 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 .list-row .danger { color: var(--primary); } .list-row .warn { color: #c77700; }
 
 @media (max-width: 800px) {
-  .admin { grid-template-columns: 1fr; }
-  .admin-side { position: static; }
+  .main.admin-page { display: block; }
+  .admin { grid-template-columns: 1fr; gap: 0; margin-inline-end: calc(-1 * var(--gutter)); }
+  .admin-main { padding-inline: var(--gutter); }
+  .admin-side-inner { position: static; }
   .admin-side nav { grid-auto-flow: column; overflow-x: auto; }
   .admin-side nav button { white-space: nowrap; }
   .dash-grid { grid-template-columns: 1fr; }

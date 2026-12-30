@@ -157,6 +157,7 @@ export default function App() {
   const { ready, toasts } = useShop()
   const { pathname } = useLocation()
   const [categories, setCategories] = useState([])
+  const isAdmin = pathname.startsWith('/admin')
 
   useEffect(() => {
     api.get('/categories').then(({ data }) => setCategories(data)).catch(() => {})
@@ -173,7 +174,7 @@ export default function App() {
     <>
       <Header categories={categories} />
 
-      <main key={pathname} className="container main page">
+      <main key={pathname} className={`container main page ${isAdmin ? 'admin-page' : ''}`}>
         <Routes>
           <Route path="/" element={<Home categories={categories} />} />
           <Route path="/products" element={<Products categories={categories} />} />
@@ -190,7 +191,8 @@ export default function App() {
         </Routes>
       </main>
 
-      <Footer categories={categories} />
+      {/* پنل مدیریت پاورقی ندارد تا نوار کناری تا پایین صفحه بیاید */}
+      {!isAdmin && <Footer categories={categories} />}
 
       <div className="toasts" role="status">
         {toasts.map((t) => (

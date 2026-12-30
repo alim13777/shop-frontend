@@ -443,6 +443,7 @@ export default function Admin() {
   return (
     <div className="admin">
       <aside className="admin-side">
+        <div className="admin-side-inner">
         <div className="admin-user">
           <span className="admin-avatar"><Icon name="user" size={22} /></span>
           <div>
@@ -457,6 +458,7 @@ export default function Admin() {
             </button>
           ))}
         </nav>
+        </div>
       </aside>
 
       <div className="admin-main">
