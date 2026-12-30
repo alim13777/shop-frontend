@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api.js'
 import { useShop } from '../store.jsx'
 import Icon, { categoryIcon } from './Icons.jsx'
+import { useInView } from './Reveal.jsx'
 
 export function Price({ value, big = false }) {
   return (
@@ -15,7 +16,7 @@ export function Price({ value, big = false }) {
 // بدون عکس، یک کاشی رنگی با آیکون دسته نشان می‌دهد؛ رنگ از شناسه‌ی دسته می‌آید.
 export function ProductImage({ product, iconSize = 72 }) {
   if (product.image_url) {
-    return <img className="product-img" src={product.image_url} alt={product.name} />
+    return <img className="product-img photo" src={product.image_url} alt={product.name} loading="lazy" />
   }
   return (
     <div className={`product-img tile tone-${(product.category_id || 0) % 5}`}>
@@ -60,10 +61,15 @@ export function AddToCart({ product, quantity = 1, compact = false }) {
   )
 }
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, index = 0 }) {
   const soldOut = product.stock < 1
+  const [ref, inView] = useInView(0.08)
   return (
-    <article className={`product-card ${soldOut ? 'sold-out' : ''}`}>
+    <article
+      ref={ref}
+      className={`product-card reveal ${inView ? 'in' : ''} ${soldOut ? 'sold-out' : ''}`}
+      style={{ transitionDelay: `${(index % 6) * 70}ms` }}
+    >
       <Link to={`/products/${product.slug}`} className="product-media">
         <ProductImage product={product} />
         {soldOut && <span className="tag tag-dark">ناموجود</span>}

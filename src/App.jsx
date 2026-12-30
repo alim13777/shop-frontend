@@ -34,6 +34,13 @@ function Header({ categories }) {
   const { user, cart, logout } = useShop()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   const search = (e) => {
     e.preventDefault()
@@ -41,7 +48,7 @@ function Header({ categories }) {
   }
 
   return (
-    <header className="header">
+    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-top">
         <Link to="/" className="brand">صنایع دستی</Link>
 
@@ -69,7 +76,8 @@ function Header({ categories }) {
           <span className="divider" />
           <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
             <Icon name="cart" size={24} />
-            {cart.count > 0 && <span className="badge">{cart.count.toLocaleString('fa-IR')}</span>}
+            {/* key باعث می‌شود با هر تغییر تعداد، انیمیشن نشان دوباره اجرا شود */}
+            {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
           </Link>
         </div>
       </div>
@@ -104,6 +112,7 @@ function Header({ categories }) {
 function Footer({ categories }) {
   return (
     <footer className="footer">
+      <div className="footer-band" aria-hidden="true" />
       <div className="container footer-head">
         <span className="brand">صنایع دستی</span>
         <button className="btn btn-ghost" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
@@ -163,7 +172,7 @@ export default function App() {
     <>
       <Header categories={categories} />
 
-      <main className="container main">
+      <main key={pathname} className="container main page">
         <Routes>
           <Route path="/" element={<Home categories={categories} />} />
           <Route path="/products" element={<Products categories={categories} />} />
