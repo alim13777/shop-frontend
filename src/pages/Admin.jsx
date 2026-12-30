@@ -38,6 +38,19 @@ function ProductsTab({ categories, onError }) {
   const [products, setProducts] = useState(null)
   const [form, setForm] = useState(EMPTY_PRODUCT)
   const [image, setImage] = useState(null)
+  const [extras, setExtras] = useState([]) // عکس‌های بیشترِ تازه انتخاب‌شده که هنوز ذخیره نشده‌اند
+
+  // حذف یکی از عکس‌های بیشترِ ذخیره‌شده؛ بلافاصله روی سرور انجام می‌شود.
+  const removeImage = async (img) => {
+    if (!window.confirm('این عکس حذف شود؟')) return
+    try {
+      await api.delete(`/admin/product-images/${img.id}`)
+      setForm((f) => ({ ...f, images: f.images.filter((i) => i.id !== img.id) }))
+      load()
+    } catch (err) {
+      onError(errorMessage(err))
+    }
+  }
 
   const load = useCallback(
     () => api.get('/admin/products').then(({ data }) => setProducts(data)).catch((e) => onError(errorMessage(e))),
@@ -52,12 +65,14 @@ function ProductsTab({ categories, onError }) {
     for (const key of ['name', 'category_id', 'price', 'stock', 'description']) body.append(key, form[key] ?? '')
     body.append('is_active', form.is_active ? '1' : '0')
     if (image) body.append('image', image)
+    for (const file of extras) body.append('images[]', file)
     // PHP فایل را در درخواست PUT نمی‌خواند؛ برای ویرایش از POST با ‎_method استفاده می‌شود.
     if (form.id) body.append('_method', 'PUT')
     try {
       await api.post(form.id ? `/admin/products/${form.id}` : '/admin/products', body)
       setForm(EMPTY_PRODUCT)
       setImage(null)
+      setExtras([])
       e.target.reset()
       load()
     } catch (err) {
@@ -124,11 +139,34 @@ function ProductsTab({ categories, onError }) {
         <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
         <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
         <label>توضیحات<textarea rows="3" {...field('description')} /></label>
-        <label>تصویر
+        <label>تصویر اصلی
           <input type="file" accept="image/*" onChange={async (e) => setImage(await shrinkImage(e.target.files[0] || null))} />
         </label>
         {(image || form.image_url) && (
-          <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر" />
+          <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر اصلی" />
+        )}
+        <label>عکس‌های بیشتر (می‌توانید چند فایل را با هم انتخاب کنید)
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={async (e) => setExtras(await Promise.all([...e.target.files].map((f) => shrinkImage(f))))}
+          />
+        </label>
+        {(form.images?.length > 0 || extras.length > 0) && (
+          <div className="form-gallery">
+            {form.images?.map((img) => (
+              <span key={img.id} className="form-thumb">
+                <img src={img.url} alt="" />
+                <button type="button" aria-label="حذف این عکس" onClick={() => removeImage(img)}><Icon name="trash" size={14} /></button>
+              </span>
+            ))}
+            {extras.map((file, i) => (
+              <span key={`${file.name}-${i}`} className="form-thumb new" title="هنوز ذخیره نشده">
+                <img src={URL.createObjectURL(file)} alt="" />
+              </span>
+            ))}
+          </div>
         )}
         <label className="radio">
           <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />

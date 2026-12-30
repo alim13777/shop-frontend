@@ -3,17 +3,22 @@ import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
 import { AddToCart, Price, ProductImage } from '../components/ProductCard.jsx'
+import Lightbox from '../components/Lightbox.jsx'
 
 export default function ProductDetail() {
   const { slug } = useParams()
   const [product, setProduct] = useState(null)
   const [error, setError] = useState('')
   const [quantity, setQuantity] = useState(1)
+  const [photo, setPhoto] = useState(0) // شماره‌ی عکسی که الان نمایش داده می‌شود
+  const [lightbox, setLightbox] = useState(false)
 
   useEffect(() => {
     setProduct(null)
     setError('')
     setQuantity(1)
+    setPhoto(0)
+    setLightbox(false)
     api
       .get(`/products/${encodeURIComponent(slug)}`)
       .then(({ data }) => setProduct(data))
@@ -24,6 +29,8 @@ export default function ProductDetail() {
   if (!product) return <div className="splash"><span className="spinner" /></div>
 
   const inStock = product.stock > 0
+  // عکس اصلی و بعد عکس‌های بیشتر
+  const gallery = [product.image_url, ...(product.images || []).map((i) => i.url)].filter(Boolean)
 
   return (
     <>
@@ -34,7 +41,30 @@ export default function ProductDetail() {
       </nav>
 
       <div className="detail">
-        <div className="detail-media"><ProductImage product={product} iconSize={140} /></div>
+        <div className="detail-media">
+          {gallery.length > 0 ? (
+            <>
+              <button type="button" className="detail-zoom" onClick={() => setLightbox(true)} aria-label="بزرگ‌نمایی عکس">
+                <img className="product-img photo" src={gallery[photo]} alt={product.name} />
+                <span className="detail-zoom-hint"><Icon name="search" size={16} /> برای بزرگ‌نمایی کلیک کنید</span>
+              </button>
+              {gallery.length > 1 && (
+                <div className="detail-thumbs">
+                  {gallery.map((url, i) => (
+                    <button key={url} type="button" className={i === photo ? 'active' : ''} onClick={() => setPhoto(i)} aria-label={`عکس ${i + 1}`}>
+                      <img src={url} alt="" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <ProductImage product={product} iconSize={140} />
+          )}
+        </div>
+        {lightbox && (
+          <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={() => setLightbox(false)} alt={product.name} />
+        )}
 
         <div className="detail-info">
           <h1>{product.name}</h1>
