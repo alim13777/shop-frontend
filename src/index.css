@@ -421,4 +421,6 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  /* بدون حرکت، چیزهایی که با انیمیشن ظاهر می‌شوند باید از اول دیده شوند */
+  .slide-text > *, .reveal { opacity: 1 !important; transform: none !important; }
 }
