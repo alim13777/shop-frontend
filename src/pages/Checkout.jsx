@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api, { errorMessage, toman } from '../api.js'
+import { ErrorModal } from '../components/Modal.jsx'
 import { useShop } from '../store.jsx'
 
 const EMPTY = { title: '', recipient: '', phone: '', province: '', city: '', address: '', postal_code: '' }
@@ -86,7 +87,7 @@ export default function Checkout() {
   return (
     <>
       <h1>تسویه حساب</h1>
-      {error && <p className="error">{error}</p>}
+      <ErrorModal text={error} />
       <div className="two-col">
         <section className="card pad">
           <h2>آدرس تحویل</h2>

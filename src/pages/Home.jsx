@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
 import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
+import { ErrorModal } from '../components/Modal.jsx'
 import Reveal, { CountUp } from '../components/Reveal.jsx'
 
 // [نامک دسته برای عکس، آیکون، عنوان، متن، نشانی، متن دکمه]
@@ -85,7 +86,7 @@ export default function Home({ categories }) {
         </div>
       </div>
 
-      {error && <p className="alert error">{error}</p>}
+      <ErrorModal text={error} />
 
       <Reveal as="h2" className="section-title">خرید بر اساس دسته‌بندی</Reveal>
       <div className="cat-grid">

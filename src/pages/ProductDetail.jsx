@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
 import { AddToCart, Price, ProductImage } from '../components/ProductCard.jsx'
+import { ErrorModal } from '../components/Modal.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 
 export default function ProductDetail() {
@@ -25,7 +26,15 @@ export default function ProductDetail() {
       .catch((e) => setError(e.response?.status === 404 ? 'محصول پیدا نشد.' : errorMessage(e)))
   }, [slug])
 
-  if (error) return <p className="alert error">{error}</p>
+  if (error) {
+    return (
+      <div className="empty">
+        <ErrorModal text={error} />
+        <p className="muted">این محصول در دسترس نیست.</p>
+        <Link className="btn" to="/products">همه‌ی محصولات</Link>
+      </div>
+    )
+  }
   if (!product) return <div className="splash"><span className="spinner" /></div>
 
   const inStock = product.stock > 0

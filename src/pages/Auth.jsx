@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api.js'
+import { ErrorModal } from '../components/Modal.jsx'
 import { useShop } from '../store.jsx'
 
 function AuthForm({ title, fields, action, footer }) {
@@ -30,7 +31,7 @@ function AuthForm({ title, fields, action, footer }) {
   return (
     <div className="card pad auth">
       <h1>{title}</h1>
-      {error && <p className="error">{error}</p>}
+      <ErrorModal text={error} />
       <form className="form" onSubmit={submit}>
         {fields.map(([key, label, type, required = true]) => (
           <label key={key}>

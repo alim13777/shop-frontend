@@ -12,6 +12,7 @@ import { Login, Register } from './pages/Auth.jsx'
 import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
 import PaymentResult from './pages/PaymentResult.jsx'
+import { ErrorModal } from './components/Modal.jsx'
 import Credits from './pages/Credits.jsx'
 
 const FEATURES = [
@@ -154,7 +155,7 @@ function Footer({ categories }) {
 }
 
 export default function App() {
-  const { ready, toasts } = useShop()
+  const { ready, toasts, errorText, clearError } = useShop()
   const { pathname } = useLocation()
   const [categories, setCategories] = useState([])
   const isAdmin = pathname.startsWith('/admin')
@@ -195,6 +196,7 @@ export default function App() {
       {!isAdmin && <Footer categories={categories} />}
 
       <div className="toasts" role="status">
+        <ErrorModal text={errorText} onClose={clearError} />
         {toasts.map((t) => (
           <div key={t.id} className={`toast toast-${t.type}`}>
             <Icon name={t.type === 'error' ? 'shield' : 'check'} size={18} />

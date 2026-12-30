@@ -5,7 +5,7 @@ import Icon from '../components/Icons.jsx'
 import Reveal from '../components/Reveal.jsx'
 import DataTable from '../components/DataTable.jsx'
 import ImagePicker from '../components/ImagePicker.jsx'
-import Modal, { useConfirm } from '../components/Modal.jsx'
+import Modal, { ErrorModal, useConfirm } from '../components/Modal.jsx'
 import { OrderCard } from './Orders.jsx'
 
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
@@ -42,7 +42,7 @@ const AddButton = ({ children, onClick }) => (
 // پایین هر فرمِ داخل مودال: پیام خطا و دکمه‌های انصراف و ذخیره
 const FormFooter = ({ error, busy, submitText, onCancel }) => (
   <>
-    {error && <p className="error">{error}</p>}
+    <ErrorModal text={error} />
     <div className="modal-actions">
       <button type="button" className="btn btn-ghost" onClick={onCancel}>انصراف</button>
       <button className="btn" disabled={busy}>{busy ? 'در حال ذخیره…' : submitText}</button>
@@ -693,7 +693,7 @@ export default function Admin() {
       </aside>
 
       <div className="admin-main">
-        {error && <p className="error">{error}</p>}
+        <ErrorModal text={error} />
         {/* key باعث می‌شود با عوض شدن بخش، انیمیشن ورود دوباره اجرا شود */}
         <div key={tab} className="page">
           {tab === 'dashboard' && <Dashboard onError={setError} goTo={goTo} />}

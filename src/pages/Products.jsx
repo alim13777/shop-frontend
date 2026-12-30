@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
+import { ErrorModal } from '../components/Modal.jsx'
 import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
 
 const SORTS = [['', 'جدیدترین'], ['price_asc', 'ارزان‌ترین'], ['price_desc', 'گران‌ترین']]
@@ -73,7 +74,7 @@ export default function Products({ categories }) {
           </div>
         </div>
 
-        {error && <p className="alert error">{error}</p>}
+        <ErrorModal text={error} />
         {result?.data.length === 0 && (
           <div className="empty">
             <Icon name="search" size={44} />

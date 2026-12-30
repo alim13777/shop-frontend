@@ -26,7 +26,7 @@ export default function ImagePicker({ saved, files, onFiles, cover, onCover, onR
     const picked = [...list].filter((f) => f.type.startsWith('image/')).slice(0, Math.max(0, room))
     if (!picked.length) return
     setBusy(true)
-    const ready = prepare ? await Promise.all(picked.map(prepare)) : picked
+    const ready = prepare ? await Promise.all(picked.map((f) => prepare(f))) : picked
     setBusy(false)
     onFiles([...files, ...ready])
     if (!items.length) onCover('new:0') // اولین عکس محصول، عکس اصلی می‌شود

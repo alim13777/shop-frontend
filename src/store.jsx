@@ -10,9 +10,13 @@ export function ShopProvider({ children }) {
   const [ready, setReady] = useState(false)
   const [toasts, setToasts] = useState([])
   const toastId = useRef(0)
+  const [errorText, setErrorText] = useState('')
+  const clearError = useCallback(() => setErrorText(''), [])
 
   // پیام کوتاهی که چند ثانیه گوشه‌ی صفحه می‌ماند.
   const toast = useCallback((text, type = 'success') => {
+    // خطاها به‌جای پیام گوشه‌ی صفحه در مودال خطا نشان داده می‌شوند.
+    if (type === 'error') return setErrorText(text)
     const id = ++toastId.current
     setToasts((list) => [...list, { id, text, type }])
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3200)
@@ -59,6 +63,9 @@ export function ShopProvider({ children }) {
     ready,
     toasts,
     toast,
+    errorText,
+    showError: setErrorText,
+    clearError,
     login: (payload) => signIn('/login', payload),
     register: (payload) => signIn('/register', payload),
     logout,

@@ -81,3 +81,31 @@ export function useConfirm() {
 
   return [confirm, modal]
 }
+
+/**
+ * پیام خطا در یک مودال. هر جا متن خطا هست کافی است <ErrorModal text={error} /> گذاشته شود:
+ * با بستن پنجره همان پیام دیگر نشان داده نمی‌شود تا وقتی خطا پاک و دوباره ایجاد شود.
+ */
+export function ErrorModal({ text, onClose }) {
+  const [seen, setSeen] = useState(null)
+  if (!text && seen !== null) setSeen(null)
+
+  const close = useCallback(() => {
+    setSeen(text)
+    onClose?.()
+  }, [text, onClose])
+
+  if (!text || seen === text) return null
+
+  return (
+    <Modal title="خطا" onClose={close} size="sm">
+      <div className="confirm">
+        <span className="confirm-icon danger"><Icon name="alert" size={28} /></span>
+        <p>{text}</p>
+      </div>
+      <div className="modal-actions">
+        <button type="button" className="btn" data-autofocus onClick={close}>متوجه شدم</button>
+      </div>
+    </Modal>
+  )
+}
