@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import api, { errorMessage, toman } from '../api.js'
-import { AddToCart, ProductImage } from '../components/ProductCard.jsx'
+import api, { errorMessage } from '../api.js'
+import Icon from '../components/Icons.jsx'
+import { AddToCart, Price, ProductImage } from '../components/ProductCard.jsx'
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -12,42 +13,64 @@ export default function ProductDetail() {
   useEffect(() => {
     setProduct(null)
     setError('')
+    setQuantity(1)
     api
       .get(`/products/${encodeURIComponent(slug)}`)
       .then(({ data }) => setProduct(data))
       .catch((e) => setError(e.response?.status === 404 ? 'محصول پیدا نشد.' : errorMessage(e)))
   }, [slug])
 
-  if (error) return <p className="center error">{error}</p>
-  if (!product) return <p className="center muted">در حال بارگذاری…</p>
+  if (error) return <p className="alert error">{error}</p>
+  if (!product) return <div className="splash"><span className="spinner" /></div>
+
+  const inStock = product.stock > 0
 
   return (
-    <div className="card detail">
-      <ProductImage product={product} />
-      <div className="detail-body">
-        <Link to={`/products?category=${product.category.slug}`} className="muted">
-          {product.category.name}
-        </Link>
-        <h1>{product.name}</h1>
-        <p>{product.description}</p>
-        <strong className="price big">{toman(product.price)}</strong>
-        <p className={product.stock > 0 ? 'success' : 'error'}>
-          {product.stock > 0 ? `موجود در انبار (${product.stock.toLocaleString('fa-IR')} عدد)` : 'ناموجود'}
-        </p>
-        {product.stock > 0 && (
-          <label className="qty">
-            تعداد
-            <input
-              type="number"
-              min="1"
-              max={product.stock}
-              value={quantity}
-              onChange={(e) => setQuantity(Math.max(1, Math.min(product.stock, Number(e.target.value) || 1)))}
-            />
-          </label>
-        )}
-        <AddToCart product={product} quantity={quantity} />
+    <>
+      <nav className="crumbs">
+        <Link to="/">خانه</Link> /
+        <Link to={`/products?category=${product.category.slug}`}>{product.category.name}</Link> /
+        <span>{product.name}</span>
+      </nav>
+
+      <div className="detail">
+        <div className="detail-media"><ProductImage product={product} iconSize={140} /></div>
+
+        <div className="detail-info">
+          <h1>{product.name}</h1>
+          <p className="detail-desc">{product.description}</p>
+          <ul className="perks">
+            <li><Icon name="shield" size={18} />ضمانت اصالت و سلامت کالا</li>
+            <li><Icon name="truck" size={18} />ارسال به سراسر کشور</li>
+          </ul>
+        </div>
+
+        <aside className="panel buy-box">
+          <div className={`stock ${inStock ? 'in' : 'out'}`}>
+            <Icon name={inStock ? 'check' : 'box'} size={18} />
+            {inStock ? `موجود در انبار — ${product.stock.toLocaleString('fa-IR')} عدد` : 'ناموجود'}
+          </div>
+          <div className="buy-price">
+            <span className="muted small">قیمت</span>
+            <Price value={product.price} big />
+          </div>
+          {inStock && (
+            <div className="buy-qty">
+              <span className="muted small">تعداد</span>
+              <div className="stepper">
+                <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} disabled={quantity >= product.stock} aria-label="بیشتر">
+                  <Icon name="plus" size={16} />
+                </button>
+                <span>{quantity.toLocaleString('fa-IR')}</span>
+                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1} aria-label="کمتر">
+                  <Icon name="minus" size={16} />
+                </button>
+              </div>
+            </div>
+          )}
+          <AddToCart product={product} quantity={quantity} />
+        </aside>
       </div>
-    </div>
+    </>
   )
 }

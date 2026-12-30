@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import api from './api.js'
 
 const ShopContext = createContext(null)
@@ -8,6 +8,15 @@ export function ShopProvider({ children }) {
   const [user, setUser] = useState(null)
   const [cart, setCart] = useState(EMPTY_CART)
   const [ready, setReady] = useState(false)
+  const [toasts, setToasts] = useState([])
+  const toastId = useRef(0)
+
+  // پیام کوتاهی که چند ثانیه گوشه‌ی صفحه می‌ماند.
+  const toast = useCallback((text, type = 'success') => {
+    const id = ++toastId.current
+    setToasts((list) => [...list, { id, text, type }])
+    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3200)
+  }, [])
 
   const loadCart = useCallback(async () => {
     const { data } = await api.get('/cart')
@@ -48,6 +57,8 @@ export function ShopProvider({ children }) {
     user,
     cart,
     ready,
+    toasts,
+    toast,
     login: (payload) => signIn('/login', payload),
     register: (payload) => signIn('/register', payload),
     logout,
