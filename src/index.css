@@ -630,3 +630,23 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 .btn-solid-danger:hover:not(:disabled) { background: #b91f31; border-color: #b91f31; }
 /* مودال تأیید باید روی مودال فرم بنشیند */
 .modal + .modal, .modal ~ .modal { z-index: 95; }
+
+/* ---------- فیلد بارگذاری عکس‌های محصول ---------- */
+.field-label { display: block; margin-bottom: 0.4rem; font-size: 0.86rem; color: var(--muted); }
+.picker-drop { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; width: 100%; padding: 1.3rem 1rem; border: 2px dashed var(--border); border-radius: 14px; background: var(--cream); color: var(--ink); font: inherit; cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.2s; }
+.picker-drop:hover:not(:disabled), .picker-drop.over { border-color: var(--gold); background: #fff; }
+.picker-drop.over { transform: scale(1.01); }
+.picker-drop:disabled { opacity: 0.6; cursor: not-allowed; }
+.picker-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--lajvard); color: #fff; transition: transform 0.25s; }
+.picker-drop:hover:not(:disabled) .picker-icon, .picker-drop.over .picker-icon { transform: translateY(-3px); }
+.picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 0.7rem; margin-top: 0.8rem; }
+.picker-item { border: 2px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); transition: border-color 0.2s, box-shadow 0.2s; animation: modal-in 0.25s ease-out; }
+.picker-item.cover { border-color: var(--gold); box-shadow: 0 0 0 3px rgb(200 151 58 / 22%); }
+.picker-thumb { position: relative; aspect-ratio: 1; background: #fafafa; }
+.picker-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.picker-badge { position: absolute; top: 6px; inset-inline-start: 6px; padding: 0.05rem 0.45rem; border-radius: 999px; background: var(--lajvard); color: #fff; font-size: 0.7rem; }
+.picker-remove { position: absolute; top: 5px; inset-inline-end: 5px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 94%); color: var(--primary); cursor: pointer; box-shadow: 0 1px 5px rgb(0 0 0 / 25%); transition: transform 0.15s, background 0.15s, color 0.15s; }
+.picker-remove:hover { transform: scale(1.1); background: var(--primary); color: #fff; }
+.form .picker-cover { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.35rem; margin: 0; padding: 0.4rem 0.3rem; font-size: 0.8rem; color: var(--ink); cursor: pointer; user-select: none; }
+.form .picker-cover input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
+.picker-item.cover .picker-cover { background: rgb(200 151 58 / 14%); font-weight: 600; }

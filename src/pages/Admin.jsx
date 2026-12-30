@@ -4,6 +4,7 @@ import { useShop } from '../store.jsx'
 import Icon from '../components/Icons.jsx'
 import Reveal from '../components/Reveal.jsx'
 import DataTable from '../components/DataTable.jsx'
+import ImagePicker from '../components/ImagePicker.jsx'
 import Modal, { useConfirm } from '../components/Modal.jsx'
 import { OrderCard } from './Orders.jsx'
 
@@ -73,7 +74,7 @@ function useModalForm() {
     }
   }
 
-  return { form, setForm, error, busy, open, close, submit }
+  return { form, setForm, error, setError, busy, open, close, submit }
 }
 
 function ProductsTab({ categories, onError }) {
@@ -81,8 +82,8 @@ function ProductsTab({ categories, onError }) {
   const [products, setProducts] = useState(null)
   const modal = useModalForm()
   const { form, setForm } = modal
-  const [image, setImage] = useState(null)
-  const [extras, setExtras] = useState([]) // عکس‌های بیشترِ تازه انتخاب‌شده که هنوز ذخیره نشده‌اند
+  const [files, setFiles] = useState([]) // عکس‌های تازه که هنوز ذخیره نشده‌اند
+  const [cover, setCover] = useState('current') // کلید عکسی که «عکس اصلی» علامت خورده
   const [confirm, confirmModal] = useConfirm()
 
   const load = useCallback(
@@ -92,8 +93,8 @@ function ProductsTab({ categories, onError }) {
   useEffect(() => { load() }, [load])
 
   const open = (product) => {
-    setImage(null)
-    setExtras([])
+    setFiles([])
+    setCover('current')
     modal.open({ ...EMPTY_PRODUCT, ...product })
   }
 
@@ -102,8 +103,8 @@ function ProductsTab({ categories, onError }) {
     const body = new FormData()
     for (const key of ['name', 'category_id', 'price', 'stock', 'description']) body.append(key, form[key] ?? '')
     body.append('is_active', form.is_active ? '1' : '0')
-    if (image) body.append('image', image)
-    for (const file of extras) body.append('images[]', file)
+    for (const file of files) body.append('images[]', file)
+    if (cover !== 'current') body.append('cover', cover)
     // PHP فایل را در درخواست PUT نمی‌خواند؛ برای ویرایش از POST با ‎_method استفاده می‌شود.
     if (form.id) body.append('_method', 'PUT')
     const saved = await modal.submit(() => api.post(form.id ? `/admin/products/${form.id}` : '/admin/products', body))
@@ -125,15 +126,31 @@ function ProductsTab({ categories, onError }) {
     }
   }
 
-  // حذف یکی از عکس‌های بیشترِ ذخیره‌شده؛ بلافاصله روی سرور انجام می‌شود.
-  const removeImage = async (img) => {
+  // عکس‌های ذخیره‌شده‌ی محصولی که در حال ویرایش است: اول عکس اصلی، بعد بقیه
+  const savedImages = form
+    ? [
+        ...(form.image_url ? [{ key: 'current', url: form.image_url }] : []),
+        ...(form.images ?? []).map((img) => ({ key: `image:${img.id}`, url: img.url, id: img.id })),
+      ]
+    : []
+
+  // حذف یکی از عکس‌های ذخیره‌شده؛ بلافاصله روی سرور انجام می‌شود.
+  const removeImage = async (item) => {
     if (!(await confirm({ title: 'حذف عکس', text: 'این عکس از محصول حذف شود؟' }))) return
     try {
-      await api.delete(`/admin/product-images/${img.id}`)
-      setForm((f) => f && { ...f, images: f.images.filter((i) => i.id !== img.id) })
+      if (item.key === 'current') {
+        // با حذف عکس اصلی، سرور اولین عکسِ دیگر را اصلی می‌کند.
+        const { data } = await api.delete(`/admin/products/${form.id}/cover`)
+        setForm((f) => f && { ...f, image_url: data.image_url, images: data.images })
+        if (!cover.startsWith('new:')) setCover('current')
+      } else {
+        await api.delete(`/admin/product-images/${item.id}`)
+        setForm((f) => f && { ...f, images: f.images.filter((i) => i.id !== item.id) })
+        if (cover === item.key) setCover('current')
+      }
       load()
     } catch (err) {
-      onError(errorMessage(err))
+      modal.setError(errorMessage(err))
     }
   }
 
@@ -191,38 +208,17 @@ function ProductsTab({ categories, onError }) {
             <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
             <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
             <label className="span-2">توضیحات<textarea rows="3" {...field('description')} /></label>
-            <div>
-              <label>تصویر اصلی
-                <input type="file" accept="image/*" onChange={async (e) => setImage(await shrinkImage(e.target.files[0] || null))} />
-              </label>
-              {(image || form.image_url) && (
-                <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر اصلی" />
-              )}
-            </div>
-            <div>
-              <label>عکس‌های بیشتر (چند فایل با هم)
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={async (e) => setExtras(await Promise.all([...e.target.files].map((f) => shrinkImage(f))))}
-                />
-              </label>
-              {(form.images?.length > 0 || extras.length > 0) && (
-                <div className="form-gallery">
-                  {form.images?.map((img) => (
-                    <span key={img.id} className="form-thumb">
-                      <img src={img.url} alt="" />
-                      <button type="button" aria-label="حذف این عکس" onClick={() => removeImage(img)}><Icon name="trash" size={14} /></button>
-                    </span>
-                  ))}
-                  {extras.map((file, i) => (
-                    <span key={`${file.name}-${i}`} className="form-thumb new" title="هنوز ذخیره نشده">
-                      <img src={URL.createObjectURL(file)} alt="" />
-                    </span>
-                  ))}
-                </div>
-              )}
+            <div className="span-2">
+              <span className="field-label">عکس‌های محصول</span>
+              <ImagePicker
+                saved={savedImages}
+                files={files}
+                onFiles={setFiles}
+                cover={cover}
+                onCover={setCover}
+                onRemoveSaved={removeImage}
+                prepare={shrinkImage}
+              />
             </div>
             <div className="span-2">
               <FormFooter error={modal.error} busy={modal.busy} submitText={form.id ? 'ذخیره‌ی تغییرات' : 'افزودن محصول'} onCancel={modal.close} />
