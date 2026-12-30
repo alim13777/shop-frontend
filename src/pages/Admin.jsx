@@ -178,7 +178,7 @@ function OrdersTab({ onError }) {
   return orders?.map((order) => (
     <OrderCard key={order.id} order={order}>
       <div className="row">
-        <span className="muted small">مشتری: {order.user?.name} ({order.user?.email})</span>
+        <span className="muted small">مشتری: {order.user?.name} (<span dir="ltr">{order.user?.phone}</span>)</span>
         <label className="inline">
           وضعیت
           <select value={order.status} onChange={(e) => setStatus(order, e.target.value)}>

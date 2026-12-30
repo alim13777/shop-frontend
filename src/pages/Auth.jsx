@@ -59,7 +59,7 @@ export function Login() {
       title="ورود"
       action={login}
       fields={[
-        ['email', 'ایمیل', 'email'],
+        ['phone', 'شماره موبایل', 'tel'],
         ['password', 'رمز عبور', 'password'],
       ]}
       footer={<>حساب ندارید؟ <Link to="/register" state={state}>ثبت‌نام کنید</Link></>}
@@ -76,8 +76,7 @@ export function Register() {
       action={register}
       fields={[
         ['name', 'نام و نام خانوادگی', 'text'],
-        ['email', 'ایمیل', 'email'],
-        ['phone', 'شماره موبایل (اختیاری)', 'tel', false],
+        ['phone', 'شماره موبایل (مثلاً ۰۹۱۲۳۴۵۶۷۸۹)', 'tel'],
         ['password', 'رمز عبور (حداقل ۸ نویسه)', 'password'],
         ['password_confirmation', 'تکرار رمز عبور', 'password'],
       ]}
