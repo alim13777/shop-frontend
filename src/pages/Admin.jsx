@@ -3,13 +3,17 @@ import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
 import { useShop } from '../store.jsx'
 import Icon from '../components/Icons.jsx'
 import Reveal from '../components/Reveal.jsx'
+import DataTable from '../components/DataTable.jsx'
 import { OrderCard } from './Orders.jsx'
 
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
 const EMPTY_CATEGORY = { id: null, name: '', slug: '' }
 
+// بعد از زدن «ویرایش»، فرم را (که ممکن است زیر جدول باشد) جلوی چشم می‌آورد.
+const showForm = () => setTimeout(() => document.querySelector('.admin form.form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
+
 function ProductsTab({ categories, onError }) {
-  const [products, setProducts] = useState([])
+  const [products, setProducts] = useState(null)
   const [form, setForm] = useState(EMPTY_PRODUCT)
   const [image, setImage] = useState(null)
 
@@ -53,26 +57,38 @@ function ProductsTab({ categories, onError }) {
 
   return (
     <div className="two-col">
-      <div className="card">
-        <table className="table">
-          <thead><tr><th>نام</th><th>دسته</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th></th></tr></thead>
-          <tbody>
-            {products.map((p) => (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{p.category?.name}</td>
-                <td>{toman(p.price)}</td>
-                <td>{p.stock.toLocaleString('fa-IR')}</td>
-                <td>{p.is_active ? 'فعال' : 'غیرفعال'}</td>
-                <td className="actions">
-                  <button className="btn btn-ghost" onClick={() => setForm({ ...EMPTY_PRODUCT, ...p })}>ویرایش</button>
-                  <button className="btn btn-danger" onClick={() => remove(p)}>حذف</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        title="محصولات"
+        rows={products ?? []}
+        loading={!products}
+        activeKey={form.id}
+        emptyText="هنوز محصولی ثبت نشده است"
+        columns={[
+          {
+            key: 'name', label: 'نام', sortable: true,
+            render: (p) => (
+              <span className="dt-product">
+                {p.image_url ? <img src={p.image_url} alt="" loading="lazy" /> : <span className="dt-thumb"><Icon name="box" size={18} /></span>}
+                {p.name}
+              </span>
+            ),
+          },
+          { key: 'category', label: 'دسته', sortable: true, value: (p) => p.category?.name, render: (p) => p.category?.name ?? '—' },
+          { key: 'price', label: 'قیمت', sortable: true, render: (p) => toman(p.price) },
+          {
+            key: 'stock', label: 'موجودی', sortable: true,
+            render: (p) => <b className={p.stock < 1 ? 'danger' : p.stock <= 5 ? 'warn' : ''}>{p.stock.toLocaleString('fa-IR')}</b>,
+          },
+          {
+            key: 'is_active', label: 'وضعیت', sortable: true, value: (p) => (p.is_active ? 'فعال' : 'غیرفعال'),
+            render: (p) => <span className={`pill ${p.is_active ? 'st-delivered' : 'st-cancelled'}`}>{p.is_active ? 'فعال' : 'غیرفعال'}</span>,
+          },
+        ]}
+        rowActions={[
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (p) => { setForm({ ...EMPTY_PRODUCT, ...p }); showForm() } },
+          { label: 'حذف', icon: 'trash', tone: 'danger', onAction: remove },
+        ]}
+      />
 
       <form className="card pad form" onSubmit={save}>
         <h2>{form.id ? 'ویرایش محصول' : 'محصول جدید'}</h2>
@@ -122,27 +138,24 @@ function CategoriesTab({ categories, reload, onError }) {
 
   return (
     <div className="two-col">
-      <div className="card">
-        <table className="table">
-          <thead><tr><th>نام</th><th>نامک</th><th>تعداد محصول</th><th></th></tr></thead>
-          <tbody>
-            {categories.map((c) => (
-              <tr key={c.id}>
-                <td>{c.name}</td>
-                <td dir="ltr">{c.slug}</td>
-                <td>{c.products_count.toLocaleString('fa-IR')}</td>
-                <td className="actions">
-                  <button className="btn btn-ghost" onClick={() => setForm(c)}>ویرایش</button>
-                  <button
-                    className="btn btn-danger"
-                    onClick={() => window.confirm(`«${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/categories/${c.id}`))}
-                  >حذف</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        title="دسته‌بندی‌ها"
+        rows={categories}
+        activeKey={form.id}
+        emptyText="هنوز دسته‌ای ثبت نشده است"
+        columns={[
+          { key: 'name', label: 'نام', sortable: true },
+          { key: 'slug', label: 'نامک', sortable: true, ltr: true },
+          { key: 'products_count', label: 'تعداد محصول', sortable: true, render: (c) => c.products_count.toLocaleString('fa-IR') },
+        ]}
+        rowActions={[
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => { setForm(c); showForm() } },
+          {
+            label: 'حذف', icon: 'trash', tone: 'danger',
+            onAction: (c) => window.confirm(`«${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/categories/${c.id}`)),
+          },
+        ]}
+      />
 
       <form className="card pad form" onSubmit={save}>
         <h2>{form.id ? 'ویرایش دسته' : 'دسته‌ی جدید'}</h2>
@@ -245,37 +258,27 @@ function LocationsTab({ onError }) {
 
   return (
     <div className="two-col">
-      <div className="card">
-        <div className="pad row">
-          <strong>
-            شهرستان‌های {selected ? `استان ${selected.name}` : '—'}
-            {selected && <span className="count">{selected.cities.length.toLocaleString('fa-IR')} مورد</span>}
-          </strong>
-          {selected && (
-            <form className="inline" onSubmit={addCity}>
-              <input required placeholder="نام شهرستان جدید" value={cityName} onChange={(e) => setCityName(e.target.value)} />
-              <button className="btn">افزودن شهرستان</button>
-            </form>
-          )}
-        </div>
-        <table className="table">
-          <tbody>
-            {selected?.cities.map((c) => (
-              <tr key={c.id}>
-                <td>{c.name}</td>
-                <td className="actions">
-                  <button className="btn btn-ghost" onClick={() => rename('شهرستان', c.name, `/admin/cities/${c.id}`)}>ویرایش</button>
-                  <button
-                    className="btn btn-danger"
-                    onClick={() => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`))}
-                  >حذف</button>
-                </td>
-              </tr>
-            ))}
-            {selected?.cities.length === 0 && <tr><td className="muted">هنوز شهرستانی ثبت نشده است.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {/* key: با عوض شدن استان، جستجو و صفحه‌ی جدول از نو شروع می‌شود */}
+      <DataTable
+        key={selectedId}
+        title={selected ? `شهرستان‌های استان ${selected.name}` : 'شهرستان‌ها'}
+        rows={selected?.cities ?? []}
+        emptyText="هنوز شهرستانی ثبت نشده است"
+        columns={[{ key: 'name', label: 'نام شهرستان', sortable: true }]}
+        toolbar={selected && (
+          <form className="inline" onSubmit={addCity}>
+            <input required placeholder="نام شهرستان جدید" value={cityName} onChange={(e) => setCityName(e.target.value)} />
+            <button className="btn">افزودن</button>
+          </form>
+        )}
+        rowActions={[
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => rename('شهرستان', c.name, `/admin/cities/${c.id}`) },
+          {
+            label: 'حذف', icon: 'trash', tone: 'danger',
+            onAction: (c) => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`)),
+          },
+        ]}
+      />
 
       <div className="card pad form">
         <h2>استان‌ها <span className="count">{provinces.length.toLocaleString('fa-IR')} مورد</span></h2>
