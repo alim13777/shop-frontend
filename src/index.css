@@ -594,3 +594,10 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
   /* بدون حرکت، چیزهایی که با انیمیشن ظاهر می‌شوند باید از اول دیده شوند */
   .slide-text > *, .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* پنل: دکمه‌ی بازگشت و نام قابل‌کلیک در جدول */
+.back-link { display: inline-flex; align-items: center; gap: 0.35rem; margin-bottom: 0.8rem; padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 0.86rem; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.back-link:hover { background: var(--line); transform: translateX(3px); }
+.back-link .icon { transform: scaleX(-1); }
+.link.strong { color: var(--ink); font-size: inherit; font-weight: 600; }
+.link.strong:hover { color: var(--secondary); }

@@ -273,18 +273,12 @@ function OrdersTab({ onError }) {
 
 function LocationsTab({ onError }) {
   const [provinces, setProvinces] = useState(null)
-  const [selectedId, setSelectedId] = useState(null)
-  const [provinceName, setProvinceName] = useState('')
-  const [cityName, setCityName] = useState('')
-  const selected = provinces?.find((p) => p.id === selectedId) || null
+  const [openId, setOpenId] = useState(null) // استانی که فهرست شهرستان‌هایش باز است؛ null یعنی جدول استان‌ها
+  const [name, setName] = useState('')
+  const opened = provinces?.find((p) => p.id === openId) || null
 
   const load = useCallback(
-    () => api.get('/admin/provinces')
-      .then(({ data }) => {
-        setProvinces(data)
-        setSelectedId((id) => (data.some((p) => p.id === id) ? id : data[0]?.id ?? null))
-      })
-      .catch((e) => onError(errorMessage(e))),
+    () => api.get('/admin/provinces').then(({ data }) => setProvinces(data)).catch((e) => onError(errorMessage(e))),
     [onError],
   )
   useEffect(() => { load() }, [load])
@@ -300,79 +294,84 @@ function LocationsTab({ onError }) {
     }
   }
 
-  const addProvince = async (e) => {
-    e.preventDefault()
-    const result = await run(() => api.post('/admin/provinces', { name: provinceName.trim() }))
-    if (result) {
-      setProvinceName('')
-      setSelectedId(result.data.id)
-    }
+  const open = (id) => {
+    onError('')
+    setName('')
+    setOpenId(id)
   }
 
-  const addCity = async (e) => {
+  // یک فرم برای هر دو حالت: در جدول استان‌ها استان می‌سازد و در فهرست شهرستان‌ها، شهرستان.
+  const add = async (e) => {
     e.preventDefault()
-    if (await run(() => api.post(`/admin/provinces/${selected.id}/cities`, { name: cityName.trim() }))) setCityName('')
+    const url = opened ? `/admin/provinces/${opened.id}/cities` : '/admin/provinces'
+    if (await run(() => api.post(url, { name: name.trim() }))) setName('')
   }
 
   const rename = (label, current, url) => {
-    const name = window.prompt(`نام جدید ${label}:`, current)?.trim()
-    if (name && name !== current) run(() => api.put(url, { name }))
+    const next = window.prompt(`نام جدید ${label}:`, current)?.trim()
+    if (next && next !== current) run(() => api.put(url, { name: next }))
   }
 
-  if (!provinces) return <p className="muted">در حال بارگذاری…</p>
+  const addForm = (placeholder) => (
+    <form className="inline" onSubmit={add}>
+      <input required placeholder={placeholder} value={name} onChange={(e) => setName(e.target.value)} />
+      <button className="btn">افزودن</button>
+    </form>
+  )
+
+  if (opened) {
+    return (
+      <>
+        <button type="button" className="back-link" onClick={() => open(null)}>
+          <Icon name="arrow" size={16} /> بازگشت به استان‌ها
+        </button>
+        <DataTable
+          key={opened.id}
+          title={`شهرستان‌های استان ${opened.name}`}
+          rows={opened.cities}
+          emptyText="هنوز شهرستانی ثبت نشده است"
+          columns={[{ key: 'name', label: 'نام شهرستان', sortable: true }]}
+          toolbar={addForm('نام شهرستان جدید')}
+          rowActions={[
+            { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => rename('شهرستان', c.name, `/admin/cities/${c.id}`) },
+            {
+              label: 'حذف', icon: 'trash', tone: 'danger',
+              onAction: (c) => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`)),
+            },
+          ]}
+        />
+      </>
+    )
+  }
 
   return (
-    <div className="two-col">
-      {/* key: با عوض شدن استان، جستجو و صفحه‌ی جدول از نو شروع می‌شود */}
-      <DataTable
-        key={selectedId}
-        title={selected ? `شهرستان‌های استان ${selected.name}` : 'شهرستان‌ها'}
-        rows={selected?.cities ?? []}
-        emptyText="هنوز شهرستانی ثبت نشده است"
-        columns={[{ key: 'name', label: 'نام شهرستان', sortable: true }]}
-        toolbar={selected && (
-          <form className="inline" onSubmit={addCity}>
-            <input required placeholder="نام شهرستان جدید" value={cityName} onChange={(e) => setCityName(e.target.value)} />
-            <button className="btn">افزودن</button>
-          </form>
-        )}
-        rowActions={[
-          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (c) => rename('شهرستان', c.name, `/admin/cities/${c.id}`) },
-          {
-            label: 'حذف', icon: 'trash', tone: 'danger',
-            onAction: (c) => window.confirm(`شهرستان «${c.name}» حذف شود؟`) && run(() => api.delete(`/admin/cities/${c.id}`)),
-          },
-        ]}
-      />
-
-      <div className="card pad form">
-        <h2>استان‌ها <span className="count">{provinces.length.toLocaleString('fa-IR')} مورد</span></h2>
-        <label>انتخاب استان
-          <select value={selectedId ?? ''} onChange={(e) => setSelectedId(Number(e.target.value))}>
-            {provinces.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </label>
-        {selected && (
-          <div className="actions">
-            <button className="btn btn-ghost" onClick={() => rename('استان', selected.name, `/admin/provinces/${selected.id}`)}>
-              ویرایش نام استان
-            </button>
-            <button
-              className="btn btn-danger"
-              onClick={() =>
-                window.confirm(`استان «${selected.name}» با ${selected.cities.length} شهرستانش حذف شود؟`) &&
-                run(() => api.delete(`/admin/provinces/${selected.id}`))}
-            >حذف استان</button>
-          </div>
-        )}
-        <form className="form" onSubmit={addProvince}>
-          <label>استان جدید
-            <input required placeholder="نام استان" value={provinceName} onChange={(e) => setProvinceName(e.target.value)} />
-          </label>
-          <button className="btn block">افزودن استان</button>
-        </form>
-      </div>
-    </div>
+    <DataTable
+      title="استان‌ها"
+      rows={provinces ?? []}
+      loading={!provinces}
+      emptyText="هنوز استانی ثبت نشده است"
+      columns={[
+        {
+          key: 'name', label: 'نام استان', sortable: true,
+          render: (p) => <button type="button" className="link strong" onClick={() => open(p.id)}>{p.name}</button>,
+        },
+        {
+          key: 'cities', label: 'تعداد شهرستان', sortable: true, value: (p) => p.cities.length,
+          render: (p) => p.cities.length.toLocaleString('fa-IR'),
+        },
+      ]}
+      toolbar={addForm('نام استان جدید')}
+      rowActions={[
+        { label: 'فهرست شهرستان‌ها', icon: 'menu', onAction: (p) => open(p.id) },
+        { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (p) => rename('استان', p.name, `/admin/provinces/${p.id}`) },
+        {
+          label: 'حذف', icon: 'trash', tone: 'danger',
+          onAction: (p) =>
+            window.confirm(`استان «${p.name}» با ${p.cities.length} شهرستانش حذف شود؟`) &&
+            run(() => api.delete(`/admin/provinces/${p.id}`)),
+        },
+      ]}
+    />
   )
 }
 
