@@ -650,3 +650,10 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 .form .picker-cover { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 0.35rem; margin: 0; padding: 0.4rem 0.3rem; font-size: 0.8rem; color: var(--ink); cursor: pointer; user-select: none; }
 .form .picker-cover input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
 .picker-item.cover .picker-cover { background: rgb(200 151 58 / 14%); font-weight: 600; }
+
+/* ---------- نوار پیشرفت درخواست‌ها، چسبیده به پایین هدر ---------- */
+.request-progress { position: absolute; inset-inline: 0; bottom: -1px; height: 3px; overflow: hidden; background: var(--primary-soft); pointer-events: none; }
+.request-progress > div { width: 33%; height: 100%; border-radius: 3px; background: var(--primary); animation: request-progress 1.2s ease-in-out infinite; }
+/* از سمت شروع (راست) به سمت پایان حرکت می‌کند */
+@keyframes request-progress { from { transform: translateX(100%); } to { transform: translateX(-300%); } }
+@media (prefers-reduced-motion: reduce) { .request-progress > div { width: 100%; animation: none; } }

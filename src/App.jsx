@@ -13,6 +13,7 @@ import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
 import PaymentResult from './pages/PaymentResult.jsx'
 import { ErrorModal } from './components/Modal.jsx'
+import RequestProgress from './components/RequestProgress.jsx'
 import Credits from './pages/Credits.jsx'
 
 const FEATURES = [
@@ -107,6 +108,7 @@ function Header({ categories }) {
           </>
         )}
       </nav>
+      <RequestProgress />
     </header>
   )
 }
