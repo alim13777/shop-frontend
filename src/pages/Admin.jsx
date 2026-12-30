@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
+import { useShop } from '../store.jsx'
+import Icon from '../components/Icons.jsx'
+import Reveal from '../components/Reveal.jsx'
 import { OrderCard } from './Orders.jsx'
 
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
@@ -305,10 +308,124 @@ function LocationsTab({ onError }) {
   )
 }
 
-const TABS = [['products', 'محصولات'], ['categories', 'دسته‌بندی‌ها'], ['orders', 'سفارش‌ها'], ['locations', 'استان و شهرستان']]
+const fa = (n) => Number(n).toLocaleString('fa-IR')
+
+function Dashboard({ onError, goTo }) {
+  const [stats, setStats] = useState(null)
+
+  useEffect(() => {
+    api.get('/admin/dashboard').then(({ data }) => setStats(data)).catch((e) => onError(errorMessage(e)))
+  }, [onError])
+
+  if (!stats) return <p className="muted">در حال بارگذاری…</p>
+
+  const cards = [
+    ['wallet', 'درآمد (سفارش‌های پرداخت‌شده)', toman(stats.revenue), `${fa(stats.paid_orders)} سفارش پرداخت‌شده`, 'gold'],
+    ['cart', 'کل سفارش‌ها', fa(stats.orders), `${fa(stats.pending_orders)} در انتظار پرداخت`, 'blue'],
+    ['box', 'محصولات', fa(stats.products), `${fa(stats.out_of_stock)} ناموجود · ${fa(stats.inactive_products)} غیرفعال`, 'teal'],
+    ['user', 'مشتریان', fa(stats.customers), 'حساب‌های ثبت‌نام‌شده', 'red'],
+  ]
+  const maxOrders = Math.max(1, ...stats.days.map((d) => d.orders))
+  const maxTop = Math.max(1, ...stats.top_products.map((p) => p.quantity))
+
+  return (
+    <>
+      <div className="stat-cards">
+        {cards.map(([icon, label, value, note, tone], i) => (
+          <Reveal key={label} className={`stat-card stat-${tone}`} delay={i * 80}>
+            <span className="stat-icon"><Icon name={icon} size={24} /></span>
+            <div>
+              <span className="stat-label">{label}</span>
+              <strong>{value}</strong>
+              <span className="stat-note">{note}</span>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+
+      <div className="dash-grid">
+        <section className="card pad">
+          <h2>سفارش‌های هفت روز اخیر</h2>
+          <div className="bars">
+            {stats.days.map((d) => (
+              <div key={d.date} className="bar-col" title={`${fa(d.orders)} سفارش · ${toman(d.revenue)}`}>
+                <span className="bar-value">{fa(d.orders)}</span>
+                <span className="bar" style={{ height: `${(d.orders / maxOrders) * 100}%` }} />
+                <span className="bar-label">{/* ساعت ظهر تا اختلاف منطقه‌ی زمانی روز را جابه‌جا نکند */}
+                {new Date(`${d.date}T12:00:00`).toLocaleDateString('fa-IR', { weekday: 'short' })}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="card pad">
+          <h2>وضعیت سفارش‌ها</h2>
+          {Object.entries(stats.by_status).map(([status, count]) => (
+            <div key={status} className="meter-row">
+              <span>{STATUS_LABELS[status] || status}</span>
+              <span className="meter"><i className={`st-${status}`} style={{ width: `${stats.orders ? (count / stats.orders) * 100 : 0}%` }} /></span>
+              <b>{fa(count)}</b>
+            </div>
+          ))}
+        </section>
+
+        <section className="card pad">
+          <h2>پرفروش‌ترین محصولات</h2>
+          {stats.top_products.length === 0 && <p className="muted">هنوز فروشی ثبت نشده است.</p>}
+          {stats.top_products.map((p) => (
+            <div key={p.name} className="meter-row wide">
+              <span>{p.name}</span>
+              <span className="meter"><i style={{ width: `${(p.quantity / maxTop) * 100}%` }} /></span>
+              <b>{fa(p.quantity)} عدد</b>
+            </div>
+          ))}
+        </section>
+
+        <section className="card pad">
+          <div className="row">
+            <h2>موجودی رو به اتمام</h2>
+            <button className="link" onClick={() => goTo('products')}>مدیریت محصولات</button>
+          </div>
+          {stats.low_stock.length === 0 && <p className="muted">همه‌ی محصولات موجودی کافی دارند.</p>}
+          {stats.low_stock.map((p) => (
+            <div key={p.id} className="list-row">
+              <span>{p.name}</span>
+              <b className={p.stock < 1 ? 'danger' : 'warn'}>{p.stock < 1 ? 'ناموجود' : `${fa(p.stock)} عدد`}</b>
+            </div>
+          ))}
+        </section>
+
+        <section className="card pad span-2">
+          <div className="row">
+            <h2>آخرین سفارش‌ها</h2>
+            <button className="link" onClick={() => goTo('orders')}>همه‌ی سفارش‌ها</button>
+          </div>
+          {stats.latest_orders.length === 0 && <p className="muted">هنوز سفارشی ثبت نشده است.</p>}
+          {stats.latest_orders.map((o) => (
+            <div key={o.id} className="list-row">
+              <span>سفارش #{fa(o.id)} — {o.user?.name}</span>
+              <span className="muted">{new Date(o.created_at).toLocaleDateString('fa-IR')}</span>
+              <span className={`pill st-${o.status}`}>{STATUS_LABELS[o.status] || o.status}</span>
+              <b>{toman(o.total)}</b>
+            </div>
+          ))}
+        </section>
+      </div>
+    </>
+  )
+}
+
+const TABS = [
+  ['dashboard', 'داشبورد', 'store'],
+  ['products', 'محصولات', 'box'],
+  ['categories', 'دسته‌بندی‌ها', 'menu'],
+  ['orders', 'سفارش‌ها', 'cart'],
+  ['locations', 'استان و شهرستان', 'truck'],
+]
 
 export default function Admin() {
-  const [tab, setTab] = useState('products')
+  const { user } = useShop()
+  const [tab, setTab] = useState('dashboard')
   const [categories, setCategories] = useState([])
   const [error, setError] = useState('')
 
@@ -318,21 +435,42 @@ export default function Admin() {
   )
   useEffect(() => { loadCategories() }, [loadCategories])
 
+  const goTo = (key) => {
+    setError('')
+    setTab(key)
+  }
+
   return (
-    <>
-      <h1>پنل مدیریت</h1>
-      <div className="chips">
-        {TABS.map(([key, label]) => (
-          <button key={key} className={`chip ${tab === key ? 'active' : ''}`} onClick={() => { setError(''); setTab(key) }}>
-            {label}
-          </button>
-        ))}
+    <div className="admin">
+      <aside className="admin-side">
+        <div className="admin-user">
+          <span className="admin-avatar"><Icon name="user" size={22} /></span>
+          <div>
+            <strong>{user?.name}</strong>
+            <span>مدیر فروشگاه</span>
+          </div>
+        </div>
+        <nav>
+          {TABS.map(([key, label, icon]) => (
+            <button key={key} className={tab === key ? 'active' : ''} onClick={() => goTo(key)}>
+              <Icon name={icon} size={20} /> {label}
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="admin-main">
+        <h1>{TABS.find(([key]) => key === tab)[1]}</h1>
+        {error && <p className="error">{error}</p>}
+        {/* key باعث می‌شود با عوض شدن بخش، انیمیشن ورود دوباره اجرا شود */}
+        <div key={tab} className="page">
+          {tab === 'dashboard' && <Dashboard onError={setError} goTo={goTo} />}
+          {tab === 'products' && <ProductsTab categories={categories} onError={setError} />}
+          {tab === 'categories' && <CategoriesTab categories={categories} reload={loadCategories} onError={setError} />}
+          {tab === 'orders' && <OrdersTab onError={setError} />}
+          {tab === 'locations' && <LocationsTab onError={setError} />}
+        </div>
       </div>
-      {error && <p className="error">{error}</p>}
-      {tab === 'products' && <ProductsTab categories={categories} onError={setError} />}
-      {tab === 'categories' && <CategoriesTab categories={categories} reload={loadCategories} onError={setError} />}
-      {tab === 'orders' && <OrdersTab onError={setError} />}
-      {tab === 'locations' && <LocationsTab onError={setError} />}
-    </>
+    </div>
   )
 }
