@@ -15,7 +15,7 @@ const FIELDS = [
 ]
 
 export default function Checkout() {
-  const { cart, loadCart } = useShop()
+  const { cart, loadCart, toast } = useShop()
   const navigate = useNavigate()
   const [addresses, setAddresses] = useState(null)
   const [selected, setSelected] = useState(null)
@@ -49,13 +49,23 @@ export default function Checkout() {
   const placeOrder = async () => {
     setBusy(true)
     setError('')
+    let order
     try {
-      await api.post('/orders', { address_id: selected })
+      order = (await api.post('/orders', { address_id: selected })).data
       await loadCart()
-      navigate('/orders', { state: { placed: true } })
     } catch (err) {
       setError(errorMessage(err))
       setBusy(false)
+      return
+    }
+
+    // سفارش ثبت شده است؛ اگر درگاه در دسترس نبود، پرداخت از صفحه‌ی سفارش‌ها قابل تکرار است.
+    try {
+      const { data } = await api.post(`/orders/${order.id}/pay`)
+      window.location.href = data.url
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+      navigate('/orders', { state: { placed: true } })
     }
   }
 
@@ -115,10 +125,10 @@ export default function Checkout() {
             <strong>{toman(cart.total)}</strong>
           </div>
           <p className="muted small">
-            درگاه پرداخت هنوز وصل نیست؛ سفارش با وضعیت «در انتظار پرداخت» ثبت می‌شود.
+            با زدن دکمه‌ی زیر سفارش ثبت می‌شود و به درگاه پرداخت زرین‌پال منتقل می‌شوید.
           </p>
-          <button className="btn block" disabled={!selected || busy} onClick={placeOrder}>
-            ثبت سفارش
+          <button className="btn btn-lg block" disabled={!selected || busy} onClick={placeOrder}>
+            {busy ? 'در حال انتقال به درگاه…' : 'ثبت سفارش و پرداخت'}
           </button>
         </aside>
       </div>

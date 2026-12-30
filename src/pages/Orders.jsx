@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
+import { useShop } from '../store.jsx'
 
 export function OrderCard({ order, children }) {
   return (
@@ -23,6 +24,7 @@ export function OrderCard({ order, children }) {
         <strong>جمع کل</strong>
         <strong>{toman(order.total)}</strong>
       </div>
+      {order.ref_id && <p className="muted small">شماره‌ی پیگیری پرداخت: <span dir="ltr">{order.ref_id}</span></p>}
       {children}
     </div>
   )
@@ -30,21 +32,59 @@ export function OrderCard({ order, children }) {
 
 export default function Orders() {
   const { state } = useLocation()
+  const { toast } = useShop()
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(null)
 
   useEffect(() => {
     api.get('/orders').then(({ data }) => setOrders(data)).catch((e) => setError(errorMessage(e)))
   }, [])
 
+  const pay = async (order) => {
+    setBusy(order.id)
+    try {
+      const { data } = await api.post(`/orders/${order.id}/pay`)
+      window.location.href = data.url
+    } catch (e) {
+      toast(errorMessage(e), 'error')
+      setBusy(null)
+    }
+  }
+
+  const cancel = async (order) => {
+    if (!window.confirm(`سفارش شماره‌ی ${order.id} لغو شود؟`)) return
+    setBusy(order.id)
+    try {
+      const { data } = await api.post(`/orders/${order.id}/cancel`)
+      setOrders(orders.map((o) => (o.id === data.id ? data : o)))
+      toast('سفارش لغو شد')
+    } catch (e) {
+      toast(errorMessage(e), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <>
       <h1>سفارش‌های من</h1>
-      {state?.placed && <p className="success">سفارش شما ثبت شد.</p>}
-      {error && <p className="error">{error}</p>}
-      {orders === null && !error && <p className="muted">در حال بارگذاری…</p>}
+      {state?.placed && <p className="success">سفارش شما ثبت شد و منتظر پرداخت است.</p>}
+      {error && <p className="alert error">{error}</p>}
+      {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
       {orders?.length === 0 && <p className="muted">هنوز سفارشی ثبت نکرده‌اید.</p>}
-      {orders?.map((order) => <OrderCard key={order.id} order={order} />)}
+      {orders?.map((order) => (
+        <OrderCard key={order.id} order={order}>
+          {order.status === 'pending_payment' && (
+            <div className="order-actions">
+              <button className="btn" disabled={busy === order.id} onClick={() => pay(order)}>پرداخت</button>
+              <button className="btn btn-danger" disabled={busy === order.id} onClick={() => cancel(order)}>
+                لغو سفارش
+              </button>
+            </div>
+          )}
+        </OrderCard>
+      ))}
     </>
   )
 }

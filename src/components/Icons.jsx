@@ -20,6 +20,10 @@ const PATHS = {
   logout: 'M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h9',
   arrow: 'M19 12H5M11 6l-6 6 6 6',
   check: 'm5 12 4.5 4.5L19 7',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  chevron: 'm14 7-5 5 5 5',
+  store: 'M4 10v9h16v-9M3 10l1.5-5h15L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm7 9v-5h4v5',
+  percent: 'm6 18 12-12M7.5 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z',
 }
 
 const CATEGORY_ICONS = ['pottery', 'carpet', 'wood', 'metal', 'textile']

@@ -11,6 +11,15 @@ import Checkout from './pages/Checkout.jsx'
 import { Login, Register } from './pages/Auth.jsx'
 import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
+import PaymentResult from './pages/PaymentResult.jsx'
+
+const FEATURES = [
+  ['truck', 'ارسال به سراسر کشور'],
+  ['wallet', 'پرداخت امن اینترنتی'],
+  ['headset', 'پشتیبانی هفت روز هفته'],
+  ['shield', 'ضمانت اصالت اثر'],
+  ['box', 'بسته‌بندی ایمن'],
+]
 
 function Protected({ admin = false, children }) {
   const { user } = useShop()
@@ -34,15 +43,12 @@ function Header({ categories }) {
   return (
     <header className="header">
       <div className="container header-top">
-        <Link to="/" className="brand">
-          <span className="brand-mark"><Icon name="pottery" size={22} /></span>
-          صنایع دستی
-        </Link>
+        <Link to="/" className="brand">صنایع دستی</Link>
 
         <form className="search" onSubmit={search} role="search">
-          <Icon name="search" />
+          <Icon name="search" size={22} />
           <input
-            placeholder="جستجو در محصولات…"
+            placeholder="جستجو"
             aria-label="جستجو در محصولات"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -52,31 +58,44 @@ function Header({ categories }) {
         <div className="header-actions">
           {user ? (
             <>
-              <span className="user-chip hide-sm"><Icon name="user" size={18} />{user.name}</span>
+              <span className="user-chip hide-sm"><Icon name="user" size={20} />{user.name}</span>
               <button className="icon-btn" onClick={logout} aria-label="خروج" title="خروج">
-                <Icon name="logout" />
+                <Icon name="logout" size={22} />
               </button>
             </>
           ) : (
-            <Link to="/login" className="btn btn-ghost"><Icon name="user" size={18} />ورود | ثبت‌نام</Link>
+            <Link to="/login" className="btn btn-ghost"><Icon name="logout" size={20} />ورود | ثبت‌نام</Link>
           )}
-          <Link to="/cart" className="icon-btn cart-btn" aria-label="سبد خرید" title="سبد خرید">
-            <Icon name="cart" />
+          <span className="divider" />
+          <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
+            <Icon name="cart" size={24} />
             {cart.count > 0 && <span className="badge">{cart.count.toLocaleString('fa-IR')}</span>}
           </Link>
         </div>
       </div>
 
       <nav className="container nav">
-        <NavLink to="/products" end>همه‌ی محصولات</NavLink>
-        {categories.map((c) => (
-          <Link key={c.id} to={`/products?category=${c.slug}`}>
-            <Icon name={categoryIcon(c.slug)} size={17} />{c.name}
-          </Link>
-        ))}
-        <span className="nav-space" />
-        {user && <NavLink to="/orders">سفارش‌های من</NavLink>}
-        {user?.is_admin && <NavLink to="/admin">پنل مدیریت</NavLink>}
+        <div className="cat-menu">
+          <button className="cat-toggle" aria-haspopup="true"><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
+          <div className="cat-drop">
+            {categories.map((c) => (
+              <Link key={c.id} to={`/products?category=${c.slug}`}>
+                <Icon name={categoryIcon(c.slug)} size={18} />{c.name}
+                <span>{c.products_count.toLocaleString('fa-IR')}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+        <span className="nav-divider" />
+        <NavLink to="/products" end><Icon name="store" size={18} />همه‌ی محصولات</NavLink>
+        <Link to="/products?sort=price_asc"><Icon name="percent" size={18} />ارزان‌ترین‌ها</Link>
+        {user && <NavLink to="/orders"><Icon name="box" size={18} />سفارش‌های من</NavLink>}
+        {user?.is_admin && (
+          <>
+            <span className="nav-divider" />
+            <NavLink to="/admin">پنل مدیریت</NavLink>
+          </>
+        )}
       </nav>
     </header>
   )
@@ -85,23 +104,38 @@ function Header({ categories }) {
 function Footer({ categories }) {
   return (
     <footer className="footer">
-      <div className="container footer-grid">
-        <div>
-          <div className="brand">
-            <span className="brand-mark"><Icon name="pottery" size={22} /></span>
-            صنایع دستی
-          </div>
-          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با ارسال به سراسر کشور.</p>
+      <div className="container footer-head">
+        <span className="brand">صنایع دستی</span>
+        <button className="btn btn-ghost" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          بازگشت به بالا
+        </button>
+      </div>
+      <div className="container">
+        <div className="features">
+          {FEATURES.map(([icon, text]) => (
+            <div key={icon} className="feature"><Icon name={icon} size={40} />{text}</div>
+          ))}
         </div>
+      </div>
+      <div className="container footer-grid">
         <div>
           <h4>دسته‌بندی‌ها</h4>
           {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
         </div>
         <div>
-          <h4>حساب کاربری</h4>
-          <Link to="/orders">سفارش‌های من</Link>
+          <h4>خدمات مشتریان</h4>
+          <Link to="/orders">پیگیری سفارش</Link>
           <Link to="/cart">سبد خرید</Link>
+          <Link to="/products">همه‌ی محصولات</Link>
+        </div>
+        <div>
+          <h4>حساب کاربری</h4>
           <Link to="/login">ورود به حساب</Link>
+          <Link to="/register">ثبت‌نام</Link>
+        </div>
+        <div>
+          <h4>درباره‌ی فروشگاه</h4>
+          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با بسته‌بندی ایمن و ارسال به سراسر کشور.</p>
         </div>
       </div>
       <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت</div>
@@ -139,6 +173,7 @@ export default function App() {
           <Route path="/cart" element={<Protected><Cart /></Protected>} />
           <Route path="/checkout" element={<Protected><Checkout /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
+          <Route path="/payment/result" element={<PaymentResult />} />
           <Route path="/admin" element={<Protected admin><Admin /></Protected>} />
           <Route path="*" element={<p className="center">صفحه پیدا نشد.</p>} />
         </Routes>

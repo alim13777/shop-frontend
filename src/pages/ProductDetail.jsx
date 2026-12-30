@@ -38,6 +38,7 @@ export default function ProductDetail() {
 
         <div className="detail-info">
           <h1>{product.name}</h1>
+          <h4>معرفی</h4>
           <p className="detail-desc">{product.description}</p>
           <ul className="perks">
             <li><Icon name="shield" size={18} />کار دست هنرمند ایرانی با ضمانت اصالت</li>
@@ -46,12 +47,14 @@ export default function ProductDetail() {
         </div>
 
         <aside className="panel buy-box">
-          <div className={`stock ${inStock ? 'in' : 'out'}`}>
-            <Icon name={inStock ? 'check' : 'box'} size={18} />
-            {inStock ? `موجود در انبار — ${product.stock.toLocaleString('fa-IR')} عدد` : 'ناموجود'}
+          <h4>فروشنده</h4>
+          <div className="buy-line"><Icon name="store" size={20} />فروشگاه صنایع دستی</div>
+          <div className="buy-line"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
+          <div className={`buy-line stock ${inStock ? 'in' : 'out'}`}>
+            <Icon name={inStock ? 'check' : 'box'} size={20} />
+            {inStock ? `موجود در انبار (${product.stock.toLocaleString('fa-IR')} عدد)` : 'ناموجود'}
           </div>
           <div className="buy-price">
-            <span className="muted small">قیمت</span>
             <Price value={product.price} big />
           </div>
           {inStock && (
