@@ -9,6 +9,28 @@ import { OrderCard } from './Orders.jsx'
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
 const EMPTY_CATEGORY = { id: null, name: '', slug: '' }
 
+// سرور عکس بزرگ‌تر از ۲ مگابایت را نمی‌پذیرد؛ عکس‌های بزرگ (مثلاً عکس گوشی) پیش از ارسال
+// در مرورگر تا ضلع ۱۶۰۰ پیکسل کوچک و به JPEG تبدیل می‌شوند. اگر نشد، همان فایل اصلی برمی‌گردد.
+async function shrinkImage(file, maxSide = 1600) {
+  if (!file || !file.type.startsWith('image/') || file.size < 400 * 1024) return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff' // زمینه‌ی سفید برای عکس‌های شفاف
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85))
+    if (!blob || blob.size >= file.size) return file
+    return new File([blob], file.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' })
+  } catch {
+    return file
+  }
+}
+
 // بعد از زدن «ویرایش»، فرم را (که ممکن است زیر جدول باشد) جلوی چشم می‌آورد.
 const showForm = () => setTimeout(() => document.querySelector('.admin form.form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 0)
 
@@ -102,7 +124,12 @@ function ProductsTab({ categories, onError }) {
         <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
         <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
         <label>توضیحات<textarea rows="3" {...field('description')} /></label>
-        <label>تصویر<input type="file" accept="image/*" onChange={(e) => setImage(e.target.files[0] || null)} /></label>
+        <label>تصویر
+          <input type="file" accept="image/*" onChange={async (e) => setImage(await shrinkImage(e.target.files[0] || null))} />
+        </label>
+        {(image || form.image_url) && (
+          <img className="form-preview" src={image ? URL.createObjectURL(image) : form.image_url} alt="پیش‌نمایش تصویر" />
+        )}
         <label className="radio">
           <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
           <span>نمایش در فروشگاه</span>
@@ -311,6 +338,106 @@ function LocationsTab({ onError }) {
   )
 }
 
+const EMPTY_USER = { id: null, name: '', phone: '', password: '', is_admin: false }
+
+function UsersTab({ onError }) {
+  const { user: me, toast } = useShop()
+  const [users, setUsers] = useState(null)
+  const [form, setForm] = useState(EMPTY_USER)
+
+  const load = useCallback(
+    () => api.get('/admin/users').then(({ data }) => setUsers(data)).catch((e) => onError(errorMessage(e))),
+    [onError],
+  )
+  useEffect(() => { load() }, [load])
+
+  const save = async (e) => {
+    e.preventDefault()
+    onError('')
+    const body = { name: form.name, phone: form.phone, is_admin: form.is_admin }
+    if (form.password) body.password = form.password
+    try {
+      await (form.id ? api.put(`/admin/users/${form.id}`, body) : api.post('/admin/users', body))
+      toast(form.id ? 'تغییرات کاربر ذخیره شد' : 'کاربر جدید ساخته شد')
+      setForm(EMPTY_USER)
+      load()
+    } catch (err) {
+      onError(errorMessage(err))
+    }
+  }
+
+  const remove = async (u) => {
+    if (!window.confirm(`کاربر «${u.name}» حذف شود؟`)) return
+    onError('')
+    try {
+      await api.delete(`/admin/users/${u.id}`)
+      load()
+    } catch (err) {
+      onError(errorMessage(err))
+    }
+  }
+
+  return (
+    <div className="two-col">
+      <DataTable
+        title="کاربران"
+        rows={users ?? []}
+        loading={!users}
+        activeKey={form.id}
+        emptyText="کاربری ثبت نشده است"
+        columns={[
+          {
+            key: 'name', label: 'نام', sortable: true,
+            render: (u) => <>{u.name}{u.id === me?.id && <span className="count">شما</span>}</>,
+          },
+          { key: 'phone', label: 'شماره موبایل', sortable: true, ltr: true },
+          {
+            key: 'is_admin', label: 'نقش', sortable: true, value: (u) => (u.is_admin ? 'مدیر' : 'مشتری'),
+            render: (u) => <span className={`pill ${u.is_admin ? 'st-shipped' : 'st-cancelled'}`}>{u.is_admin ? 'مدیر' : 'مشتری'}</span>,
+          },
+          { key: 'orders_count', label: 'سفارش‌ها', sortable: true, render: (u) => fa(u.orders_count) },
+          { key: 'spent', label: 'جمع خرید', sortable: true, render: (u) => toman(u.spent) },
+          {
+            key: 'created_at', label: 'تاریخ عضویت', sortable: true,
+            render: (u) => new Date(u.created_at).toLocaleDateString('fa-IR'),
+          },
+        ]}
+        rowActions={[
+          { label: 'ویرایش', icon: 'edit', tone: 'primary', onAction: (u) => { setForm({ ...EMPTY_USER, ...u }); showForm() } },
+          { label: 'حذف', icon: 'trash', tone: 'danger', onAction: remove },
+        ]}
+      />
+
+      <form className="card pad form" onSubmit={save}>
+        <h2>{form.id ? 'ویرایش کاربر' : 'کاربر جدید'}</h2>
+        <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+        <label>شماره موبایل
+          <input required type="tel" dir="ltr" placeholder="09xxxxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        </label>
+        <label>{form.id ? 'رمز عبور جدید (اگر خالی بماند عوض نمی‌شود)' : 'رمز عبور (دست‌کم ۸ نویسه)'}
+          <input
+            type="password"
+            dir="ltr"
+            autoComplete="new-password"
+            minLength={8}
+            required={!form.id}
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+          />
+        </label>
+        <label className="radio">
+          <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })} />
+          <span>دسترسی مدیریت</span>
+        </label>
+        <button className="btn block">{form.id ? 'ذخیره‌ی تغییرات' : 'افزودن کاربر'}</button>
+        {form.id && (
+          <button type="button" className="btn btn-ghost block" onClick={() => setForm(EMPTY_USER)}>انصراف</button>
+        )}
+      </form>
+    </div>
+  )
+}
+
 const fa = (n) => Number(n).toLocaleString('fa-IR')
 
 function Dashboard({ onError, goTo }) {
@@ -423,6 +550,7 @@ const TABS = [
   ['products', 'محصولات', 'box'],
   ['categories', 'دسته‌بندی‌ها', 'menu'],
   ['orders', 'سفارش‌ها', 'cart'],
+  ['users', 'کاربران', 'user'],
   ['locations', 'استان و شهرستان', 'truck'],
 ]
 
@@ -473,6 +601,7 @@ export default function Admin() {
           {tab === 'products' && <ProductsTab categories={categories} onError={setError} />}
           {tab === 'categories' && <CategoriesTab categories={categories} reload={loadCategories} onError={setError} />}
           {tab === 'orders' && <OrdersTab onError={setError} />}
+          {tab === 'users' && <UsersTab onError={setError} />}
           {tab === 'locations' && <LocationsTab onError={setError} />}
         </div>
       </div>
