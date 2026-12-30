@@ -30,7 +30,8 @@ export function useInView(threshold = 0.12) {
 }
 
 // بخش را هنگام رسیدن اسکرول به آن، نرم ظاهر می‌کند.
-export default function Reveal({ as: Tag = 'div', className = '', delay = 0, children, ...rest }) {
+export default function Reveal({ as = 'div', className = '', delay = 0, children, ...rest }) {
+  const Tag = as
   const [ref, inView] = useInView()
   return (
     <Tag

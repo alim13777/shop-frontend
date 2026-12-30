@@ -297,6 +297,111 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--primary-soft); border-top-color: var(--primary); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+/* ---------- هویت صنایع دستی: نقش‌مایه، حرکت و عکس ---------- */
+:root {
+  --lajvard: #1b3a6b;
+  --gold: #c8973a;
+  --cream: #fbf6ec;
+  /* ستاره‌ی هشت‌پر (شمسه) به‌صورت کاشی تکرارشونده */
+  --shamseh: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='white' stroke-opacity='.17'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3Cpath d='M0 28h11M45 28h11M28 0v11M28 45v11'/%3E%3C/svg%3E");
+  --shamseh-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56' fill='none' stroke='%23c8973a' stroke-opacity='.2'%3E%3Crect x='16' y='16' width='24' height='24'/%3E%3Crect x='16' y='16' width='24' height='24' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='4'/%3E%3Cpath d='M0 28h11M45 28h11M28 0v11M28 45v11'/%3E%3C/svg%3E");
+}
+
+/* ظاهر شدن نرم بخش‌ها هنگام اسکرول */
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal.in { opacity: 1; transform: none; }
+/* کارت محصول با animation ظاهر می‌شود تا تأخیرش روی سایه‌ی hover اثر نگذارد */
+.product-card.reveal { transform: none; transition: box-shadow 0.25s, transform 0.25s; }
+.product-card.reveal.in { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+
+.page { animation: page-in 0.4s ease-out; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+
+.header { transition: box-shadow 0.25s; }
+.header.scrolled { box-shadow: 0 4px 18px rgb(0 0 0 / 8%); }
+.badge.bump { animation: bump 0.4s ease-out; }
+@keyframes bump { 40% { transform: scale(1.45); } }
+.btn { transition: background 0.2s, border-color 0.2s, transform 0.12s; }
+.btn:active:not(:disabled) { transform: scale(0.96); }
+
+/* اسلایدر: رنگ‌های لاجورد، فیروزه و مس با نقش شمسه */
+.slide.s0 { background: var(--shamseh), linear-gradient(110deg, #7c1626, #c8323f 55%, #e9785f); }
+.slide.s1 { background: var(--shamseh), linear-gradient(110deg, #0f2c57, #1b6f9c 55%, #19bfd3); }
+.slide.s2 { background: var(--shamseh), linear-gradient(110deg, #4a2412, #a85a2a 55%, #d99a4e); }
+.slide { transition: opacity 0.9s; }
+.slide-kicker { display: block; font-size: 0.86rem; letter-spacing: 0.02em; color: #ffe2a8; margin-bottom: 0.35rem; }
+.slide-text > * { opacity: 0; transform: translateY(18px); }
+.slide.active .slide-text > * { animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+.slide.active .slide-text > :nth-child(2) { animation-delay: 0.12s; }
+.slide.active .slide-text > :nth-child(3) { animation-delay: 0.24s; }
+.slide.active .slide-text > :nth-child(4) { animation-delay: 0.36s; }
+@keyframes rise-in { to { opacity: 1; transform: none; } }
+.slide-art { position: relative; overflow: visible; border: 2px solid rgb(255 255 255 / 35%); animation: float 6s ease-in-out infinite; }
+.slide-art::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; border: 2px dashed rgb(255 226 168 / 55%); animation: spin 40s linear infinite; }
+.slide-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+@keyframes float { 50% { transform: translateY(-10px); } }
+
+/* نوار روان نام هنرها */
+.marquee { margin: 0 calc(-1 * var(--gutter)); overflow: hidden; background: var(--shamseh-dark), var(--lajvard); color: #fff; }
+.marquee-track { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee span { display: inline-flex; align-items: center; padding: 0.55rem 0; font-size: 0.9rem; white-space: nowrap; }
+.marquee i { font-style: normal; color: var(--gold); margin: 0 1.4rem; }
+/* فهرست دو بار پشت‌سرهم آمده؛ جابه‌جایی به اندازه‌ی نیمی از طول، حلقه را بی‌درز می‌کند */
+@keyframes marquee { to { transform: translateX(50%); } }
+
+/* عنوان بخش با تزئین دو طرف */
+.section-title { display: flex; align-items: center; justify-content: center; gap: 0.9rem; }
+.section-title::before, .section-title::after { content: '✦'; color: var(--gold); font-size: 0.9rem; flex: 0 1 140px; background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat; text-align: start; line-height: 1; }
+.section-title::after { text-align: end; }
+
+/* دایره‌ی دسته‌ها: حلقه‌ی چرخان و عکس */
+.cat-card .cat-circle { position: relative; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s; }
+.cat-card .cat-circle::before { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 2px dashed var(--tone); opacity: 0; transition: opacity 0.3s; animation: spin 14s linear infinite; }
+.cat-card:hover .cat-circle { transform: translateY(-6px) scale(1.05); box-shadow: 0 12px 24px rgb(0 0 0 / 12%); }
+.cat-card:hover .cat-circle::before { opacity: 0.7; }
+.cat-circle img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.cat-card .icon { transition: transform 0.4s; }
+.cat-card:hover .icon { transform: rotate(-8deg) scale(1.08); }
+
+/* بخش «از کارگاه تا خانه» */
+.story { margin: 2.5rem calc(-1 * var(--gutter)) 0; padding: 2.5rem var(--gutter); background: var(--shamseh-dark), var(--cream); text-align: center; }
+.story-kicker { color: var(--gold); font-size: 0.86rem; font-weight: 700; }
+.story h2 { font-size: clamp(1.2rem, 2.2vw, 1.8rem); color: var(--lajvard); margin: 0.3rem 0 1.5rem; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(1.5rem, 6vw, 5rem); color: var(--muted); font-size: 0.9rem; }
+.stats strong { display: block; font-size: clamp(1.8rem, 3.4vw, 2.8rem); font-weight: 900; color: var(--lajvard); line-height: 1.4; }
+.steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; max-width: 1000px; margin: 2rem auto 0; }
+.step { background: var(--surface); border: 1px solid #eadfc8; border-radius: var(--radius-lg); padding: 1.5rem 1rem 1.1rem; transition: opacity 0.7s ease-out, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s; }
+.step.in:hover { transform: translateY(-6px); box-shadow: 0 14px 28px rgb(27 58 107 / 12%); }
+.step-icon { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 0.75rem; border-radius: 50%; background: var(--lajvard); color: #ffe2a8; box-shadow: 0 0 0 6px rgb(200 151 58 / 18%); }
+.step strong { display: block; color: var(--ink); font-size: 1rem; }
+.step p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.86rem; line-height: 2; }
+
+/* کارت محصول: بلند شدن و بزرگ‌نمایی عکس */
+.product-media { overflow: hidden; border-radius: var(--radius); }
+.product-img { transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.product-img.photo { object-fit: cover; }
+.product-card:hover .product-img { transform: scale(1.07); }
+.product-card.reveal:hover { transform: translateY(-4px); }
+
+/* نوار گلیمی بالای پاورقی */
+.footer-band {
+  height: 16px;
+  background:
+    linear-gradient(135deg, var(--lajvard) 25%, transparent 25%) -8px 0 / 16px 16px,
+    linear-gradient(225deg, var(--lajvard) 25%, transparent 25%) -8px 0 / 16px 16px,
+    linear-gradient(315deg, var(--gold) 25%, transparent 25%) 0 0 / 16px 16px,
+    linear-gradient(45deg, var(--gold) 25%, transparent 25%) 0 0 / 16px 16px,
+    #b83a3f;
+}
+.footer { border-top: 0; }
+
+@media (max-width: 800px) {
+  .steps { grid-template-columns: 1fr; }
+  .section-title::before, .section-title::after { flex-basis: 40px; }
+}
+
 @media (max-width: 1000px) {
   .detail { grid-template-columns: 1fr 1fr; }
   .buy-box { grid-column: 1 / -1; }

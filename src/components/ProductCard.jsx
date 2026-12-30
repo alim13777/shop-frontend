@@ -68,7 +68,7 @@ export default function ProductCard({ product, index = 0 }) {
     <article
       ref={ref}
       className={`product-card reveal ${inView ? 'in' : ''} ${soldOut ? 'sold-out' : ''}`}
-      style={{ transitionDelay: `${(index % 6) * 70}ms` }}
+      style={{ '--d': `${(index % 6) * 70}ms` }}
     >
       <Link to={`/products/${product.slug}`} className="product-media">
         <ProductImage product={product} />

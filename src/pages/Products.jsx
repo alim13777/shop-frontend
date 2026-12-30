@@ -82,7 +82,7 @@ export default function Products({ categories }) {
         )}
 
         <div className="grid">
-          {result ? result.data.map((p) => <ProductCard key={p.id} product={p} />) : !error && <ProductSkeletons />}
+          {result ? result.data.map((p, i) => <ProductCard key={p.id} product={p} index={i} />) : !error && <ProductSkeletons />}
         </div>
 
         {result && result.last_page > 1 && (
