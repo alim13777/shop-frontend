@@ -1,0 +1,76 @@
+/* توکن‌های طراحی. لایه‌ی اول مقدار خام است؛ لایه‌ی دوم نقش را می‌گوید و اجزا فقط همان را می‌خوانند.
+   نقطه‌های شکست: موبایل < 768 ، تبلت 768 تا 1079 ، دسکتاپ >= 1080 (در media query نمی‌شود از متغیر استفاده کرد). */
+:root {
+  /* ---------- خام ---------- */
+  --gray-0: #fff; --gray-50: #fafafa; --gray-100: #f5f5f5; --gray-200: #ececec; --gray-300: #dedede;
+  --gray-500: #858585; --gray-600: #666; --gray-700: #595959; --gray-800: #3d3d3d; --gray-900: #111;
+
+  /* ---------- رنگ معنایی (نسبت روی سفید) ---------- */
+  --surface-page: var(--gray-0);
+  --surface-raised: var(--gray-0);
+  --surface-sunken: var(--gray-100);
+  --surface-inverse: var(--gray-900);
+  --text-strong: var(--gray-900);   /* 18.9 */
+  --text-body: var(--gray-800);     /* 10.9 */
+  --text-muted: var(--gray-700);    /* 7.0 */
+  --text-subtle: var(--gray-600);   /* 5.7 */
+  --text-inverse: var(--gray-0);
+  --text-success: #0b7a3e;
+  --text-danger: #c22038;
+  --border-subtle: var(--gray-200);
+  --border-default: var(--gray-300);
+  --border-control: var(--gray-500); /* مرز ورودی‌ها، حداقل 3 به 1 */
+  --action-bg: var(--gray-900);
+  --action-bg-hover: #333;
+  --focus-ring: 0 0 0 2px var(--surface-page), 0 0 0 4px var(--gray-900);
+
+  /* ---------- فاصله: شبکه‌ی ۸ پیکسلی (۴ فقط برای فاصله‌ی داخل یک جزء) ---------- */
+  --space-05: 4px; --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 40px;
+  --space-6: 48px; --space-8: 64px; --space-10: 80px; --space-12: 96px;
+  --control-sm: 40px; --control: 48px;
+
+  /* ---------- تایپ: پایه‌ی ۱۶ و نسبت ۱٫۲ (ریشه ۸۷٫۵٪ یعنی ۱۴ پیکسل است) ---------- */
+  --type-base: calc(1rem * 16 / 14);
+  --type-xs: calc(var(--type-base) / 1.2);                 /* 13.3 */
+  --type-md: calc(var(--type-base) * 1.2);                 /* 19.2 */
+  --type-lg: calc(var(--type-base) * 1.44);                /* 23 */
+  --type-xl: calc(var(--type-base) * 1.728);               /* 27.6 */
+  --type-2xl: calc(var(--type-base) * 2.0736);             /* 33.2 */
+  --type-3xl: calc(var(--type-base) * 2.48832);            /* 39.8 */
+  --type-4xl: calc(var(--type-base) * 2.985984);           /* 47.8 */
+  --leading-tight: 1.4; --leading-snug: 1.6; --leading-body: 1.85;
+  /* نقش‌ها؛ در تبلت و دسکتاپ یک پله بزرگ‌تر می‌شوند */
+  --type-display: var(--type-2xl);
+  --type-title: var(--type-lg);
+  --type-section: var(--type-lg);
+
+  /* ---------- گوشه، سایه، لایه ---------- */
+  --radius-sm: 8px; --radius: 8px; --radius-lg: 16px; --radius-pill: 999px;
+  /* هر پله یک سایه‌ی نزدیک (تماس) و یک سایه‌ی پهن (محیط) دارد */
+  --elevation-1: 0 1px 2px rgb(17 17 17 / 5%), 0 2px 8px rgb(17 17 17 / 4%);
+  --elevation-2: 0 2px 4px rgb(17 17 17 / 4%), 0 12px 32px -8px rgb(17 17 17 / 12%);
+  --elevation-3: 0 4px 8px rgb(17 17 17 / 5%), 0 24px 56px -16px rgb(17 17 17 / 20%);
+  --z-base: 0; --z-raised: 1; --z-floating: 2; --z-bar: 40; --z-header: 50; --z-drawer: 60; --z-toast: 70;
+
+  /* ---------- شبکه‌ی ۱۲ ستونی ---------- */
+  --container: 1280px;
+  --gutter: var(--space-2);
+  --grid-gap: var(--space-2);
+  --section-gap: var(--space-8);
+  --header-h: 64px;
+
+  /* ---------- نام‌های قدیمی که پنل مدیریت و پنجره‌ها هنوز می‌خوانند ---------- */
+  --bg: var(--surface-page); --surface: var(--surface-raised); --fill: var(--surface-sunken);
+  --ink: var(--text-strong); --text: var(--text-body); --muted: var(--text-muted); --faint: var(--text-subtle);
+  --border: var(--border-default); --line: var(--border-subtle);
+  --primary: #ef4056; --primary-dark: #e6123d; --primary-soft: #fdebed;
+  --secondary: #19bfd3; --secondary-soft: #e6f8fa;
+  --danger: var(--text-danger); --success: var(--text-success); --warn: #f9a825;
+  --lajvard: #1b3a6b; --gold: #c8973a; --cream: #fbf6ec;
+}
+@media (min-width: 768px) {
+  :root { --gutter: var(--space-4); --grid-gap: var(--space-3); --section-gap: var(--space-10); --type-display: var(--type-3xl); --type-title: var(--type-xl); --type-section: var(--type-xl); }
+}
+@media (min-width: 1080px) {
+  :root { --gutter: var(--space-5); --section-gap: var(--space-12); --header-h: 105px; --type-display: var(--type-4xl); --type-title: var(--type-2xl); --type-section: var(--type-2xl); }
+}
