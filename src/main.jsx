@@ -8,6 +8,7 @@ import './design-system.css'
 import './handmade-editorial.css'
 import './cozyloops-modern.css'
 import './handix-storefront.css'
+import './monaie-storefront.css'
 import App from './App.jsx'
 import { ShopProvider } from './store.jsx'
 
