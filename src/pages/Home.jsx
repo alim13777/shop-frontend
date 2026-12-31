@@ -76,19 +76,23 @@ export default function Home({ categories = [] }) {
     <div className="handmade-home">
       <div className="hm-announcement"><span>هنر دست، روایت اصالت</span><span>هر اثر، داستانی از دستان هنرمند</span></div>
 
-      <section className="hm-hero" aria-label="معرفی فروشگاه">
-        {heroCategory?.image_url && <img className="hm-hero-image" src={heroCategory.image_url} alt="" />}
-        <div className="hm-hero-shade" />
-        <div className="hm-hero-content">
-          <span className="hm-kicker hm-enter hm-enter-1"><i /> هنرِ ماندگار، انتخابی از دل فرهنگ</span>
-          <h1 className="hm-enter hm-enter-2">زیباییِ <em>دست‌ساز</em><br />برای زندگیِ امروز</h1>
-          <p className="hm-enter hm-enter-3">از دل هنر و فرهنگ ایرانی، آثاری برای خانه و لحظه‌های خاص شما.</p>
+      <section className="hm-hero hm-bento-hero" aria-label="معرفی فروشگاه">
+        <div className="hm-bento-copy">
+          <span className="hm-kicker hm-enter hm-enter-1"><i /> انتخاب‌هایی از جنس هنر</span>
+          <h1 className="hm-enter hm-enter-2">هنرِ دست،<br /><em>برای زندگیِ خاص</em></h1>
+          <p className="hm-enter hm-enter-3">از میان آثار دست‌ساز و اصیل، چیزی را پیدا کنید که به فضای شما شخصیت می‌دهد.</p>
           <div className="hm-hero-actions hm-enter hm-enter-4">
-            <Link to="/products" className="hm-button hm-button-light">کشف مجموعه آثار <Icon name="arrow" size={17} /></Link>
-            <span className="hm-hero-note">اصالت در جزئیات معنا پیدا می‌کند</span>
+            <Link to="/products" className="hm-button hm-button-dark">کشف مجموعه آثار <Icon name="arrow" size={17} /></Link>
+            <span className="hm-hero-note">ساخته‌شده با ذوق و ظرافت</span>
           </div>
         </div>
-        <div className="hm-hero-index"><span>۰۱</span><i /> <span>۰۳</span></div>
+        <div className="hm-bento-visual">
+          {heroCategory?.image_url && <div className="hm-bento-main-image"><img src={heroCategory.image_url} alt="" /></div>}
+          <div className="hm-bento-stamp"><span>HAND</span><strong>MADE</strong><small>با عشق، با دست</small></div>
+          {storyCategory?.image_url && <div className="hm-bento-small-image"><img src={storyCategory.image_url} alt="" /></div>}
+          <div className="hm-bento-caption"><span>01 / THE ART OF MAKING</span><strong>زیبایی در جزئیات است.</strong></div>
+        </div>
+        <div className="hm-bento-side-note">CRAFTED WITH CULTURE · MADE TO LAST</div>
       </section>
 
       <section className="hm-categories hm-section" data-reveal>
@@ -100,7 +104,7 @@ export default function Home({ categories = [] }) {
 
       {featured.length > 0 && <section className="hm-featured hm-section" data-reveal>
         <SectionHeading eyebrow="منتخبِ هنر دست" title="مجموعه‌هایی برای کشف" />
-        <div className="hm-feature-grid">
+        <div className="hm-feature-grid hm-bento-collections">
           {featured.map((category, index) => (
             <Link to={`/products?category=${category.slug}`} className={`hm-feature hm-feature-${index}`} key={category.id} data-reveal-item style={{ "--reveal-order": index }}>
               <img src={category.image_url} alt="" loading="lazy" />
@@ -111,7 +115,7 @@ export default function Home({ categories = [] }) {
         </div>
       </section>}
 
-      <section className="hm-process hm-section" data-reveal>
+      <section className="hm-process hm-section hm-process-modern" data-reveal>
         <div className="hm-process-intro"><span className="hm-eyebrow">از انتخاب تا رسیدن به خانه</span><h2>خریدی ساده،<br /><em>تجربه‌ای ماندگار</em></h2><p>اثر دلخواهتان را پیدا کنید و با چند قدم ساده سفارش خود را ثبت کنید.</p></div>
         <div className="hm-process-steps">{PROCESS.map(([number, title, detail]) => <article className="hm-process-step" key={number} data-reveal-item style={{ "--reveal-order": Number(number) - 1 }}><span>{number}</span><h3>{title}</h3><p>{detail}</p></article>)}</div>
       </section>
@@ -121,7 +125,7 @@ export default function Home({ categories = [] }) {
         <div className="hm-story-copy"><span className="hm-eyebrow">فراتر از یک محصول</span><h2>هنر دست،<br /><em>میراثی برای فردا</em></h2><p>هر نقش و بافت، حاصل دقت، تجربه و ذوقی است که در گذر زمان شکل گرفته. با انتخاب صنایع دستی، زیباییِ این هنر را به زندگی روزمره نزدیک‌تر کنید.</p><Link to={`/products?category=${storyCategory.slug}`} className="hm-button hm-button-dark">دیدن آثار این مجموعه <Icon name="arrow" size={17} /></Link></div>
       </section>}
 
-      <section className="hm-latest hm-section" data-reveal>
+      <section className="hm-latest hm-section hm-latest-modern" data-reveal>
         <SectionHeading eyebrow="تازه‌رسیده‌ها" title="تازه‌ترین آثار فروشگاه" />
         <div className="grid hm-product-grid">
           {latest ? latest.slice(0, 8).map((product, productIndex) => <div key={product.id} data-reveal-item style={{ "--reveal-order": productIndex }}><ProductCard product={product} /></div>) : !error && <ProductSkeletons count={8} />}
