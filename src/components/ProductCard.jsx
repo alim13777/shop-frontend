@@ -69,7 +69,7 @@ export default function ProductCard({ product }) {
       <div className="product-body">
         <Link to={`/products/${product.slug}`} className="product-name">{product.name}</Link>
         <span className={`stock-note ${!soldOut && product.stock <= 5 ? 'low-stock' : ''}`}>
-          {soldOut ? 'در حال حاضر موجود نیست' : product.stock <= 5 ? `تنها ${product.stock.toLocaleString('fa-IR')} عدد باقی مانده` : 'آماده ارسال'}
+          {soldOut ? 'در حال حاضر موجود نیست' : product.stock <= 5 ? `تنها ${product.stock.toLocaleString('fa-IR')} عدد باقی مانده` : 'موجود'}
         </span>
         <div className="product-foot">
           <Price value={product.price} />
