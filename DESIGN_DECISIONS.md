@@ -1,0 +1,24 @@
+# Design Decision Log — Conversion-focused storefront
+
+Scope: React storefront on `feature/storefront-redesign`. This log records choices not explicitly prescribed by the brief. Existing brand, product records, photography, and Persian copy are retained.
+
+| Area | Chosen decision | Why | Alternatives considered | Trade-off |
+|---|---|---|---|---|
+| Visual direction | Restrained editorial commerce UI using the existing burgundy/teal identity | Keeps the handmade-goods character while making product information easier to scan | Bright marketplace palette; luxury black/gold; neutral monochrome | Less visual novelty, more continuity and clarity |
+| Homepage trust | Put three existing value propositions directly below the hero | Trust signals should appear before the shopper scrolls deep into the page | Keep all assurances in the footer; add a large trust banner | More visible reassurance without a large promotional block |
+| Hero | Retain the existing three-slide hero, simplify its presentation | Preserves existing brand content and category routes | Static hero; full-bleed campaign image; remove hero | Keeps discovery breadth, but slider content is not immediately simultaneous |
+| Category navigation | Use a compact 12-column grid with image-led category tiles | Supports quick scanning and scales as categories are added | Horizontal carousel; text-only list; oversized tiles | More categories visible on desktop; tiles become smaller on narrow screens |
+| Product card CTA | Keep quick add-to-cart and add a clear product-detail link | Supports both decisive buyers and shoppers who compare before buying | One full-width add button; entire card clickable only; quick-add only | Slightly more card UI in exchange for two clear shopping paths |
+| Availability copy | Show stock-aware messaging using the actual stock field | Adds useful purchase context without fabricated scarcity | Hide availability; generic “in stock”; numeric stock count on every card | Low-stock notice is useful but may change as inventory changes |
+| Pricing | Keep toman formatting and make price the strongest card metadata | Matches local shopper expectations and comparison behavior | Smaller price; price badge; discount treatment | Clearer comparison; no unsupported discount claims |
+| Product reviews/specifications | Do not add review stars or specifications absent from the API | Avoids inventing trust signals or product facts | Placeholder ratings; static sample reviews; inferred specs | Fewer persuasion elements until real data is available |
+| Motion | Use short hover/focus transitions and honor reduced-motion preferences | Feedback without distracting from product discovery | Scroll reveals; parallax; animated card entrances | More restrained visual character and lower motion load |
+| Responsive catalog | Four cards per row on wide desktop, three on tablet, two on mobile | Balances scanability and image size | One/two/three fixed columns; horizontal product carousel | Grid remains predictable and supports browsing |
+| Checkout | Preserve the existing address-first, single primary payment action | Existing flow is already direct; visual redesign should not alter order/payment behavior | Multi-step wizard; guest checkout; collapsible summary | No backend/API behavior change; larger flow changes require separate product decisions |
+| Color accessibility | Use dark text, visible borders, and a teal focus indicator on light surfaces | Supports readable product metadata and keyboard navigation | Low-contrast muted labels; color-only state cues | Slightly stronger UI contrast, with less decorative subtlety |
+
+## Implementation boundaries
+- No product names, prices, photos, inventory, or category content were invented.
+- No fake ratings, reviews, discount percentages, delivery promises, or guarantees were added.
+- No API contract, cart behavior, authentication, or payment flow was intentionally changed.
+- WCAG AA contrast and responsive behavior still require automated and manual browser testing before claiming full conformance.
