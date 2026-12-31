@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
-import Reveal from '../components/Reveal.jsx'
+import Reveal, { Stagger } from '../components/Reveal.jsx'
+import CategoryWheel from '../components/CategoryWheel.jsx'
+import Marquee from '../components/Marquee.jsx'
 
 const CATEGORY_EN = {
   pottery: 'Pottery',
@@ -45,7 +47,7 @@ function LaunchCountdown() {
 function LaunchCard({ product }) {
   return (
     <Link to={`/products/${product.slug}`} className="launch-card">
-      <div className="launch-media">
+      <div className="launch-media" data-tilt="9">
         {product.image_url
           ? <img src={product.image_url} alt={product.name} />
           : <Icon name={categoryIcon(product.category?.slug)} size={96} />}
@@ -78,7 +80,7 @@ function HeroSlider({ products }) {
     <section className="hero-slider" aria-label="بنرهای فروشگاه">
       <div className="hero-track" style={{ transform: `translateX(${index * 100}%)` }}>
         {slides.map((p) => (
-          <Link key={p.id} to={`/products/${p.slug}`} className="hero-slide">
+          <Link key={p.id} to={`/products/${p.slug}`} className="hero-slide" data-tilt="3">
             <img src={p.image_url} alt={p.name} loading="lazy" />
           </Link>
         ))}
@@ -112,20 +114,20 @@ export default function Home({ categories }) {
       {latest === null && !error && <div className="splash"><span className="spinner" /></div>}
 
       {latest && latest.length > 0 && (
-        <section className="launch-grid" aria-label="تازه‌ترین آثار">
+        <Stagger as="section" className="launch-grid" aria-label="تازه‌ترین آثار">
           {latest.slice(0, 2).map((p) => <LaunchCard key={p.id} product={p} />)}
-        </section>
+        </Stagger>
       )}
 
       <HeroSlider products={latest} />
 
-      <p className="pride-band">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</p>
+      <CategoryWheel categories={categories} products={latest} />
 
       <div className="cat-tiles">
         {categories.map((c, i) => (
           <Reveal key={c.id} delay={i * 60}>
             <Link to={`/products?category=${encodeURIComponent(c.slug)}`} className="cat-tile">
-              <span className="cat-tile-media">
+              <span className="cat-tile-media" data-tilt="9">
                 {c.image_url
                   ? <img src={c.image_url} alt="" loading="lazy" />
                   : <Icon name={categoryIcon(c.slug)} size={72} />}
@@ -138,6 +140,8 @@ export default function Home({ categories }) {
           </Reveal>
         ))}
       </div>
+
+      <Marquee products={latest} />
 
       {latest && latest.length === 0 && (
         <div className="empty">

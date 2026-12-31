@@ -45,6 +45,17 @@ export default function Reveal({ as = 'div', className = '', delay = 0, children
   )
 }
 
+// فرزندان مستقیم را با تأخیر پلکانی و حرکت فنری ظاهر می‌کند (تأخیرها در motion.css).
+export function Stagger({ as = 'div', className = '', children, ...rest }) {
+  const Tag = as
+  const [ref, inView] = useInView(0)
+  return (
+    <Tag ref={ref} className={\`stagger ${inView ? 'in' : ''} ${className}\`} {...rest}>
+      {children}
+    </Tag>
+  )
+}
+
 // عدد را هنگام دیده شدن از صفر تا مقدار واقعی می‌شمارد.
 export function CountUp({ value }) {
   const [ref, inView] = useInView(0.5)

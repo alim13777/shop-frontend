@@ -1,10 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import '@fontsource-variable/vazirmatn'
+import './fonts.js'
 import './index.css'
+import './motion.css'
 import App from './App.jsx'
 import { ShopProvider } from './store.jsx'
+import { startTilt } from './tilt.js'
+
+startTilt()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

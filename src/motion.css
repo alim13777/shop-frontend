@@ -1,0 +1,109 @@
+/* همه‌ی حرکت‌های فروشگاه: فنر، ظاهر شدن پلکانی، tilt سه‌بعدی، چرخ دسته‌ها و نوار روان.
+   این فایل بعد از index.css بارگذاری می‌شود. */
+:root {
+  /* فنر واقعی (نسبت میرایی ۰٫۴۲ و ۰٫۶۸) که به تابع linear تبدیل شده است */
+  --spring: linear(0, 0.095, 0.321, 0.594, 0.851, 1.05, 1.176, 1.23, 1.225, 1.181, 1.12, 1.057, 1.004, 0.968, 0.949, 0.946, 0.953, 0.966, 0.981, 0.995, 1.005, 1.011, 1.013, 1.012, 1.009, 1.006, 1.002, 1, 0.998, 0.997, 0.997, 0.998, 1);
+  --spring-soft: linear(0, 0.062, 0.205, 0.381, 0.555, 0.709, 0.834, 0.926, 0.989, 1.028, 1.048, 1.054, 1.052, 1.044, 1.035, 1.025, 1.017, 1.01, 1.005, 1.001, 0.999, 0.997, 0.997, 0.997, 0.998, 0.998, 1);
+}
+
+/* ---------- فنر دکمه‌ها ----------
+   از ویژگی scale جدا از transform استفاده می‌شود تا با transformهای موجود تداخل نکند. */
+.btn, .icon-btn, .stepper button, .pill, .back-link, .scroll-top, .modal-close, .dt-act, .dt-pages button,
+.detail-thumbs button, .hero-dots button, .lightbox button, .picker-drop, .picker-remove, .admin-side nav button,
+.bottom-nav > a, .bottom-nav > button {
+  transition: scale 0.7s var(--spring), transform 0.7s var(--spring), background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.25s;
+}
+.btn:hover:not(:disabled) { scale: 1.04; }
+.btn-lg:hover:not(:disabled), .btn.block:hover:not(:disabled) { scale: 1.02; }
+.icon-btn:hover:not(:disabled), .stepper button:hover:not(:disabled), .scroll-top:hover, .modal-close:hover { scale: 1.12; }
+.hero-dots button.active { scale: 1.5; }
+/* فشردن سریع است و رها شدن فنری */
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled), .stepper button:active:not(:disabled), .back-link:active,
+.scroll-top:active, .modal-close:active, .dt-pages button:active:not(:disabled), .detail-thumbs button:active,
+.admin-side nav button:active, .bottom-nav > a:active, .bottom-nav > button:active {
+  scale: 0.92; transition-duration: 0.1s;
+}
+.btn:active:not(:disabled) { transform: none; }
+.icon-btn .icon, .header-nav a { transition: scale 0.7s var(--spring); }
+.badge.bump { animation: bump-spring 0.8s var(--spring); }
+@keyframes bump-spring { from { transform: scale(0.3); } }
+
+/* برق نرمی که از روی دکمه رد می‌شود */
+.btn { position: relative; overflow: hidden; }
+.btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 35%) 50%, transparent 65%); translate: -100%; pointer-events: none; }
+.btn-ghost::after, .btn-white::after, .btn-danger::after { background: linear-gradient(105deg, transparent 35%, rgb(0 0 0 / 7%) 50%, transparent 65%); }
+.btn:hover:not(:disabled)::after { translate: 100%; transition: translate 0.7s ease-out; }
+
+/* ---------- فنر اجزا ---------- */
+.modal-box { animation: modal-in 0.7s var(--spring-soft); }
+.toast { animation: toast-in 0.8s var(--spring-soft); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(24px) scale(0.9); } }
+.product-card { transition: translate 0.7s var(--spring-soft), box-shadow 0.25s; }
+.product-card.reveal { transition: translate 0.7s var(--spring-soft), box-shadow 0.25s; }
+.product-card:hover { translate: 0 -5px; z-index: 1; }
+.product-card.skeleton:hover { translate: none; }
+.hero-track { transition: transform 0.9s var(--spring-soft); }
+
+/* ---------- ظاهر شدن پلکانی (stagger) ---------- */
+@keyframes stagger-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+.stagger > * { opacity: 0; }
+.stagger.in > * { opacity: 1; animation: stagger-in 0.8s var(--spring-soft) backwards; animation-delay: var(--sd, 0ms); }
+.stagger > :nth-child(2) { --sd: 70ms; }
+.stagger > :nth-child(3) { --sd: 140ms; }
+.stagger > :nth-child(4) { --sd: 210ms; }
+.stagger > :nth-child(5) { --sd: 280ms; }
+.stagger > :nth-child(6) { --sd: 350ms; }
+.stagger > :nth-child(7) { --sd: 420ms; }
+.stagger > :nth-child(8) { --sd: 490ms; }
+.stagger > :nth-child(n + 9) { --sd: 560ms; }
+.reveal { transition: opacity 0.6s ease-out, transform 0.9s var(--spring-soft); }
+.product-card.reveal.in { animation: stagger-in 0.8s var(--spring-soft) backwards; animation-delay: var(--d, 0ms); }
+
+/* عکس‌ها از بالا به پایین باز می‌شوند */
+.reveal .cat-tile-media img { clip-path: inset(0 0 100% 0); }
+.reveal.in .cat-tile-media img { clip-path: inset(0); transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+/* ---------- tilt سه‌بعدی عکس‌ها ---------- */
+[data-tilt] { position: relative; transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 0.9s var(--spring), box-shadow 0.4s; }
+[data-tilt].tilting { z-index: 2; transition: transform 0.12s ease-out, box-shadow 0.4s; box-shadow: 0 18px 36px -12px rgb(0 0 0 / 32%); }
+[data-tilt]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.35s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 38%), transparent 55%); }
+[data-tilt].tilting::after { opacity: 1; }
+/* کارت نباید لبه‌ی عکس کج‌شده را ببرد */
+.product-card { overflow: visible; }
+.product-media { border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }
+.skeleton { overflow: hidden; }
+
+/* ---------- چرخ دسته‌ها ---------- */
+.wheel { --row: clamp(64px, 8vw, 92px); position: relative; display: grid; justify-items: center; gap: 1rem; margin: 3rem calc(-1 * var(--gutter)); padding: 2.5rem var(--gutter); overflow: hidden; background: var(--fill); }
+.wheel-lead { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--ink); }
+.wheel-list { position: relative; width: min(100%, 460px); height: calc(var(--row) * 3); }
+.wheel-item { position: absolute; top: var(--row); inset-inline: 0; height: var(--row); display: flex; align-items: center; justify-content: center; gap: 1rem; font-size: clamp(1.7rem, 4.4vw, 3.1rem); font-weight: 800; line-height: 1.5; color: var(--ink); white-space: nowrap; opacity: 0.25; transform: translateY(calc(var(--o) * 100%)) scale(0.86); transition: transform 0.9s var(--spring-soft), opacity 0.4s; }
+.wheel-item:hover { opacity: 0.6; }
+.wheel-item.active { opacity: 1; transform: none; }
+.wheel-item.far { opacity: 0; pointer-events: none; }
+.wheel-thumb { display: grid; place-items: center; width: calc(var(--row) * 1.1); height: calc(var(--row) * 0.74); border-radius: 12px; overflow: hidden; background: var(--line); }
+.wheel-thumb img, .wheel-side img, .marquee-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wheel-side { display: none; }
+@media (min-width: 900px) {
+  .wheel-side { --turn: 28deg; --from: 60px; display: block; position: absolute; top: 50%; width: 25%; aspect-ratio: 4 / 5; max-height: 78%; margin-top: 0; border-radius: 22px; overflow: hidden; transform: translateY(-50%) perspective(900px) rotateY(var(--turn)); animation: side-in 1s var(--spring-soft); box-shadow: 0 24px 50px -20px rgb(0 0 0 / 35%); }
+  .wheel-side.start { right: -4%; --turn: -28deg; }
+  .wheel-side.end { left: -4%; --from: -60px; }
+}
+@keyframes side-in { from { opacity: 0; transform: translateY(-50%) translateX(var(--from)) perspective(900px) rotateY(calc(var(--turn) * 2)); } }
+
+/* ---------- نوار روان محصولات ---------- */
+.marquee { margin: 3rem calc(-1 * var(--gutter)) 0; padding: 1rem 0 1.5rem; overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--time, 50s) linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(50%); } }
+.marquee-item { width: 210px; flex-shrink: 0; margin-inline-end: 18px; font-size: 0.86rem; color: var(--ink); }
+.marquee-item > span:last-child { display: block; padding-top: 0.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marquee-media { display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--fill); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * { opacity: 1 !important; }
+  .reveal .cat-tile-media img { clip-path: none; }
+  .btn::after { display: none; }
+  .btn:hover, .icon-btn:hover, .stepper button:hover, .scroll-top:hover, .modal-close:hover, .product-card:hover { scale: none !important; translate: none !important; }
+  .marquee { overflow-x: auto; }
+}

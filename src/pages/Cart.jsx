@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
 import { Price, ProductImage } from '../components/ProductCard.jsx'
+import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
 
 export function EmptyCart() {
@@ -31,10 +32,10 @@ export default function Cart() {
     <>
       <h1>سبد خرید <span className="count">{cart.count.toLocaleString('fa-IR')} کالا</span></h1>
       <div className="two-col">
-        <div className="panel cart-list">
+        <Stagger className="panel cart-list">
           {cart.items.map((item) => (
             <div key={item.id} className="cart-row">
-              <Link to={`/products/${item.product.slug}`} className="cart-thumb">
+              <Link to={`/products/${item.product.slug}`} className="cart-thumb" data-tilt="14">
                 <ProductImage product={item.product} iconSize={36} />
               </Link>
               <div className="cart-info">
@@ -61,7 +62,7 @@ export default function Cart() {
               <Price value={item.product.price * item.quantity} />
             </div>
           ))}
-        </div>
+        </Stagger>
 
         <aside className="panel pad sticky">
           <div className="row"><span className="muted">تعداد کالا</span><span>{cart.count.toLocaleString('fa-IR')}</span></div>

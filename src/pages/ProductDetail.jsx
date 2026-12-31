@@ -4,6 +4,7 @@ import api, { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
 import { AddToCart, Price, ProductImage } from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
+import { Stagger } from '../components/Reveal.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 
 export default function ProductDetail() {
@@ -53,18 +54,18 @@ export default function ProductDetail() {
         <div className="detail-media">
           {gallery.length > 0 ? (
             <>
-              <button type="button" className="detail-zoom" onClick={() => setLightbox(true)} aria-label="بزرگ‌نمایی عکس">
+              <button type="button" className="detail-zoom" data-tilt="8" onClick={() => setLightbox(true)} aria-label="بزرگ‌نمایی عکس">
                 <img className="product-img photo" src={gallery[photo]} alt={product.name} />
                 <span className="detail-zoom-hint"><Icon name="search" size={16} /> برای بزرگ‌نمایی کلیک کنید</span>
               </button>
               {gallery.length > 1 && (
-                <div className="detail-thumbs">
+                <Stagger className="detail-thumbs">
                   {gallery.map((url, i) => (
                     <button key={url} type="button" className={i === photo ? 'active' : ''} onClick={() => setPhoto(i)} aria-label={`عکس ${i + 1}`}>
                       <img src={url} alt="" />
                     </button>
                   ))}
-                </div>
+                </Stagger>
               )}
             </>
           ) : (
@@ -75,7 +76,7 @@ export default function ProductDetail() {
           <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={() => setLightbox(false)} alt={product.name} />
         )}
 
-        <div className="detail-info">
+        <Stagger className="detail-info">
           <h1>{product.name}</h1>
           <h4>معرفی</h4>
           <p className="detail-desc">{product.description}</p>
@@ -83,9 +84,9 @@ export default function ProductDetail() {
             <li><Icon name="shield" size={18} />کار دست هنرمند ایرانی با ضمانت اصالت</li>
             <li><Icon name="truck" size={18} />بسته‌بندی ایمن و ارسال به سراسر کشور</li>
           </ul>
-        </div>
+        </Stagger>
 
-        <aside className="panel buy-box">
+        <Stagger as="aside" className="panel buy-box">
           <h4>فروشنده</h4>
           <div className="buy-line"><Icon name="store" size={20} />فروشگاه صنایع دستی</div>
           <div className="buy-line"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
@@ -111,7 +112,7 @@ export default function ProductDetail() {
             </div>
           )}
           <AddToCart product={product} quantity={quantity} />
-        </aside>
+        </Stagger>
       </div>
     </>
   )

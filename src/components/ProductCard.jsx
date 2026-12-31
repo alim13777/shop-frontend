@@ -70,7 +70,7 @@ export default function ProductCard({ product, index = 0 }) {
       className={`product-card reveal ${inView ? 'in' : ''} ${soldOut ? 'sold-out' : ''}`}
       style={{ '--d': `${(index % 6) * 70}ms` }}
     >
-      <Link to={`/products/${product.slug}`} className="product-media">
+      <Link to={`/products/${product.slug}`} className="product-media" data-tilt="12">
         <ProductImage product={product} />
         {soldOut && <span className="tag tag-dark">ناموجود</span>}
       </Link>

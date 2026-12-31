@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
 import { ErrorModal } from '../components/Modal.jsx'
+import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
 
 export function OrderCard({ order, children }) {
@@ -74,7 +75,7 @@ export default function Orders() {
       <ErrorModal text={error} />
       {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
       {orders?.length === 0 && <p className="muted">هنوز سفارشی ثبت نکرده‌اید.</p>}
-      {orders?.map((order) => (
+      {orders?.length > 0 && <Stagger>{orders.map((order) => (
         <OrderCard key={order.id} order={order}>
           {order.status === 'pending_payment' && (
             <div className="order-actions">
@@ -85,7 +86,7 @@ export default function Orders() {
             </div>
           )}
         </OrderCard>
-      ))}
+      ))}</Stagger>}
     </>
   )
 }

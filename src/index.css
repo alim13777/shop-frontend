@@ -27,7 +27,7 @@
   --radius-lg: 12px;
   --gutter: clamp(14px, 2.4vw, 32px);
   font-size: 14px;
-  font-family: 'Vazirmatn Variable', Vazirmatn, 'Segoe UI', Tahoma, sans-serif;
+  font-family: Lahzeh, 'Vazirmatn Variable', Vazirmatn, 'Segoe UI', Tahoma, sans-serif;
   line-height: 2.1;
   color: var(--text);
   background: var(--bg);

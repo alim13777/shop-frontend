@@ -14,6 +14,7 @@ import Admin from './pages/Admin.jsx'
 import PaymentResult from './pages/PaymentResult.jsx'
 import { ErrorModal } from './components/Modal.jsx'
 import RequestProgress from './components/RequestProgress.jsx'
+import { Stagger } from './components/Reveal.jsx'
 import Credits from './pages/Credits.jsx'
 
 function Protected({ admin = false, children }) {
@@ -48,7 +49,7 @@ function Header({ searchOpen, onSearch, onMenu, categories }) {
       <div className="container header-inner">
         <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه">صنایع دستی</Link>
 
-        <nav className="header-nav" aria-label="ناوبری اصلی">
+        <Stagger as="nav" className="header-nav" aria-label="ناوبری اصلی">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>خانه</NavLink>
           <NavLink to="/products" end className={({ isActive }) => (isActive ? 'active' : '')}>فروشگاه</NavLink>
           {categories.map((c) => (
@@ -62,7 +63,7 @@ function Header({ searchOpen, onSearch, onMenu, categories }) {
           ) : (
             <Link to="/login">ورود / عضویت</Link>
           )}
-        </nav>
+        </Stagger>
 
         <div className="header-actions">
           <button className="icon-btn" onClick={() => onSearch(!searchOpen)} aria-label="جستجو" aria-expanded={searchOpen} title="جستجو">
@@ -116,7 +117,7 @@ function Menu({ categories, onClose }) {
   return (
     <>
       <div className="menu-backdrop" onClick={onClose} />
-      <nav className="menu-panel" aria-label="فهرست فروشگاه">
+      <Stagger as="nav" className="menu-panel" aria-label="فهرست فروشگاه">
         <div className="menu-head">
           <span className="brand">صنایع دستی</span>
           <button className="icon-btn" onClick={onClose} aria-label="بستن فهرست">
@@ -152,7 +153,7 @@ function Menu({ categories, onClose }) {
             <Link to="/register" className="menu-link" onClick={onClose}><Icon name="plus" size={19} />ثبت‌نام</Link>
           </>
         )}
-      </nav>
+      </Stagger>
     </>
   )
 }
@@ -200,7 +201,7 @@ function Footer({ categories }) {
             <span className="brand">صنایع دستی</span>
             <small>هر اثر، روایت یک هنر</small>
           </div>
-          <div className="footer-links">
+          <Stagger className="footer-links">
             <div>
               <h4>خدمات مشتریان</h4>
               <Link to="/orders">پیگیری سفارش</Link>
@@ -212,13 +213,13 @@ function Footer({ categories }) {
               <h4>دسته‌بندی‌ها</h4>
               {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
             </div>
-          </div>
+          </Stagger>
         </div>
-        <div className="footer-contact">
+        <Stagger className="footer-contact">
           <div className="footer-contact-item"><Icon name="truck" size={20} />ارسال به سراسر کشور، با بسته‌بندی ایمن</div>
           <div className="footer-contact-item"><Icon name="headset" size={20} />پشتیبانی هفت روز هفته</div>
           <div className="footer-contact-item"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
-        </div>
+        </Stagger>
       </div>
       <div className="footer-bottom">
         <div className="container">فروشگاه صنایع دستی — دست‌ساخته‌ی هنرمندان ایرانی</div>
