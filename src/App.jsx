@@ -38,6 +38,7 @@ function Header({ categories }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -87,10 +88,10 @@ function Header({ categories }) {
 
       <nav className="container nav">
         <div className="cat-menu">
-          <button className="cat-toggle" aria-haspopup="true"><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
-          <div className="cat-drop">
+          <button className="cat-toggle" type="button" aria-haspopup="true" aria-expanded={categoriesOpen} aria-controls="category-menu" onClick={() => setCategoriesOpen((open) => !open)}><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
+          <div id="category-menu" className={`cat-drop ${categoriesOpen ? "is-open" : ""}`} hidden={!categoriesOpen}>
             {categories.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.slug}`}>
+              <Link key={c.id} to={`/products?category=${c.slug}`} onClick={() => setCategoriesOpen(false)}>
                 <Icon name={categoryIcon(c.slug)} size={18} />{c.name}
                 <span>{c.products_count.toLocaleString('fa-IR')}</span>
               </Link>
@@ -175,9 +176,10 @@ export default function App() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
       <Header categories={categories} />
 
-      <main key={pathname} className={`container main page ${isAdmin ? 'admin-page' : ''}`}>
+      <main id="main-content" tabIndex="-1" key={pathname} className={`container main page ${isAdmin ? 'admin-page' : ''}`}>
         <Routes>
           <Route path="/" element={<Home categories={categories} />} />
           <Route path="/products" element={<Products categories={categories} />} />
