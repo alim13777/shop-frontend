@@ -22,3 +22,11 @@ Scope: React storefront on `feature/storefront-redesign`. This log records choic
 - No fake ratings, reviews, discount percentages, delivery promises, or guarantees were added.
 - No API contract, cart behavior, authentication, or payment flow was intentionally changed.
 - WCAG AA contrast and responsive behavior still require automated and manual browser testing before claiming full conformance.
+
+
+## Product photography presentation — 2026-12-31
+- **Decision:** Apply a restrained charcoal studio / dark-stone presentation stage behind product photography on listing cards and the product detail gallery.
+- **Preservation rule:** Keep original image URLs and source files unchanged. Do not apply CSS filters, color overlays, opacity, blend modes, AI regeneration, or cropping that discards product edges. Use `object-fit: contain` so the full original product image remains visible.
+- **Why:** This adds a consistent premium advertising frame without changing the product's actual color, texture, finish, or details.
+- **Alternatives considered:** Replace source files with generated ad shots (not safe to bulk-apply without reviewing each source image); use a light neutral studio (less cinematic); use `cover` cropping (risks cutting off product details); add color grading (violates image fidelity).
+- **Limitation:** Existing opaque photo backgrounds remain part of the original photo; this presentation layer does not remove backgrounds or synthesize a new scene inside the photograph. True per-image compositing requires processing and reviewing each original image separately.
