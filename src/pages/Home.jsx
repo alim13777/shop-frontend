@@ -60,7 +60,7 @@ export default function Home({ categories = [] }) {
     }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
     targets.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
-  }, [])
+  }, [categories, latest])
 
   useEffect(() => {
     api.get('/products')
