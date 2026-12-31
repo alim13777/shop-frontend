@@ -121,3 +121,92 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* Luxury product-photo presentation: the source image itself is never filtered or recolored. */
+.product-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  aspect-ratio: 1 / 1;
+  padding: clamp(8px, 1.5vw, 16px);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(104 96 86 / 34%), transparent 58%),
+    linear-gradient(132deg, transparent 0 37%, rgb(202 184 156 / 9%) 37.2%, transparent 37.8% 68%, rgb(202 184 156 / 7%) 68.2%, transparent 68.8%),
+    linear-gradient(145deg, #292a2a, #17191b 54%, #30302e);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), inset 0 14px 34px rgb(0 0 0 / 18%);
+}
+.product-media::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: .5;
+  background:
+    linear-gradient(116deg, transparent 0 24%, rgb(216 201 177 / 13%) 24.15%, transparent 24.7% 72%, rgb(216 201 177 / 9%) 72.15%, transparent 72.7%),
+    radial-gradient(ellipse at 50% 100%, rgb(0 0 0 / 32%), transparent 56%);
+}
+.product-media .product-img.photo {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 5px;
+  background: transparent;
+  /* No filter, opacity, blend mode, or color adjustment: original pixels remain intact. */
+  filter: none;
+  box-shadow: 0 14px 28px rgb(0 0 0 / 22%);
+}
+.product-media .tag { z-index: 2; }
+.detail-media .detail-zoom {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  min-height: 320px;
+  padding: clamp(14px, 3vw, 28px);
+  border: 1px solid rgb(255 255 255 / 9%);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgb(111 103 91 / 36%), transparent 60%),
+    linear-gradient(132deg, transparent 0 37%, rgb(202 184 156 / 9%) 37.2%, transparent 37.8% 68%, rgb(202 184 156 / 7%) 68.2%, transparent 68.8%),
+    linear-gradient(145deg, #292a2a, #17191b 54%, #30302e);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%), 0 12px 28px rgb(0 0 0 / 8%);
+}
+.detail-media .detail-zoom .product-img.photo {
+  width: 100%;
+  max-height: min(62vh, 620px);
+  object-fit: contain;
+  border-radius: 5px;
+  background: transparent;
+  filter: none;
+  box-shadow: 0 18px 38px rgb(0 0 0 / 24%);
+}
+.detail-media .detail-zoom-hint {
+  position: absolute;
+  inset-inline-end: 12px;
+  inset-block-end: 12px;
+  padding: 7px 10px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 7px;
+  color: #fff;
+  background: rgb(16 18 19 / 72%);
+  backdrop-filter: blur(8px);
+  font-size: .76rem;
+}
+.detail-thumbs button.active {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px rgb(23 107 104 / 18%);
+}
+@media (max-width: 760px) {
+  .detail-media .detail-zoom { min-height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-media, .detail-media .detail-zoom { transition: none !important; }
+}
