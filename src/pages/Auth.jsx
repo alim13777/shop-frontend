@@ -29,7 +29,7 @@ function AuthForm({ title, fields, action, footer }) {
   }
 
   return (
-    <div className="card pad auth">
+    <main className="mn-auth-page"><div className="mn-auth-card">
       <h1>{title}</h1>
       <ErrorModal text={error} />
       <form className="form" onSubmit={submit}>
@@ -48,7 +48,7 @@ function AuthForm({ title, fields, action, footer }) {
         <button className="btn block" disabled={busy}>{title}</button>
       </form>
       <p className="muted">{footer}</p>
-    </div>
+    </div></main>
   )
 }
 
