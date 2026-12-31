@@ -77,16 +77,16 @@ export default function Checkout() {
 
   if (cart.items.length === 0) {
     return (
-      <div className="center">
+      <main className="mn-checkout-page"><div className="center">
         <p className="muted">سبد خرید شما خالی است.</p>
         <Link to="/products" className="btn">رفتن به محصولات</Link>
-      </div>
+      </div></main>
     )
   }
 
   return (
-    <>
-      <h1>تسویه حساب</h1>
+    <main className="mn-checkout-page">
+      <div className="mn-account-heading"><span className="mn-eyebrow">MONAIE FASHION</span><h1>تسویه حساب</h1></div>
       <ErrorModal text={error} />
       <div className="two-col">
         <section className="card pad">
@@ -151,6 +151,6 @@ export default function Checkout() {
           </button>
         </aside>
       </div>
-    </>
+    </main>
   )
 }
