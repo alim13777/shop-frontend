@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import api from './api.js'
 import { useShop } from './store.jsx'
-import Icon, { categoryIcon } from './components/Icons.jsx'
+import Icon from './components/Icons.jsx'
 import Home from './pages/Home.jsx'
 import Products from './pages/Products.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
@@ -37,78 +37,43 @@ function Header({ categories }) {
   const { user, cart, logout } = useShop()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [categoriesOpen, setCategoriesOpen] = useState(false)
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
+    const onScroll = () => setScrolled(window.scrollY > 12)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
   const search = (e) => {
     e.preventDefault()
     navigate(query.trim() ? `/products?q=${encodeURIComponent(query.trim())}` : '/products')
   }
-
   return (
-    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
-      <div className="hx-topbar"><span>فروشگاه تخصصی آثار دست‌ساز و صنایع دستی</span><span>هنر اصیل، انتخابی ماندگار</span></div>
-      <div className="container header-top">
-        <Link to="/" className="brand">صنایع دستی</Link>
-
-        <form className="search" onSubmit={search} role="search">
-          <Icon name="search" size={22} />
-          <input
-            placeholder="جستجو"
-            aria-label="جستجو در محصولات"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </form>
-
-        <div className="header-actions">
-          {user ? (
-            <>
-              <span className="user-chip hide-sm"><Icon name="user" size={20} />{user.name}</span>
-              <button className="icon-btn" onClick={logout} aria-label="خروج" title="خروج">
-                <Icon name="logout" size={22} />
-              </button>
-            </>
-          ) : (
-            <Link to="/login" className="btn btn-ghost"><Icon name="logout" size={20} />ورود | ثبت‌نام</Link>
-          )}
-          <span className="divider" />
-          <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
-            <Icon name="cart" size={24} />
-            {/* key باعث می‌شود با هر تغییر تعداد، انیمیشن نشان دوباره اجرا شود */}
-            {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
-          </Link>
+    <header className={`mn-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="mn-utility"><span>ارسال به سراسر کشور</span><span>تجربه‌ای متفاوت از انتخاب هنر و زیبایی</span><span>پشتیبانی و پاسخگویی</span></div>
+      <div className="mn-head-main container">
+        <button className="mn-mobile-menu" onClick={() => setMenuOpen(v => !v)} aria-label="باز کردن منو"><Icon name="menu" size={23}/></button>
+        <Link to="/" className="mn-brand" aria-label="صفحه اصلی"><span>هنرکده</span><small>HANDMADE STORE</small></Link>
+        <form className="mn-search" onSubmit={search}><Icon name="search" size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجوی محصول..." aria-label="جستجوی محصول"/></form>
+        <div className="mn-actions">
+          <Link to={user ? '/orders' : '/login'} aria-label="حساب کاربری"><Icon name="user" size={21}/><span>{user ? 'حساب من' : 'ورود / عضویت'}</span></Link>
+          {user && <button onClick={logout} aria-label="خروج"><Icon name="logout" size={19}/></button>}
+          <Link to="/cart" className="mn-cart" aria-label="سبد خرید"><Icon name="cart" size={22}/><span>{cart.count.toLocaleString('fa-IR')}</span></Link>
         </div>
       </div>
-
-      <nav className="container nav">
-        <div className="cat-menu">
-          <button className="cat-toggle" type="button" aria-haspopup="true" aria-expanded={categoriesOpen} aria-controls="category-menu" onClick={() => setCategoriesOpen((open) => !open)}><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
-          <div id="category-menu" className={`cat-drop ${categoriesOpen ? "is-open" : ""}`} hidden={!categoriesOpen}>
-            {categories.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.slug}`} onClick={() => setCategoriesOpen(false)}>
-                <Icon name={categoryIcon(c.slug)} size={18} />{c.name}
-                <span>{c.products_count.toLocaleString('fa-IR')}</span>
-              </Link>
-            ))}
+      <nav className={`mn-nav ${menuOpen ? 'menu-open' : ''}`}>
+        <div className="container mn-nav-inner">
+          <NavLink to="/" end onClick={() => setMenuOpen(false)}>خانه</NavLink>
+          <NavLink to="/products" onClick={() => setMenuOpen(false)}>فروشگاه</NavLink>
+          <div className="mn-nav-group"><Link to="/products">دسته‌بندی محصولات <Icon name="chevron-down" size={14}/></Link>
+            <div className="mn-mega"><div className="mn-mega-grid">{categories.map(c => <Link key={c.id} to={`/products?category=${c.slug}`} onClick={() => setMenuOpen(false)}>{c.name}<small>{Number(c.products_count || 0).toLocaleString('fa-IR')} محصول</small></Link>)}</div></div>
           </div>
+          <Link to="/products?sort=created_at">تازه‌ترین‌ها</Link>
+          <Link to="/products?sort=popular">پرفروش‌ترین‌ها</Link>
+          <Link to="/products?sort=price_asc">پیشنهادهای ویژه</Link>
+          {user && <NavLink to="/orders" onClick={() => setMenuOpen(false)}>پیگیری سفارش</NavLink>}
+          {user?.is_admin && <NavLink to="/admin">مدیریت</NavLink>}
         </div>
-        <span className="nav-divider" />
-        <NavLink to="/products" end><Icon name="store" size={18} />همه‌ی محصولات</NavLink>
-        <Link to="/products?sort=price_asc"><Icon name="percent" size={18} />ارزان‌ترین‌ها</Link>
-        {user && <NavLink to="/orders"><Icon name="box" size={18} />سفارش‌های من</NavLink>}
-        {user?.is_admin && (
-          <>
-            <span className="nav-divider" />
-            <NavLink to="/admin">پنل مدیریت</NavLink>
-          </>
-        )}
       </nav>
       <RequestProgress />
     </header>
@@ -117,43 +82,15 @@ function Header({ categories }) {
 
 function Footer({ categories }) {
   return (
-    <footer className="footer">
-      <div className="footer-band" aria-hidden="true" />
-      <div className="container footer-head">
-        <span className="brand">صنایع دستی</span>
-        <button className="btn btn-ghost" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          بازگشت به بالا
-        </button>
+    <footer className="mn-footer">
+      <div className="mn-footer-promise"><div className="container">{FEATURES.slice(0,4).map(([icon,label]) => <div key={icon}><Icon name={icon} size={24}/><span>{label}</span></div>)}</div></div>
+      <div className="container mn-footer-main">
+        <div className="mn-footer-about"><Link to="/" className="mn-brand"><span>هنرکده</span><small>HANDMADE STORE</small></Link><p>انتخابی از میان آثار و محصولات هنرمندان؛ با دقت در جزئیات، کیفیت و تجربه خریدی ساده.</p></div>
+        <div><h4>دسترسی سریع</h4><Link to="/">خانه</Link><Link to="/products">فروشگاه</Link><Link to="/cart">سبد خرید</Link><Link to="/orders">پیگیری سفارش</Link></div>
+        <div><h4>دسته‌بندی‌ها</h4>{categories.slice(0,6).map(c => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}</div>
+        <div><h4>حساب کاربری</h4><Link to="/login">ورود / عضویت</Link><Link to="/register">ساخت حساب کاربری</Link><Link to="/credits">منابع تصاویر</Link></div>
       </div>
-      <div className="container">
-        <div className="features">
-          {FEATURES.map(([icon, text]) => (
-            <div key={icon} className="feature"><Icon name={icon} size={40} />{text}</div>
-          ))}
-        </div>
-      </div>
-      <div className="container footer-grid">
-        <div>
-          <h4>دسته‌بندی‌ها</h4>
-          {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
-        </div>
-        <div>
-          <h4>خدمات مشتریان</h4>
-          <Link to="/orders">پیگیری سفارش</Link>
-          <Link to="/cart">سبد خرید</Link>
-          <Link to="/products">همه‌ی محصولات</Link>
-        </div>
-        <div>
-          <h4>حساب کاربری</h4>
-          <Link to="/login">ورود به حساب</Link>
-          <Link to="/register">ثبت‌نام</Link>
-        </div>
-        <div>
-          <h4>درباره‌ی فروشگاه</h4>
-          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با بسته‌بندی ایمن و ارسال به سراسر کشور.</p>
-        </div>
-      </div>
-      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت · <Link to="/credits">منبع عکس‌ها</Link></div>
+      <div className="mn-footer-bottom"><div className="container"><span>© تمامی حقوق برای فروشگاه محفوظ است.</span><span>ساخته‌شده با دقت و عشق</span></div></div>
     </footer>
   )
 }
