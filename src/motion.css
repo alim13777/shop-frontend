@@ -46,8 +46,8 @@
 
 /* ---------- ظاهر شدن پلکانی (stagger) ---------- */
 @keyframes stagger-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
-.stagger > * { opacity: 0; }
-.stagger.in > * { opacity: 1; animation: stagger-in 0.8s var(--spring-soft) backwards; animation-delay: var(--sd, 0ms); }
+.stagger:not(.in) > * { opacity: 0; }
+.stagger.in > * { animation: stagger-in 0.8s var(--spring-soft) backwards; animation-delay: var(--sd, 0ms); }
 .stagger > :nth-child(2) { --sd: 70ms; }
 .stagger > :nth-child(3) { --sd: 140ms; }
 .stagger > :nth-child(4) { --sd: 210ms; }
@@ -101,7 +101,7 @@
 .marquee-media { display: block; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--fill); }
 
 @media (prefers-reduced-motion: reduce) {
-  .stagger > * { opacity: 1 !important; }
+  .stagger:not(.in) > * { opacity: 1; }
   .reveal .cat-tile-media img { clip-path: none; }
   .btn::after { display: none; }
   .btn:hover, .icon-btn:hover, .stepper button:hover, .scroll-top:hover, .modal-close:hover, .product-card:hover { scale: none !important; translate: none !important; }

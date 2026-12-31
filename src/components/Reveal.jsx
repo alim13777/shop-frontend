@@ -50,7 +50,7 @@ export function Stagger({ as = 'div', className = '', children, ...rest }) {
   const Tag = as
   const [ref, inView] = useInView(0)
   return (
-    <Tag ref={ref} className={\`stagger ${inView ? 'in' : ''} ${className}\`} {...rest}>
+    <Tag ref={ref} className={`stagger ${inView ? 'in' : ''} ${className}`} {...rest}>
       {children}
     </Tag>
   )
