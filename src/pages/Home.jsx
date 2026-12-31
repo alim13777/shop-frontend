@@ -31,14 +31,13 @@ export default function Home() {
       .then(({ data }) => setProducts(data.data || data))
       .catch(e => setError(errorMessage(e)))
   }, [])
-  const hero = ''
   const firstTwo = products?.slice(0, 2) || []
   return <div className="mn-home-reference">
     <section className="mn-launch-row" aria-label="تازه‌ترین دست‌آفریده‌ها">
-      <LaunchCard product={firstTwo[0]} label="NEW ARRIVAL"/>
+      <LaunchCard product={firstTwo[0]} label="HANDMADE EDITION"/>
       <LaunchCard product={firstTwo[1]} label="NEW ARRIVAL"/>
     </section>
-    <Link to="/products" className="mn-reference-hero" aria-label="با افتخار تولید ملی">
+    <Link to="/products" className="mn-reference-hero" aria-label="هنر دست، روایت اصالت">
       <div className="mn-craft-hero-art"><span>CRAFTED WITH CARE</span><strong>هنر دست،<br/>روایت اصالت</strong><small>آثاری با ریشه در فرهنگ و ذوق ایرانی</small></div>
       
     </Link>
