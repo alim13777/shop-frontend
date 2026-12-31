@@ -44,7 +44,7 @@ function Header({ categories }) {
   const groups = [
     { title: 'پوشاک', items: ['بافت','کراپ تاپ','تیشرت','بارانی','پیراهن','شومیز','شلوار','مانتو','دورس','ست','ژیله','دامن','کت','پانچو','کت و شلوار','بچگانه'] },
     { title: 'اکسسوری', items: ['کلاه','جوراب','ماسک','روسری','توت‌بگ'] },
-    { title: 'پوشاک ورزشی', items: ['سوئیشرت ورزشی','ست ورزشی','لگینگ','هودی'] },
+    { title: 'پوشاک ورزشی', items: ['سوئیشرت ورزشی','ست ورزشی','شلوار','لگینگ','هودی'] },
     { title: 'کیف و کفش', items: ['کتانی','صندل','کفش','کیف','بوت'] },
   ]
   const categoryUrl = (label) => {
@@ -69,8 +69,7 @@ function Header({ categories }) {
       <nav className={`mn-nav ${mobileOpen ? 'is-open' : ''}`}>
         <div className="container mn-nav-inner">
           <NavLink to="/" end onClick={() => setMobileOpen(false)}>خانه</NavLink>
-          <NavLink to="/products" onClick={() => setMobileOpen(false)}>فروشگاه</NavLink>
-          <Link to="/products?sort=created_at">جدیدترین‌ها</Link>
+          <NavLink to="/shop" onClick={() => setMobileOpen(false)}>فروشگاه</NavLink>
           <Link to="/products?q=limited">لیمیتد کالکشن</Link>
           {groups.map(group => <div className="mn-nav-group" key={group.title}>
             <Link to={categoryUrl(group.title)}>{group.title}<Icon name="chevron" size={14}/></Link>
