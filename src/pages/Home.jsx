@@ -5,70 +5,41 @@ import Icon, { categoryIcon } from '../components/Icons.jsx'
 import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 
-const SLIDES = [
-  ['pottery', 'pottery', 'صنایع دستی اصیل ایرانی', 'مستقیم از کارگاه هنرمند تا خانه‌ی شما', '/products', 'مشاهده‌ی محصولات'],
-  ['carpet', 'carpet', 'فرش و گلیم دست‌باف', 'بافت عشایر با پشم دست‌ریس و رنگ گیاهی', '/products?category=carpet', 'خرید فرش و گلیم'],
-  ['metal', 'metal', 'مس و قلم‌زنی اصفهان', 'میناکاری، قلم‌زنی و ظروف مسی چکشی', '/products?category=metal', 'خرید آثار مسی'],
+const PROCESS = [
+  ['01', 'انتخاب اثر', 'از میان دسته‌بندی‌ها و آثار هنرمندان، محصول دلخواهتان را پیدا کنید.'],
+  ['02', 'ثبت سفارش', 'جزئیات محصول و مبلغ سفارش را بررسی و خریدتان را ثبت کنید.'],
+  ['03', 'آماده‌سازی و ارسال', 'سفارش برای بسته‌بندی و ارسال آماده می‌شود.'],
 ]
 
-const TRUST_POINTS = [
-  ['shield', 'ضمانت اصالت اثر', 'آثار دست‌ساز هنرمندان ایرانی'],
-  ['truck', 'ارسال به سراسر کشور', 'بسته‌بندی ایمن سفارش‌ها'],
-  ['wallet', 'پرداخت امن', 'پرداخت اینترنتی سفارش'],
+const FAQS = [
+  ['چطور محصول موردنظرم را پیدا کنم؟', 'از دسته‌بندی‌ها یا جستجوی بالای سایت استفاده کنید. در صفحه هر محصول می‌توانید تصاویر، توضیحات و قیمت را ببینید.'],
+  ['چطور سفارشم را پیگیری کنم؟', 'پس از ورود به حساب کاربری، از بخش «سفارش‌های من» وضعیت سفارش را مشاهده کنید.'],
+  ['چه روش‌هایی برای پرداخت وجود دارد؟', 'پرداخت سفارش از طریق درگاه اینترنتی فعال فروشگاه انجام می‌شود.'],
+  ['آیا محصولات موجودی مشخصی دارند؟', 'وضعیت موجودی هر محصول در کارت و صفحه جزئیات آن نمایش داده می‌شود و ممکن است با ثبت سفارش تغییر کند.'],
 ]
 
-function Slider({ categories }) {
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (paused) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 5500)
-    return () => clearInterval(timer)
-  }, [paused])
-
+function SectionHeading({ eyebrow, title, to = '/products', action = 'مشاهده همه آثار' }) {
   return (
-    <section className="slider" aria-label="پیشنهادهای فروشگاه" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      {SLIDES.map(([slug, icon, title, text, to, cta], i) => {
-        const photo = categories.find((c) => c.slug === slug)?.image_url
-        return (
-          <div key={slug} className={`slide s${i} ${i === index ? 'active' : ''}`} aria-hidden={i !== index}>
-            <div className="slide-text">
-              <h2>{title}</h2>
-              <p>{text}</p>
-              <Link to={to} className="btn btn-lg btn-white" tabIndex={i === index ? 0 : -1}>
-                {cta} <Icon name="arrow" size={18} />
-              </Link>
-            </div>
-            <span className="slide-art">
-              {photo ? <img src={photo} alt="" /> : <Icon name={icon} />}
-            </span>
-          </div>
-        )
-      })}
-      <div className="dots" aria-label="انتخاب اسلاید">
-        {SLIDES.map(([slug], i) => (
-          <button key={slug} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`اسلاید ${i + 1}`} aria-pressed={i === index} />
-        ))}
-      </div>
-    </section>
+    <div className="hm-section-heading">
+      <div><span className="hm-eyebrow">{eyebrow}</span><h2>{title}</h2></div>
+      <Link to={to} className="hm-text-link">{action}<Icon name="arrow" size={16} /></Link>
+    </div>
   )
 }
 
-function TrustStrip() {
+function CategoryTile({ category, index }) {
   return (
-    <section className="trust-strip" aria-label="مزیت‌های خرید">
-      {TRUST_POINTS.map(([icon, title, detail]) => (
-        <div className="trust-point" key={icon}>
-          <span className="trust-icon"><Icon name={icon} size={21} /></span>
-          <span><strong>{title}</strong><small>{detail}</small></span>
-        </div>
-      ))}
-    </section>
+    <Link to={`/products?category=${category.slug}`} className={`hm-category hm-category-${index % 4}`}>
+      <span className="hm-category-image">
+        {category.image_url ? <img src={category.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(category.slug)} size={38} />}
+      </span>
+      <span className="hm-category-copy"><strong>{category.name}</strong><small>{Number(category.products_count || 0).toLocaleString('fa-IR')} اثر</small></span>
+      <span className="hm-category-arrow"><Icon name="arrow" size={16} /></span>
+    </Link>
   )
 }
 
-export default function Home({ categories }) {
+export default function Home({ categories = [] }) {
   const [latest, setLatest] = useState(null)
   const [error, setError] = useState('')
 
@@ -78,45 +49,81 @@ export default function Home({ categories }) {
       .catch((e) => setError(errorMessage(e)))
   }, [])
 
-  return (
-    <>
-      <Slider categories={categories} />
-      <TrustStrip />
-      <ErrorModal text={error} />
+  const heroCategory = categories.find((c) => c.image_url) || categories[0]
+  const featured = categories.filter((c) => c.image_url).slice(0, 3)
+  const storyCategory = categories.find((c) => c.image_url && c.id !== heroCategory?.id) || heroCategory
 
-      <section className="home-section" aria-labelledby="category-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">انتخاب ساده‌تر</span>
-            <h2 id="category-heading">خرید بر اساس دسته‌بندی</h2>
+  return (
+    <div className="handmade-home">
+      <div className="hm-announcement"><span>هنر دست، روایت اصالت</span><span>هر اثر، داستانی از دستان هنرمند</span></div>
+
+      <section className="hm-hero" aria-label="معرفی فروشگاه">
+        {heroCategory?.image_url && <img className="hm-hero-image" src={heroCategory.image_url} alt="" />}
+        <div className="hm-hero-shade" />
+        <div className="hm-hero-content">
+          <span className="hm-kicker"><i /> هنرِ ماندگار، انتخابی از دل فرهنگ</span>
+          <h1>زیباییِ <em>دست‌ساز</em><br />برای زندگیِ امروز</h1>
+          <p>از دل هنر و فرهنگ ایرانی، آثاری برای خانه و لحظه‌های خاص شما.</p>
+          <div className="hm-hero-actions">
+            <Link to="/products" className="hm-button hm-button-light">کشف مجموعه آثار <Icon name="arrow" size={17} /></Link>
+            <span className="hm-hero-note">اصالت در جزئیات معنا پیدا می‌کند</span>
           </div>
-          <Link to="/products" className="section-link">همه محصولات <Icon name="chevron" size={16} /></Link>
         </div>
-        <div className="cat-grid">
-          {categories.map((c) => (
-            <Link key={c.id} to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 5}`}>
-              <span className="cat-circle">
-                {c.image_url ? <img src={c.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(c.slug)} size={48} />}
-              </span>
-              <strong>{c.name}</strong>
-              <span>{c.products_count.toLocaleString('fa-IR')} کالا</span>
+        <div className="hm-hero-index"><span>۰۱</span><i /> <span>۰۳</span></div>
+      </section>
+
+      <section className="hm-categories hm-section">
+        <SectionHeading eyebrow="گشت‌وگذار در هنر ایرانی" title="دسته‌بندی‌های محبوب" />
+        <div className="hm-category-grid">
+          {categories.map((category, index) => <CategoryTile key={category.id} category={category} index={index} />)}
+        </div>
+      </section>
+
+      {featured.length > 0 && <section className="hm-featured hm-section">
+        <SectionHeading eyebrow="منتخبِ هنر دست" title="مجموعه‌هایی برای کشف" />
+        <div className="hm-feature-grid">
+          {featured.map((category, index) => (
+            <Link to={`/products?category=${category.slug}`} className={`hm-feature hm-feature-${index}`} key={category.id}>
+              <img src={category.image_url} alt="" loading="lazy" />
+              <span className="hm-feature-overlay" />
+              <span className="hm-feature-label"><small>مجموعه شماره {String(index + 1).padStart(2, '0')}</small><strong>{category.name}</strong><i>مشاهده مجموعه <Icon name="arrow" size={15} /></i></span>
             </Link>
           ))}
         </div>
+      </section>}
+
+      <section className="hm-process hm-section">
+        <div className="hm-process-intro"><span className="hm-eyebrow">از انتخاب تا رسیدن به خانه</span><h2>خریدی ساده،<br /><em>تجربه‌ای ماندگار</em></h2><p>اثر دلخواهتان را پیدا کنید و با چند قدم ساده سفارش خود را ثبت کنید.</p></div>
+        <div className="hm-process-steps">{PROCESS.map(([number, title, detail]) => <article className="hm-process-step" key={number}><span>{number}</span><h3>{title}</h3><p>{detail}</p></article>)}</div>
       </section>
 
-      <section className="home-section" aria-labelledby="latest-heading">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">تازه به فروشگاه اضافه شده</span>
-            <h2 id="latest-heading">تازه‌ترین آثار</h2>
-          </div>
-          <Link to="/products" className="section-link">مشاهده همه محصولات <Icon name="chevron" size={16} /></Link>
+      {storyCategory?.image_url && <section className="hm-story">
+        <div className="hm-story-image"><img src={storyCategory.image_url} alt="" loading="lazy" /></div>
+        <div className="hm-story-copy"><span className="hm-eyebrow">فراتر از یک محصول</span><h2>هنر دست،<br /><em>میراثی برای فردا</em></h2><p>هر نقش و بافت، حاصل دقت، تجربه و ذوقی است که در گذر زمان شکل گرفته. با انتخاب صنایع دستی، زیباییِ این هنر را به زندگی روزمره نزدیک‌تر کنید.</p><Link to={`/products?category=${storyCategory.slug}`} className="hm-button hm-button-dark">دیدن آثار این مجموعه <Icon name="arrow" size={17} /></Link></div>
+      </section>}
+
+      <section className="hm-latest hm-section">
+        <SectionHeading eyebrow="تازه‌رسیده‌ها" title="تازه‌ترین آثار فروشگاه" />
+        <div className="grid hm-product-grid">
+          {latest ? latest.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />) : !error && <ProductSkeletons count={8} />}
         </div>
-        <div className="grid">
-          {latest ? latest.map((p) => <ProductCard key={p.id} product={p} />) : !error && <ProductSkeletons />}
-        </div>
+        {error && <ErrorModal text={error} />}
+        <div className="hm-all-products"><Link to="/products" className="hm-button hm-button-dark">مشاهده تمام محصولات <Icon name="arrow" size={17} /></Link></div>
       </section>
-    </>
+
+      <section className="hm-values">
+        <div><Icon name="shield" size={25} /><strong>اصالت آثار</strong><span>توجه به هویت و اصالت هنر دست</span></div>
+        <div><Icon name="box" size={25} /><strong>بسته‌بندی ایمن</strong><span>مراقبت از اثر تا رسیدن به مقصد</span></div>
+        <div><Icon name="wallet" size={25} /><strong>پرداخت امن</strong><span>پرداخت اینترنتی سفارش</span></div>
+        <div><Icon name="headset" size={25} /><strong>همراهی با شما</strong><span>پشتیبانی در مسیر خرید</span></div>
+      </section>
+
+      <section className="hm-faq hm-section">
+        <div className="hm-faq-intro"><span className="hm-eyebrow">پاسخ پرسش‌های شما</span><h2>سؤالات<br /><em>پرتکرار</em></h2><p>اگر درباره خرید یا سفارش پرسشی دارید، شاید پاسخ آن را اینجا پیدا کنید.</p><Link to="/products" className="hm-text-link">شروع خرید <Icon name="arrow" size={16} /></Link></div>
+        <div className="hm-faq-list">{FAQS.map(([question, answer], index) => <details key={question} open={index === 0}><summary><span>{question}</span><b>+</b></summary><p>{answer}</p></details>)}</div>
+      </section>
+
+      <section className="hm-closing"><span className="hm-eyebrow">انتخابی از جنس هنر</span><h2>یک اثر خاص، برای یک گوشه خاص.</h2><p>مجموعه آثار دست‌ساز را ببینید و چیزی را انتخاب کنید که با سلیقه شما حرف می‌زند.</p><Link to="/products" className="hm-button hm-button-light">ورود به فروشگاه <Icon name="arrow" size={17} /></Link></section>
+    </div>
   )
 }
