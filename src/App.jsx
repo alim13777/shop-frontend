@@ -53,6 +53,7 @@ function Header({ categories }) {
 
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
+      <div className="hx-topbar"><span>فروشگاه تخصصی آثار دست‌ساز و صنایع دستی</span><span>هنر اصیل، انتخابی ماندگار</span></div>
       <div className="container header-top">
         <Link to="/" className="brand">صنایع دستی</Link>
 
