@@ -30,3 +30,14 @@ Scope: React storefront on `feature/storefront-redesign`. This log records choic
 - **Why:** This adds a consistent premium advertising frame without changing the product's actual color, texture, finish, or details.
 - **Alternatives considered:** Replace source files with generated ad shots (not safe to bulk-apply without reviewing each source image); use a light neutral studio (less cinematic); use `cover` cropping (risks cutting off product details); add color grading (violates image fidelity).
 - **Limitation:** Existing opaque photo backgrounds remain part of the original photo; this presentation layer does not remove backgrounds or synthesize a new scene inside the photograph. True per-image compositing requires processing and reviewing each original image separately.
+
+
+## Handmade editorial redesign — 2026-12-31
+- **Reference direction:** Translate the supplied Dribbble shot into a warm editorial craft storefront: parchment background (#FDFBF7), near-black ink (#0F0A07), earthy brown (#63503A / #864E1C), muted stone (#B7AF9E), rust (#AC4E2A), and restrained antique gold (#B49A63).
+- **Hero:** Use an existing category photograph as the atmospheric full-bleed image, with a dark readable overlay and Persian editorial headline. This avoids introducing unlicensed or unrelated stock imagery.
+- **Discovery:** Replace the previous slider-first homepage rhythm with image-led category shortcuts and three featured category collections, all driven by the existing categories API.
+- **Story and process:** Add concise brand storytelling and a three-step shopping explanation. These describe the current storefront journey; they do not claim specific artisan biographies or production certifications.
+- **Products:** Keep live product API data, existing ProductCard behavior, actual stock state, original image URLs, prices, and add-to-cart flow. No sample reviews, ratings, discount labels, or fabricated products.
+- **Trust and support:** Reframe existing payment, packaging, support, and authenticity messaging as a restrained benefits strip. FAQ answers point to existing account/order and product routes.
+- **Alternatives considered:** Keep the carousel hero; build a testimonial carousel; add an Instagram feed; add a newsletter form; replace product photography with generated scenes. Chosen design omits fake testimonials, nonfunctional social/newsletter widgets, and synthetic product imagery.
+- **Trade-off:** This is a visual translation, not a pixel-identical copy of the Dribbble image. Dynamic sections depend on the real categories/products API; if category photos are missing, category tiles fall back to existing category icons.
