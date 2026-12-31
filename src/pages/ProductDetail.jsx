@@ -37,19 +37,19 @@ export default function ProductDetail() {
       </section>
       {lightbox && <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={()=>setLightbox(false)} alt={product.name}/>}
       <section className="mn-product-information">
-        <span className="mn-eyebrow">MONAIE COLLECTION</span>
+        <span className="mn-eyebrow">HANDMADE COLLECTION</span>
         <h1>{product.name}</h1>
-        <div className="mn-product-category">{product.category?.name||'مونایی فشن'}</div>
+        <div className="mn-product-category">{product.category?.name||'هنر دست'}</div>
         <div className="mn-product-price"><Price value={product.price} big/></div>
         <div className={`mn-product-stock ${inStock?'available':'unavailable'}`}><i/>{inStock?'موجود در فروشگاه':'در حال حاضر ناموجود'}</div>
         <div className="mn-product-divider"/>
-        <div className="mn-product-description"><h2>توضیحات محصول</h2><p>{product.description||'برای دریافت اطلاعات بیشتر درباره این محصول با پشتیبانی مونایی در ارتباط باشید.'}</p></div>
+        <div className="mn-product-description"><h2>توضیحات محصول</h2><p>{product.description||'برای دریافت اطلاعات بیشتر درباره این محصول با پشتیبانی هنرمند در ارتباط باشید.'}</p></div>
         <div className="mn-product-quantity"><span>تعداد</span><div><button onClick={()=>setQuantity(q=>Math.max(1,q-1))} disabled={quantity<=1}>−</button><strong>{quantity.toLocaleString('fa-IR')}</strong><button onClick={()=>setQuantity(q=>Math.min(Number(product.stock)||1,q+1))} disabled={!inStock||quantity>=Number(product.stock)}>+</button></div></div>
         <AddToCart product={product} quantity={quantity}/>
-        <div className="mn-product-service"><div><Icon name="truck" size={18}/><span>ارسال به سراسر کشور</span></div><div><Icon name="shield" size={18}/><span>پشتیبانی خرید</span></div></div>
-        <Link className="mn-product-support" to="/contact">برای راهنمایی بیشتر با ما در ارتباط باشید</Link>
+        <div className="mn-product-service"><div><Icon name="truck" size={18}/><span>ارسال به سراسر ایران</span></div><div><Icon name="shield" size={18}/><span>پشتیبانی و راهنمای خرید</span></div></div>
+        <Link className="mn-product-support" to="/contact">برای آشنایی با داستان و شیوه ساخت این اثر با ما در ارتباط باشید</Link>
       </section>
     </div>
-    <section className="mn-product-extra"><h2>جزئیات محصول</h2><div><span>نام محصول</span><strong>{product.name}</strong></div><div><span>دسته‌بندی</span><strong>{product.category?.name||'—'}</strong></div><div><span>وضعیت موجودی</span><strong>{inStock?'موجود':'ناموجود'}</strong></div></section>
+    <section className="mn-product-extra"><h2>جزئیات محصول</h2><div><span>نام اثر</span><strong>{product.name}</strong></div><div><span>دسته‌بندی</span><strong>{product.category?.name||'—'}</strong></div><div><span>وضعیت موجودی</span><strong>{inStock?'موجود':'ناموجود'}</strong></div></section>
   </main>
 }
