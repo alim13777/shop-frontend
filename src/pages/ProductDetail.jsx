@@ -2,117 +2,54 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
-import { AddToCart, Price, ProductImage } from '../components/ProductCard.jsx'
+import { AddToCart, Price } from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import Lightbox from '../components/Lightbox.jsx'
 
 export default function ProductDetail() {
   const { slug } = useParams()
-  const [product, setProduct] = useState(null)
-  const [error, setError] = useState('')
-  const [quantity, setQuantity] = useState(1)
-  const [photo, setPhoto] = useState(0) // شماره‌ی عکسی که الان نمایش داده می‌شود
-  const [lightbox, setLightbox] = useState(false)
+  const [product,setProduct]=useState(null)
+  const [error,setError]=useState('')
+  const [quantity,setQuantity]=useState(1)
+  const [photo,setPhoto]=useState(0)
+  const [lightbox,setLightbox]=useState(false)
 
-  useEffect(() => {
-    setProduct(null)
-    setError('')
-    setQuantity(1)
-    setPhoto(0)
-    setLightbox(false)
-    api
-      .get(`/products/${encodeURIComponent(slug)}`)
-      .then(({ data }) => setProduct(data))
-      .catch((e) => setError(e.response?.status === 404 ? 'محصول پیدا نشد.' : errorMessage(e)))
-  }, [slug])
+  useEffect(()=>{
+    setProduct(null);setError('');setQuantity(1);setPhoto(0);setLightbox(false)
+    api.get(`/products/${encodeURIComponent(slug)}`)
+      .then(({data})=>setProduct(data))
+      .catch(e=>setError(e.response?.status===404?'این محصول در دسترس نیست.':errorMessage(e)))
+  },[slug])
 
-  if (error) {
-    return (
-      <div className="empty">
-        <ErrorModal text={error} />
-        <p className="muted">این محصول در دسترس نیست.</p>
-        <Link className="btn" to="/products">همه‌ی محصولات</Link>
-      </div>
-    )
-  }
-  if (!product) return <div className="splash"><span className="spinner" /></div>
+  if(error)return <main className="mn-product-error"><ErrorModal text={error}/><p>محصول موردنظر پیدا نشد.</p><Link to="/shop">بازگشت به فروشگاه</Link></main>
+  if(!product)return <div className="splash"><span className="spinner"/></div>
 
-  const inStock = product.stock > 0
-  // عکس اصلی و بعد عکس‌های بیشتر
-  const gallery = [product.image_url, ...(product.images || []).map((i) => i.url)].filter(Boolean)
-
-  return (
-    <>
-      <nav className="crumbs">
-        <Link to="/">خانه</Link> /
-        <Link to={`/products?category=${product.category.slug}`}>{product.category.name}</Link> /
-        <span>{product.name}</span>
-      </nav>
-
-      <div className="detail">
-        <div className="detail-media">
-          {gallery.length > 0 ? (
-            <>
-              <button type="button" className="detail-zoom" onClick={() => setLightbox(true)} aria-label="بزرگ‌نمایی عکس">
-                <img className="product-img photo" src={gallery[photo]} alt={product.name} />
-                <span className="detail-zoom-hint"><Icon name="search" size={16} /> برای بزرگ‌نمایی کلیک کنید</span>
-              </button>
-              {gallery.length > 1 && (
-                <div className="detail-thumbs">
-                  {gallery.map((url, i) => (
-                    <button key={url} type="button" className={i === photo ? 'active' : ''} onClick={() => setPhoto(i)} aria-label={`عکس ${i + 1}`}>
-                      <img src={url} alt="" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <ProductImage product={product} iconSize={140} />
-          )}
+  const gallery=[product.image_url,...(product.images||[]).map(image=>image.url)].filter(Boolean)
+  const inStock=Number(product.stock)>0
+  return <main className="mn-product-page">
+    <nav className="mn-product-breadcrumb"><Link to="/">خانه</Link><span>/</span><Link to="/shop">فروشگاه</Link><span>/</span><Link to={`/product-category/${product.category?.slug||''}`}>{product.category?.name||'محصولات'}</Link><span>/</span><strong>{product.name}</strong></nav>
+    <div className="mn-product-detail">
+      <section className="mn-product-gallery">
+        <div className="mn-product-main-image">
+          {gallery.length ? <button onClick={()=>setLightbox(true)} aria-label="بزرگ‌نمایی تصویر"><img src={gallery[photo]} alt={product.name}/><span><Icon name="search" size={16}/> بزرگ‌نمایی تصویر</span></button> : <div className="mn-product-no-image">MONAIE</div>}
         </div>
-        {lightbox && (
-          <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={() => setLightbox(false)} alt={product.name} />
-        )}
-
-        <div className="detail-info">
-          <h1>{product.name}</h1>
-          <h4>معرفی</h4>
-          <p className="detail-desc">{product.description}</p>
-          <ul className="perks">
-            <li><Icon name="shield" size={18} />کار دست هنرمند ایرانی با ضمانت اصالت</li>
-            <li><Icon name="truck" size={18} />بسته‌بندی ایمن و ارسال به سراسر کشور</li>
-          </ul>
-        </div>
-
-        <aside className="panel buy-box">
-          <h4>فروشنده</h4>
-          <div className="buy-line"><Icon name="store" size={20} />فروشگاه صنایع دستی</div>
-          <div className="buy-line"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
-          <div className={`buy-line stock ${inStock ? 'in' : 'out'}`}>
-            <Icon name={inStock ? 'check' : 'box'} size={20} />
-            {inStock ? `موجود در انبار (${product.stock.toLocaleString('fa-IR')} عدد)` : 'ناموجود'}
-          </div>
-          <div className="buy-price">
-            <Price value={product.price} big />
-          </div>
-          {inStock && (
-            <div className="buy-qty">
-              <span className="muted small">تعداد</span>
-              <div className="stepper">
-                <button onClick={() => setQuantity(Math.min(product.stock, quantity + 1))} disabled={quantity >= product.stock} aria-label="بیشتر">
-                  <Icon name="plus" size={16} />
-                </button>
-                <span>{quantity.toLocaleString('fa-IR')}</span>
-                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} disabled={quantity <= 1} aria-label="کمتر">
-                  <Icon name="minus" size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-          <AddToCart product={product} quantity={quantity} />
-        </aside>
-      </div>
-    </>
-  )
+        {gallery.length>1 && <div className="mn-product-thumbnails">{gallery.map((url,i)=><button key={url} className={photo===i?'active':''} onClick={()=>setPhoto(i)}><img src={url} alt={`${product.name} - تصویر ${i+1}`}/></button>)}</div>}
+      </section>
+      {lightbox && <Lightbox images={gallery} index={photo} onIndex={setPhoto} onClose={()=>setLightbox(false)} alt={product.name}/>}
+      <section className="mn-product-information">
+        <span className="mn-eyebrow">MONAIE COLLECTION</span>
+        <h1>{product.name}</h1>
+        <div className="mn-product-category">{product.category?.name||'مونایی فشن'}</div>
+        <div className="mn-product-price"><Price value={product.price} big/></div>
+        <div className={`mn-product-stock ${inStock?'available':'unavailable'}`}><i/>{inStock?'موجود در فروشگاه':'در حال حاضر ناموجود'}</div>
+        <div className="mn-product-divider"/>
+        <div className="mn-product-description"><h2>توضیحات محصول</h2><p>{product.description||'برای دریافت اطلاعات بیشتر درباره این محصول با پشتیبانی مونایی در ارتباط باشید.'}</p></div>
+        <div className="mn-product-quantity"><span>تعداد</span><div><button onClick={()=>setQuantity(q=>Math.max(1,q-1))} disabled={quantity<=1}>−</button><strong>{quantity.toLocaleString('fa-IR')}</strong><button onClick={()=>setQuantity(q=>Math.min(Number(product.stock)||1,q+1))} disabled={!inStock||quantity>=Number(product.stock)}>+</button></div></div>
+        <AddToCart product={product} quantity={quantity}/>
+        <div className="mn-product-service"><div><Icon name="truck" size={18}/><span>ارسال به سراسر کشور</span></div><div><Icon name="shield" size={18}/><span>پشتیبانی خرید</span></div></div>
+        <Link className="mn-product-support" to="/contact">برای راهنمایی بیشتر با ما در ارتباط باشید</Link>
+      </section>
+    </div>
+    <section className="mn-product-extra"><h2>جزئیات محصول</h2><div><span>نام محصول</span><strong>{product.name}</strong></div><div><span>دسته‌بندی</span><strong>{product.category?.name||'—'}</strong></div><div><span>وضعیت موجودی</span><strong>{inStock?'موجود':'ناموجود'}</strong></div></section>
+  </main>
 }
