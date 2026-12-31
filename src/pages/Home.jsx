@@ -29,7 +29,7 @@ function SectionHeading({ eyebrow, title, to = '/products', action = 'مشاهد
 
 function CategoryTile({ category, index }) {
   return (
-    <Link to={`/products?category=${category.slug}`} className={`hm-category hm-category-${index % 4}`}>
+    <Link to={`/products?category=${category.slug}`} className={`hm-category hm-category-${index % 4}`} data-reveal-item style={{ "--reveal-order": index }}>
       <span className="hm-category-image">
         {category.image_url ? <img src={category.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(category.slug)} size={38} />}
       </span>
@@ -42,6 +42,25 @@ function CategoryTile({ category, index }) {
 export default function Home({ categories = [] }) {
   const [latest, setLatest] = useState(null)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const targets = document.querySelectorAll('[data-reveal], [data-reveal-item]')
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      targets.forEach((node) => node.classList.add('is-visible'))
+      return
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12, rootMargin: '0px 0px -7% 0px' })
+    targets.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     api.get('/products')
@@ -61,10 +80,10 @@ export default function Home({ categories = [] }) {
         {heroCategory?.image_url && <img className="hm-hero-image" src={heroCategory.image_url} alt="" />}
         <div className="hm-hero-shade" />
         <div className="hm-hero-content">
-          <span className="hm-kicker"><i /> هنرِ ماندگار، انتخابی از دل فرهنگ</span>
-          <h1>زیباییِ <em>دست‌ساز</em><br />برای زندگیِ امروز</h1>
-          <p>از دل هنر و فرهنگ ایرانی، آثاری برای خانه و لحظه‌های خاص شما.</p>
-          <div className="hm-hero-actions">
+          <span className="hm-kicker hm-enter hm-enter-1"><i /> هنرِ ماندگار، انتخابی از دل فرهنگ</span>
+          <h1 className="hm-enter hm-enter-2">زیباییِ <em>دست‌ساز</em><br />برای زندگیِ امروز</h1>
+          <p className="hm-enter hm-enter-3">از دل هنر و فرهنگ ایرانی، آثاری برای خانه و لحظه‌های خاص شما.</p>
+          <div className="hm-hero-actions hm-enter hm-enter-4">
             <Link to="/products" className="hm-button hm-button-light">کشف مجموعه آثار <Icon name="arrow" size={17} /></Link>
             <span className="hm-hero-note">اصالت در جزئیات معنا پیدا می‌کند</span>
           </div>
@@ -72,18 +91,18 @@ export default function Home({ categories = [] }) {
         <div className="hm-hero-index"><span>۰۱</span><i /> <span>۰۳</span></div>
       </section>
 
-      <section className="hm-categories hm-section">
+      <section className="hm-categories hm-section" data-reveal>
         <SectionHeading eyebrow="گشت‌وگذار در هنر ایرانی" title="دسته‌بندی‌های محبوب" />
         <div className="hm-category-grid">
           {categories.map((category, index) => <CategoryTile key={category.id} category={category} index={index} />)}
         </div>
       </section>
 
-      {featured.length > 0 && <section className="hm-featured hm-section">
+      {featured.length > 0 && <section className="hm-featured hm-section" data-reveal>
         <SectionHeading eyebrow="منتخبِ هنر دست" title="مجموعه‌هایی برای کشف" />
         <div className="hm-feature-grid">
           {featured.map((category, index) => (
-            <Link to={`/products?category=${category.slug}`} className={`hm-feature hm-feature-${index}`} key={category.id}>
+            <Link to={`/products?category=${category.slug}`} className={`hm-feature hm-feature-${index}`} key={category.id} data-reveal-item style={{ "--reveal-order": index }}>
               <img src={category.image_url} alt="" loading="lazy" />
               <span className="hm-feature-overlay" />
               <span className="hm-feature-label"><small>مجموعه شماره {String(index + 1).padStart(2, '0')}</small><strong>{category.name}</strong><i>مشاهده مجموعه <Icon name="arrow" size={15} /></i></span>
@@ -92,38 +111,38 @@ export default function Home({ categories = [] }) {
         </div>
       </section>}
 
-      <section className="hm-process hm-section">
+      <section className="hm-process hm-section" data-reveal>
         <div className="hm-process-intro"><span className="hm-eyebrow">از انتخاب تا رسیدن به خانه</span><h2>خریدی ساده،<br /><em>تجربه‌ای ماندگار</em></h2><p>اثر دلخواهتان را پیدا کنید و با چند قدم ساده سفارش خود را ثبت کنید.</p></div>
-        <div className="hm-process-steps">{PROCESS.map(([number, title, detail]) => <article className="hm-process-step" key={number}><span>{number}</span><h3>{title}</h3><p>{detail}</p></article>)}</div>
+        <div className="hm-process-steps">{PROCESS.map(([number, title, detail]) => <article className="hm-process-step" key={number} data-reveal-item style={{ "--reveal-order": Number(number) - 1 }}><span>{number}</span><h3>{title}</h3><p>{detail}</p></article>)}</div>
       </section>
 
-      {storyCategory?.image_url && <section className="hm-story">
+      {storyCategory?.image_url && <section className="hm-story" data-reveal>
         <div className="hm-story-image"><img src={storyCategory.image_url} alt="" loading="lazy" /></div>
         <div className="hm-story-copy"><span className="hm-eyebrow">فراتر از یک محصول</span><h2>هنر دست،<br /><em>میراثی برای فردا</em></h2><p>هر نقش و بافت، حاصل دقت، تجربه و ذوقی است که در گذر زمان شکل گرفته. با انتخاب صنایع دستی، زیباییِ این هنر را به زندگی روزمره نزدیک‌تر کنید.</p><Link to={`/products?category=${storyCategory.slug}`} className="hm-button hm-button-dark">دیدن آثار این مجموعه <Icon name="arrow" size={17} /></Link></div>
       </section>}
 
-      <section className="hm-latest hm-section">
+      <section className="hm-latest hm-section" data-reveal>
         <SectionHeading eyebrow="تازه‌رسیده‌ها" title="تازه‌ترین آثار فروشگاه" />
         <div className="grid hm-product-grid">
-          {latest ? latest.slice(0, 8).map((product) => <ProductCard key={product.id} product={product} />) : !error && <ProductSkeletons count={8} />}
+          {latest ? latest.slice(0, 8).map((product, productIndex) => <div key={product.id} data-reveal-item style={{ "--reveal-order": productIndex }}><ProductCard product={product} /></div>) : !error && <ProductSkeletons count={8} />}
         </div>
         {error && <ErrorModal text={error} />}
         <div className="hm-all-products"><Link to="/products" className="hm-button hm-button-dark">مشاهده تمام محصولات <Icon name="arrow" size={17} /></Link></div>
       </section>
 
       <section className="hm-values">
-        <div><Icon name="shield" size={25} /><strong>اصالت آثار</strong><span>توجه به هویت و اصالت هنر دست</span></div>
-        <div><Icon name="box" size={25} /><strong>بسته‌بندی ایمن</strong><span>مراقبت از اثر تا رسیدن به مقصد</span></div>
-        <div><Icon name="wallet" size={25} /><strong>پرداخت امن</strong><span>پرداخت اینترنتی سفارش</span></div>
-        <div><Icon name="headset" size={25} /><strong>همراهی با شما</strong><span>پشتیبانی در مسیر خرید</span></div>
+        <div data-reveal-item style={{ "--reveal-order": 0 }}><Icon name="shield" size={25} /><strong>اصالت آثار</strong><span>توجه به هویت و اصالت هنر دست</span></div>
+        <div data-reveal-item style={{ "--reveal-order": 1 }}><Icon name="box" size={25} /><strong>بسته‌بندی ایمن</strong><span>مراقبت از اثر تا رسیدن به مقصد</span></div>
+        <div data-reveal-item style={{ "--reveal-order": 2 }}><Icon name="wallet" size={25} /><strong>پرداخت امن</strong><span>پرداخت اینترنتی سفارش</span></div>
+        <div data-reveal-item style={{ "--reveal-order": 3 }}><Icon name="headset" size={25} /><strong>همراهی با شما</strong><span>پشتیبانی در مسیر خرید</span></div>
       </section>
 
-      <section className="hm-faq hm-section">
+      <section className="hm-faq hm-section" data-reveal>
         <div className="hm-faq-intro"><span className="hm-eyebrow">پاسخ پرسش‌های شما</span><h2>سؤالات<br /><em>پرتکرار</em></h2><p>اگر درباره خرید یا سفارش پرسشی دارید، شاید پاسخ آن را اینجا پیدا کنید.</p><Link to="/products" className="hm-text-link">شروع خرید <Icon name="arrow" size={16} /></Link></div>
-        <div className="hm-faq-list">{FAQS.map(([question, answer], index) => <details key={question} open={index === 0}><summary><span>{question}</span><b>+</b></summary><p>{answer}</p></details>)}</div>
+        <div className="hm-faq-list">{FAQS.map(([question, answer], index) => <details key={question} open={index === 0} data-reveal-item style={{ "--reveal-order": index }}><summary><span>{question}</span><b>+</b></summary><p>{answer}</p></details>)}</div>
       </section>
 
-      <section className="hm-closing"><span className="hm-eyebrow">انتخابی از جنس هنر</span><h2>یک اثر خاص، برای یک گوشه خاص.</h2><p>مجموعه آثار دست‌ساز را ببینید و چیزی را انتخاب کنید که با سلیقه شما حرف می‌زند.</p><Link to="/products" className="hm-button hm-button-light">ورود به فروشگاه <Icon name="arrow" size={17} /></Link></section>
+      <section className="hm-closing" data-reveal><span className="hm-eyebrow">انتخابی از جنس هنر</span><h2>یک اثر خاص، برای یک گوشه خاص.</h2><p>مجموعه آثار دست‌ساز را ببینید و چیزی را انتخاب کنید که با سلیقه شما حرف می‌زند.</p><Link to="/products" className="hm-button hm-button-light">ورود به فروشگاه <Icon name="arrow" size={17} /></Link></section>
     </div>
   )
 }
