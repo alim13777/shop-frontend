@@ -18,7 +18,7 @@ import Credits from './pages/Credits.jsx'
 import ContentPages from './pages/ContentPages.jsx'
 
 
-function CategoryAlias({ categories }) { const { slug } = useParams(); return <Navigate to={`/products?category=${encodeURIComponent(slug)}`} replace /> }
+function CategoryAlias() { const { slug } = useParams(); return <Navigate to={`/products?category=${encodeURIComponent(slug)}`} replace /> }
 
 function Protected({ admin = false, children }) {
   const { user } = useShop()
@@ -135,7 +135,7 @@ export default function App() {
           <Route path="/" element={<Home categories={categories} />} />
           <Route path="/products" element={<Products categories={categories} />} />
           <Route path="/shop" element={<Products categories={categories} />} />
-          <Route path="/product-category/:slug" element={<CategoryAlias categories={categories} />} />
+          <Route path="/product-category/:slug" element={<CategoryAlias />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/product/:slug" element={<ProductDetail />} />
           <Route path="/login" element={<Login />} />
