@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon from '../components/Icons.jsx'
-import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
+import ProductCard, { ProductImage, ProductSkeletons } from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 
 function SectionHeading({ eyebrow, title, to='/products' }) {
@@ -28,12 +28,16 @@ export default function Home({ categories=[] }) {
   const [error,setError]=useState('')
   useEffect(()=>{api.get('/products').then(({data})=>setProducts(data.data||[])).catch(e=>setError(errorMessage(e)))},[])
   const pictured=useMemo(()=>categories.filter(c=>c.image_url),[categories])
-  const heroImage=pictured[0]?.image_url || products?.find(p=>p.image_url)?.image_url
+  const heroImage='https://monaiefashion.ir/wp-content/uploads/2025/11/slider-01.webp'
+  const productHeroImage=pictured[0]?.image_url || products?.find(p=>p.image_url)?.image_url
   const featured=products?.slice(0,8)||[]
   const categoryTiles=categories.slice(0,8)
   const featureTiles=[pictured[1],pictured[2],pictured[3]].filter(Boolean)
   return <div className="mn-home">
     <div className="mn-announcement"><span>با افتخار، انتخابی برای شما</span><i>✦</i><span>جدیدترین محصولات را کشف کنید</span></div>
+    <section className="mn-new-drop" aria-label="محصولات جدید">
+      {products?.slice(0,2).map((p,i)=><Link to={`/products/${p.slug}`} className="mn-new-drop-item" key={p.id}><span className="mn-new-drop-image"><ProductImage product={p} iconSize={28}/></span><span><small>{i===0?"NEW ARRIVAL":"JUST DROPPED"}</small><strong>{p.name}</strong><em>مشاهده محصول <Icon name="arrow" size={13}/></em></span></Link>)}
+    </section>
     <section className="mn-hero">
       {heroImage && <img className="mn-hero-image" src={heroImage} alt="" fetchPriority="high"/>}
       <div className="mn-hero-shade"/>
@@ -63,7 +67,7 @@ export default function Home({ categories=[] }) {
     {featureTiles.length>0 && <section className="mn-feature-grid">{featureTiles.map((c,i)=><FeatureTile key={c.id} category={c} title={c.name} kicker={['LIMITED EDITION','NEW COLLECTION','YOUR DAILY STYLE'][i]} index={i}/>)}</section>}
 
     <section className="mn-editorial">
-      <div className="mn-editorial-image">{heroImage && <img src={heroImage} alt="" loading="lazy"/>}</div>
+      <div className="mn-editorial-image">{productHeroImage && <img src={productHeroImage} alt="" loading="lazy"/>}</div>
       <div className="mn-editorial-copy"><span>BE YOUR BEST</span><h2>استایل تو،<br/>امضای توست.</h2><p>در میان انتخاب‌های متنوع، چیزی را پیدا کن که با شخصیت و حال‌وهوای تو هماهنگ است.</p><Link to="/products">کشف محصولات <Icon name="arrow" size={16}/></Link></div>
     </section>
 
@@ -75,7 +79,7 @@ export default function Home({ categories=[] }) {
 
     <section className="mn-outlet">
       <div><span>OUTLET / SPECIAL SELECTION</span><h2>انتخاب‌های خاص<br/>با قیمت‌های جذاب</h2><p>محصولات منتخب فروشگاه را ببینید و انتخاب خود را کامل کنید.</p><Link to="/products?q=outlet">مشاهده اوت‌لت <Icon name="arrow" size={16}/></Link></div>
-      {heroImage&&<img src={heroImage} alt="" loading="lazy"/>}
+      {productHeroImage&&<img src={productHeroImage} alt="" loading="lazy"/>}
     </section>
 
     <section className="mn-section">
