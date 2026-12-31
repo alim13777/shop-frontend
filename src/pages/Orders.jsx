@@ -68,8 +68,8 @@ export default function Orders() {
   }
 
   return (
-    <>
-      <h1>سفارش‌های من</h1>
+    <main className="mn-orders-page">
+      <div className="mn-account-heading"><span className="mn-eyebrow">MONAIE FASHION</span><h1>سفارش‌های من</h1></div>
       {state?.placed && <p className="success">سفارش شما ثبت شد و منتظر پرداخت است.</p>}
       <ErrorModal text={error} />
       {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
@@ -86,6 +86,6 @@ export default function Orders() {
           )}
         </OrderCard>
       ))}
-    </>
+    </main>
   )
 }
