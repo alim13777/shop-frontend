@@ -5,6 +5,7 @@ import '@fontsource-variable/vazirmatn'
 import './index.css'
 import './storefront-conversion.css'
 import './design-system.css'
+import './handmade-editorial.css'
 import App from './App.jsx'
 import { ShopProvider } from './store.jsx'
 
