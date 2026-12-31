@@ -12,7 +12,6 @@ export function Price({ value, big = false }) {
   )
 }
 
-// بدون عکس، یک کاشی رنگی با آیکون دسته نشان می‌دهد؛ رنگ از شناسه‌ی دسته می‌آید.
 export function ProductImage({ product, iconSize = 72 }) {
   if (product.image_url) {
     return <img className="product-img photo" src={product.image_url} alt={product.name} loading="lazy" />
@@ -24,7 +23,6 @@ export function ProductImage({ product, iconSize = 72 }) {
   )
 }
 
-// دکمه‌ی افزودن به سبد؛ کاربر مهمان را به صفحه‌ی ورود می‌فرستد.
 export function AddToCart({ product, quantity = 1, compact = false }) {
   const { user, addToCart, toast } = useShop()
   const navigate = useNavigate()
@@ -46,7 +44,7 @@ export function AddToCart({ product, quantity = 1, compact = false }) {
 
   if (compact) {
     return (
-      <button className="icon-btn primary" onClick={add} disabled={busy || soldOut} aria-label="افزودن به سبد">
+      <button className="icon-btn primary" onClick={add} disabled={busy || soldOut} aria-label={soldOut ? 'ناموجود' : 'افزودن به سبد خرید'}>
         <Icon name="plus" />
       </button>
     )
@@ -55,7 +53,7 @@ export function AddToCart({ product, quantity = 1, compact = false }) {
   return (
     <button className="btn btn-lg" onClick={add} disabled={busy || soldOut}>
       <Icon name="cart" />
-      {soldOut ? 'ناموجود' : 'افزودن به سبد خرید'}
+      {busy ? 'در حال افزودن…' : soldOut ? 'ناموجود' : 'افزودن به سبد خرید'}
     </button>
   )
 }
@@ -64,19 +62,22 @@ export default function ProductCard({ product }) {
   const soldOut = product.stock < 1
   return (
     <article className={`product-card ${soldOut ? 'sold-out' : ''}`}>
-      <Link to={`/products/${product.slug}`} className="product-media">
+      <Link to={`/products/${product.slug}`} className="product-media" aria-label={`مشاهده ${product.name}`}>
         <ProductImage product={product} />
         {soldOut && <span className="tag tag-dark">ناموجود</span>}
       </Link>
       <div className="product-body">
         <Link to={`/products/${product.slug}`} className="product-name">{product.name}</Link>
-        <span className="stock-note">
-          {!soldOut && product.stock <= 5 && `تنها ${product.stock.toLocaleString('fa-IR')} عدد در انبار باقی مانده`}
+        <span className={`stock-note ${!soldOut && product.stock <= 5 ? 'low-stock' : ''}`}>
+          {soldOut ? 'در حال حاضر موجود نیست' : product.stock <= 5 ? `تنها ${product.stock.toLocaleString('fa-IR')} عدد باقی مانده` : 'آماده ارسال'}
         </span>
         <div className="product-foot">
+          <Price value={product.price} />
           <AddToCart product={product} compact />
-          {!soldOut && <Price value={product.price} />}
         </div>
+        <Link to={`/products/${product.slug}`} className="product-detail-link">
+          مشاهده جزئیات <Icon name="arrow" size={15} />
+        </Link>
       </div>
     </article>
   )
