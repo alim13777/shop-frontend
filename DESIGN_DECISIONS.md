@@ -49,3 +49,14 @@ Scope: React storefront on `feature/storefront-redesign`. This log records choic
 - **Accessibility/performance:** Respect `prefers-reduced-motion`; reveal immediately when reduced motion is requested or IntersectionObserver is unavailable. No scroll hijacking, autoplay video, cursor effects, or perpetual animation.
 - **Alternatives considered:** Animate every element continuously; use parallax; reveal only whole sections; use large spring/bounce transitions. The chosen approach keeps the interface lively without competing with product imagery or slowing browsing.
 - **Trade-off:** Content is initially hidden until the observer reveals it; this depends on client-side JavaScript. Reduced-motion and unsupported-browser fallback make content visible immediately.
+
+
+## CozyLoops × Atelier × Forma direction — 2026-12-31
+- **Branch:** `feature/cozyloops-modern-storefront`, created from `feature/storefront-redesign`; this experiment is isolated and does not overwrite the previous branch.
+- **Visual system:** Hybrid editorial boutique: warm mineral neutrals and terracotta accents from the existing handmade identity, oversized Persian typography, asymmetrical image composition, restrained circular maker seal, and modular collection blocks.
+- **Hero:** Replace the full-bleed banner with a split editorial/Bento hero. Pair the live category imagery with a smaller secondary image tile; the composition deliberately leaves negative space around the headline.
+- **Discovery:** Keep real category data and routes, but use compact image tiles and an asymmetric collection grid instead of uniform marketplace rows.
+- **Motion:** Preserve staged entrance and scroll reveals; add slow image-scale transitions and tactile card hover. No autoplay, scroll hijacking, or continuous decorative motion. Reduced-motion remains respected.
+- **Commerce boundary:** Product API, ProductCard, price, stock, cart, account, and checkout behavior remain unchanged. Only presentation/layout changes.
+- **Alternatives considered:** All-dark luxury storefront (too heavy for craft imagery); bright marketplace cards (too generic); full-screen video/parallax (unnecessary distraction and performance cost). The selected approach balances editorial storytelling and fast product discovery.
+- **Trade-off:** The visual hero and collection tiles use available category images. If category imagery is sparse, the composition may have less visual variety; no fabricated products or photography are introduced.
