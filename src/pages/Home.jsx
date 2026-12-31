@@ -21,41 +21,58 @@ const STEPS = [
   ['truck', 'تحویل درِ خانه', 'سفارش به هر شهرستانی در ایران فرستاده می‌شود.'],
 ]
 
-function Slider({ categories }) {
+function Slider({ products = [] }) {
+  const items = products.slice(0, 5)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (paused) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 5500)
+    if (paused || items.length < 2) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % items.length), 5000)
     return () => clearInterval(timer)
-  }, [paused])
+  }, [paused, items.length])
 
+  const move = (step) => setIndex((i) => (i + step + items.length) % items.length)
+
+  if (!items.length) {
+    return (
+      <section className="product-intro-slider empty">
+        <div className="intro-copy">
+          <span className="slide-kicker">✦ دست‌ساخته‌های ایران ✦</span>
+          <h2>هر اثر، روایت یک هنر</h2>
+          <p>برای دیدن تازه‌ترین ساخته‌های هنرمندان، به فروشگاه سر بزنید.</p>
+          <Link to="/products" className="btn btn-lg btn-white">مشاهده‌ی محصولات <Icon name="arrow" size={18} /></Link>
+        </div>
+      </section>
+    )
+  }
+
+  const product = items[index]
   return (
-    <section className="slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      {SLIDES.map(([slug, icon, title, text, to, cta], i) => {
-        const photo = categories.find((c) => c.slug === slug)?.image_url
-        return (
-          <div key={slug} className={`slide s${i} ${i === index ? 'active' : ''}`} aria-hidden={i !== index}>
-            <div className="slide-text">
-              <span className="slide-kicker">✦ هنر دست ایرانی ✦</span>
-              <h2>{title}</h2>
-              <p>{text}</p>
-              <Link to={to} className="btn btn-lg btn-white" tabIndex={i === index ? 0 : -1}>
-                {cta} <Icon name="arrow" size={18} />
-              </Link>
-            </div>
-            <span className="slide-art">
-              {photo ? <img src={photo} alt="" /> : <Icon name={icon} />}
-            </span>
-          </div>
-        )
-      })}
-      <div className="dots">
-        {SLIDES.map(([slug], i) => (
-          <button key={slug} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`اسلاید ${i + 1}`} />
-        ))}
+    <section className="product-intro-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label="معرفی محصولات">
+      <div className="intro-copy" key={product.id}>
+        <span className="slide-kicker">✦ منتخب دست‌سازه‌ها ✦</span>
+        <span className="intro-eyebrow">اثر شماره {String(index + 1).padStart(2, '0').toLocaleString('fa-IR')}</span>
+        <h2>{product.name}</h2>
+        <p>{product.category?.name || 'ساخته‌ی دست هنرمند ایرانی'}</p>
+        <strong className="intro-price">{Number(product.price).toLocaleString('fa-IR')} <small>تومان</small></strong>
+        <Link to={`/products/${product.slug}`} className="btn btn-lg btn-white">مشاهده‌ی محصول <Icon name="arrow" size={18} /></Link>
       </div>
+      <Link to={`/products/${product.slug}`} className="intro-product-visual" aria-label={`مشاهده ${product.name}`}>
+        {product.image_url ? <img src={product.image_url} alt={product.name} /> : <Icon name="image" size={88} />}
+      </Link>
+      {items.length > 1 && (
+        <>
+          <div className="intro-controls">
+            <button onClick={() => move(1)} aria-label="محصول بعدی"><Icon name="chevron" /></button>
+            <button onClick={() => move(-1)} aria-label="محصول قبلی"><Icon name="chevron" /></button>
+          </div>
+          <div className="intro-dots">
+            {items.map((item, i) => <button key={item.id} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`نمایش ${item.name}`} />)}
+          </div>
+          <span className="intro-count">{(index + 1).toLocaleString('fa-IR')} / {items.length.toLocaleString('fa-IR')}</span>
+        </>
+      )}
     </section>
   )
 }
@@ -77,7 +94,7 @@ export default function Home({ categories }) {
 
   return (
     <>
-      <Slider categories={categories} />
+      <Slider products={latest || []} />
 
       {/* نوار روان نام هنرها؛ فهرست دو بار می‌آید تا حرکت بی‌وقفه باشد */}
       <div className="marquee" aria-hidden="true">
