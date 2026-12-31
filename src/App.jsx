@@ -92,19 +92,17 @@ function Header({ categories }) {
 function Footer({ categories }) {
   return (
     <footer className="mn-footer">
-      <div className="mn-footer-promise"><div className="container">
-        <div><Icon name="truck" size={25}/><span>ارسال به سراسر کشور</span></div>
-        <div><Icon name="wallet" size={25}/><span>پرداخت امن</span></div>
-        <div><Icon name="headset" size={25}/><span>پشتیبانی مشتریان</span></div>
-        <div><Icon name="shield" size={25}/><span>خرید مطمئن</span></div>
-      </div></div>
-      <div className="container mn-footer-main">
-        <div className="mn-footer-about"><Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION & LIFESTYLE</small></Link><p>مجموعه‌ای از انتخاب‌های خاص برای سبک زندگی امروز؛ با توجه به کیفیت، جزئیات و تجربه خرید.</p></div>
-        <div><h4>دسترسی سریع</h4><Link to="/">خانه</Link><Link to="/products">فروشگاه</Link><Link to="/products?q=limited">لیمیتد کالکشن</Link><Link to="/products?q=outlet">اوت‌لت</Link><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link></div>
-        <div><h4>دسته‌بندی‌ها</h4>{categories.slice(0,7).map(c => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}</div>
-        <div><h4>حساب کاربری</h4><Link to="/login">ورود / عضویت</Link><Link to="/orders">پیگیری سفارش</Link><Link to="/cart">سبد خرید</Link><Link to="/branches">لیست شعب</Link><Link to="/careers">استخدام</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
+      <Link to="/" className="mn-footer-banner">
+        <img src="https://monaiefashion.ir/wp-content/uploads/2025/11/slider-01.webp" alt="Monaie Fashion — Be Your Best"/>
+        <span>Be Your Best</span>
+      </Link>
+      <div className="mn-footer-links container">
+        <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">لیست شعب</Link><Link to="/careers">استخدام در مونایی فشن</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
+        <div className="mn-footer-link-group"><h4>خدمات مشتریان</h4><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link><Link to="/products">فروشگاه</Link></div>
+        <div className="mn-footer-branches"><h4>شعب مونایی فشن</h4><p>شعبه ۱: تهران – سعادت‌آباد، بالاتر از میدان بهرود، مجتمع تجاری دیدار، طبقه ۱، واحد ۲۰۱</p><a href="tel:02126744817" dir="ltr">02126744817</a><p>شعبه ۲: تهران – اندرزگو، مرکز خرید سانا، طبقه G2، واحد ۲۱</p><a href="tel:02121004728" dir="ltr">02121004728</a></div>
+        <div className="mn-footer-social"><Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION</small></Link><a href="https://instagram.com/monaiefashion" target="_blank" rel="noreferrer">اینستاگرام مونایی</a><span>Monaie Fashion Since 2020</span></div>
       </div>
-      <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق این فروشگاه محفوظ است.</span><span>MONAIE · FASHION & LIFESTYLE</span></div></div>
+      <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق برای مونایی فشن محفوظ است.</span><span>MONAIE FASHION</span></div></div>
     </footer>
   )
 }
