@@ -6,11 +6,11 @@ import { useShop } from '../store.jsx'
 
 export function EmptyCart() {
   return (
-    <div className="empty">
+    <main className="mn-cart-page"><div className="mn-account-heading"><span className="mn-eyebrow">MONAIE FASHION</span><h1>سبد خرید</h1></div><div className="empty mn-empty-cart">
       <Icon name="cart" size={52} />
       <p>سبد خرید شما خالی است.</p>
       <Link to="/products" className="btn">رفتن به محصولات</Link>
-    </div>
+    </div></main>
   )
 }
 
@@ -28,8 +28,8 @@ export default function Cart() {
   if (cart.items.length === 0) return <EmptyCart />
 
   return (
-    <>
-      <h1>سبد خرید <span className="count">{cart.count.toLocaleString('fa-IR')} کالا</span></h1>
+    <main className="mn-cart-page">
+      <div className="mn-account-heading"><span className="mn-eyebrow">MONAIE FASHION</span><h1>سبد خرید <span className="count">{cart.count.toLocaleString('fa-IR')} کالا</span></h1></div>
       <div className="two-col">
         <div className="panel cart-list">
           {cart.items.map((item) => (
@@ -70,6 +70,6 @@ export default function Cart() {
           <Link to="/checkout" className="btn btn-lg block">ادامه و ثبت سفارش</Link>
         </aside>
       </div>
-    </>
+    </main>
   )
 }
