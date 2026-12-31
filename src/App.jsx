@@ -37,76 +37,54 @@ function Header({ categories }) {
   const { user, cart, logout } = useShop()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const search = (e) => {
     e.preventDefault()
     navigate(query.trim() ? `/products?q=${encodeURIComponent(query.trim())}` : '/products')
+    setSearchOpen(false)
+    setMobileOpen(false)
   }
-
+  const groups = [
+    { title: 'پوشاک', items: ['بافت','کراپ تاپ','تیشرت','بارانی','پیراهن','شومیز','شلوار','مانتو','دورس','ست','ژیله','دامن','کت','پانچو','کت و شلوار','بچگانه'] },
+    { title: 'اکسسوری', items: ['کلاه','جوراب','ماسک','روسری','توت‌بگ'] },
+    { title: 'پوشاک ورزشی', items: ['سوئیشرت ورزشی','ست ورزشی','لگینگ','هودی'] },
+    { title: 'کیف و کفش', items: ['کتانی','صندل','کفش','کیف','بوت'] },
+  ]
+  const categoryUrl = (label) => {
+    const match = categories.find(c => c.name?.trim() === label)
+    return match ? `/products?category=${match.slug}` : `/products?q=${encodeURIComponent(label)}`
+  }
   return (
-    <header className={`header ${scrolled ? 'scrolled' : ''}`}>
-      <div className="container header-top">
-        <Link to="/" className="brand">صنایع دستی</Link>
-
-        <form className="search" onSubmit={search} role="search">
-          <Icon name="search" size={22} />
-          <input
-            placeholder="جستجو"
-            aria-label="جستجو در محصولات"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </form>
-
-        <div className="header-actions">
-          {user ? (
-            <>
-              <span className="user-chip hide-sm"><Icon name="user" size={20} />{user.name}</span>
-              <button className="icon-btn" onClick={logout} aria-label="خروج" title="خروج">
-                <Icon name="logout" size={22} />
-              </button>
-            </>
-          ) : (
-            <Link to="/login" className="btn btn-ghost"><Icon name="logout" size={20} />ورود | ثبت‌نام</Link>
-          )}
-          <span className="divider" />
-          <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
-            <Icon name="cart" size={24} />
-            {/* key باعث می‌شود با هر تغییر تعداد، انیمیشن نشان دوباره اجرا شود */}
-            {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
-          </Link>
+    <header className="mn-header">
+      <div className="mn-topline"><span>ارسال به سراسر کشور</span><span>انتخابی برای سبک زندگی شما</span><span>پشتیبانی مشتریان</span></div>
+      <div className="mn-header-main container">
+        <button className="mn-icon-button mn-mobile-toggle" onClick={() => setMobileOpen(v => !v)} aria-label="نمایش فهرست"><Icon name="menu" size={23}/></button>
+        <Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION & LIFESTYLE</small></Link>
+        <form className="mn-search" onSubmit={search}><Icon name="search" size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجوی محصول..." aria-label="جستجوی محصول"/></form>
+        <div className="mn-header-actions">
+          <button className="mn-icon-button mn-search-toggle" onClick={() => setSearchOpen(v => !v)} aria-label="جستجو"><Icon name="search" size={21}/></button>
+          <Link to={user ? '/orders' : '/login'} className="mn-account"><Icon name="user" size={21}/><span>{user ? 'حساب من' : 'ورود / عضویت'}</span></Link>
+          {user && <button className="mn-icon-button" onClick={logout} aria-label="خروج"><Icon name="logout" size={19}/></button>}
+          <Link to="/cart" className="mn-cart-link" aria-label="سبد خرید"><Icon name="cart" size={22}/><span>{cart.count.toLocaleString('fa-IR')}</span></Link>
         </div>
       </div>
-
-      <nav className="container nav">
-        <div className="cat-menu">
-          <button className="cat-toggle" aria-haspopup="true"><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
-          <div className="cat-drop">
-            {categories.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.slug}`}>
-                <Icon name={categoryIcon(c.slug)} size={18} />{c.name}
-                <span>{c.products_count.toLocaleString('fa-IR')}</span>
-              </Link>
-            ))}
-          </div>
+      {searchOpen && <form className="mn-search-mobile container" onSubmit={search}><input autoFocus value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجوی محصول..."/><button type="submit">جستجو</button></form>}
+      <nav className={`mn-nav ${mobileOpen ? 'is-open' : ''}`}>
+        <div className="container mn-nav-inner">
+          <NavLink to="/" end onClick={() => setMobileOpen(false)}>خانه</NavLink>
+          <NavLink to="/products" onClick={() => setMobileOpen(false)}>فروشگاه</NavLink>
+          <Link to="/products?sort=created_at">جدیدترین‌ها</Link>
+          <Link to="/products?q=limited">لیمیتد کالکشن</Link>
+          {groups.map(group => <div className="mn-nav-group" key={group.title}>
+            <Link to={categoryUrl(group.title)}>{group.title}<Icon name="chevron" size={14}/></Link>
+            <div className="mn-mega"><div className="mn-mega-title">{group.title}</div><div className="mn-mega-grid">{group.items.map(label => <Link key={label} to={categoryUrl(label)} onClick={() => setMobileOpen(false)}>{label}</Link>)}</div></div>
+          </div>)}
+          <Link to="/products?q=outlet">اوت‌لت</Link>
+          <Link to="/products?sort=popular">پرفروش‌ترین‌ها</Link>
+          <Link to="/products">پشتیبانی</Link>
+          {user?.is_admin && <NavLink to="/admin">مدیریت</NavLink>}
         </div>
-        <span className="nav-divider" />
-        <NavLink to="/products" end><Icon name="store" size={18} />همه‌ی محصولات</NavLink>
-        <Link to="/products?sort=price_asc"><Icon name="percent" size={18} />ارزان‌ترین‌ها</Link>
-        {user && <NavLink to="/orders"><Icon name="box" size={18} />سفارش‌های من</NavLink>}
-        {user?.is_admin && (
-          <>
-            <span className="nav-divider" />
-            <NavLink to="/admin">پنل مدیریت</NavLink>
-          </>
-        )}
       </nav>
       <RequestProgress />
     </header>
@@ -115,43 +93,20 @@ function Header({ categories }) {
 
 function Footer({ categories }) {
   return (
-    <footer className="footer">
-      <div className="footer-band" aria-hidden="true" />
-      <div className="container footer-head">
-        <span className="brand">صنایع دستی</span>
-        <button className="btn btn-ghost" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          بازگشت به بالا
-        </button>
+    <footer className="mn-footer">
+      <div className="mn-footer-promise"><div className="container">
+        <div><Icon name="truck" size={25}/><span>ارسال به سراسر کشور</span></div>
+        <div><Icon name="wallet" size={25}/><span>پرداخت امن</span></div>
+        <div><Icon name="headset" size={25}/><span>پشتیبانی مشتریان</span></div>
+        <div><Icon name="shield" size={25}/><span>خرید مطمئن</span></div>
+      </div></div>
+      <div className="container mn-footer-main">
+        <div className="mn-footer-about"><Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION & LIFESTYLE</small></Link><p>مجموعه‌ای از انتخاب‌های خاص برای سبک زندگی امروز؛ با توجه به کیفیت، جزئیات و تجربه خرید.</p></div>
+        <div><h4>دسترسی سریع</h4><Link to="/">خانه</Link><Link to="/products">فروشگاه</Link><Link to="/products?q=limited">لیمیتد کالکشن</Link><Link to="/products?q=outlet">اوت‌لت</Link></div>
+        <div><h4>دسته‌بندی‌ها</h4>{categories.slice(0,7).map(c => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}</div>
+        <div><h4>حساب کاربری</h4><Link to="/login">ورود / عضویت</Link><Link to="/orders">پیگیری سفارش</Link><Link to="/cart">سبد خرید</Link><Link to="/credits">اطلاعات تصاویر</Link></div>
       </div>
-      <div className="container">
-        <div className="features">
-          {FEATURES.map(([icon, text]) => (
-            <div key={icon} className="feature"><Icon name={icon} size={40} />{text}</div>
-          ))}
-        </div>
-      </div>
-      <div className="container footer-grid">
-        <div>
-          <h4>دسته‌بندی‌ها</h4>
-          {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
-        </div>
-        <div>
-          <h4>خدمات مشتریان</h4>
-          <Link to="/orders">پیگیری سفارش</Link>
-          <Link to="/cart">سبد خرید</Link>
-          <Link to="/products">همه‌ی محصولات</Link>
-        </div>
-        <div>
-          <h4>حساب کاربری</h4>
-          <Link to="/login">ورود به حساب</Link>
-          <Link to="/register">ثبت‌نام</Link>
-        </div>
-        <div>
-          <h4>درباره‌ی فروشگاه</h4>
-          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با بسته‌بندی ایمن و ارسال به سراسر کشور.</p>
-        </div>
-      </div>
-      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت · <Link to="/credits">منبع عکس‌ها</Link></div>
+      <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق این فروشگاه محفوظ است.</span><span>MONAIE · FASHION & LIFESTYLE</span></div></div>
     </footer>
   )
 }
