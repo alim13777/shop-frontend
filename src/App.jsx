@@ -27,7 +27,7 @@ function Protected({ admin = false, children }) {
 }
 
 function Header({ searchOpen, onSearch, onMenu, categories }) {
-  const { user, cart } = useShop()
+  const { user, cart, logout } = useShop()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
@@ -76,6 +76,11 @@ function Header({ searchOpen, onSearch, onMenu, categories }) {
             <Icon name="cart" size={24} />
             {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
           </Link>
+          {user && (
+            <button className="icon-btn hide-mobile" onClick={logout} aria-label="خروج از حساب" title="خروج از حساب">
+              <Icon name="logout" size={23} />
+            </button>
+          )}
           <button className="icon-btn menu-toggle" onClick={onMenu} aria-label="فهرست" title="فهرست">
             <Icon name="menu" size={24} />
           </button>

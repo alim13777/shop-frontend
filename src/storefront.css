@@ -323,11 +323,15 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--action-bg); wi
 @keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade-in { from { opacity: 0; } }
 
+/* عنوان صفحه با یک دکمه در انتهای همان ردیف */
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.main:not(.admin-page) .title-row h1 { margin: 0; }
+
 /* ---------- موبایل ---------- */
 .bottom-nav { display: none; }
 @media (max-width: 767px) {
   body { padding-bottom: 64px; }
-  .hide-sm { display: none; }
+  .hide-sm, .icon-btn.hide-mobile { display: none; }
   .card:has(.table) { overflow-x: auto; }
   .price { font-size: var(--type-base); }
   .product-foot { gap: var(--space-05); }

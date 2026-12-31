@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
+import Icon from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
@@ -34,7 +35,7 @@ export function OrderCard({ order, children }) {
 
 export default function Orders() {
   const { state } = useLocation()
-  const { toast } = useShop()
+  const { toast, logout } = useShop()
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)
@@ -70,7 +71,10 @@ export default function Orders() {
 
   return (
     <>
-      <h1>سفارش‌های من</h1>
+      <div className="title-row">
+        <h1>سفارش‌های من</h1>
+        <button className="btn btn-ghost" onClick={logout}><Icon name="logout" size={19} />خروج از حساب</button>
+      </div>
       {state?.placed && <p className="success">سفارش شما ثبت شد و منتظر پرداخت است.</p>}
       <ErrorModal text={error} />
       {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
