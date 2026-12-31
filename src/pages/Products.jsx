@@ -14,7 +14,7 @@ export default function Products({ categories = [] }) {
   const category = params.get('category') || ''
   const sort = params.get('sort') || ''
   const query = params.get('q') || ''
-  const title = categories.find(c => c.slug === category)?.name || (query ? `نتایج جستجو برای «${query}»` : 'فروشگاه')
+  const title = categories.find(c => c.slug === category)?.name || (query ? `نتایج جستجو برای «${query}»` : 'فروشگاه صنایع دستی')
 
   useEffect(() => {
     setError('')
@@ -34,7 +34,7 @@ export default function Products({ categories = [] }) {
   return <main className="mn-catalog-page">
     <nav className="mn-catalog-breadcrumb"><Link to="/">خانه</Link><span>/</span><Link to="/shop">فروشگاه</Link>{category && <><span>/</span><strong>{title}</strong></>}</nav>
     <header className="mn-catalog-heading">
-      <div><span className="mn-eyebrow">MONAIE FASHION</span><h1>{title}</h1><p>{result ? `${Number(result.total || 0).toLocaleString('fa-IR')} محصول` : 'مجموعه محصولات مونایی'}</p></div>
+      <div><span className="mn-eyebrow">HANDMADE COLLECTION</span><h1>{title}</h1><p>{result ? `${Number(result.total || 0).toLocaleString('fa-IR')} محصول` : 'مجموعه آثار دست‌ساز و صنایع دستی'}</p></div>
       <label className="mn-sort-control"><span>مرتب‌سازی</span><select value={sort} onChange={e => setFilter('sort', e.target.value)}>{SORTS.map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
     </header>
     <div className="mn-catalog-layout">
@@ -42,7 +42,7 @@ export default function Products({ categories = [] }) {
         <div className="mn-filter-heading"><strong>دسته‌بندی محصولات</strong><button onClick={()=>{setFilter('category','');setFilter('q','')}}>حذف فیلتر</button></div>
         <button className={!category?'active':''} onClick={()=>setFilter('category','')}>همه محصولات</button>
         {categories.map(c=><button key={c.id} className={category===c.slug?'active':''} onClick={()=>setFilter('category',c.slug)}>{c.name}<small>{Number(c.products_count||0).toLocaleString('fa-IR')}</small></button>)}
-        <div className="mn-filter-note"><span>راهنمای خرید</span><p>برای مشاهده جزئیات، رنگ‌ها و تصاویر هر محصول وارد صفحه آن شوید.</p></div>
+        <div className="mn-filter-note"><span>راهنمای خرید</span><p>هر اثر با دقت و هنر دست ساخته شده است؛ جزئیات و تصاویر آن را در صفحه محصول ببینید.</p></div>
       </aside>
       <section className="mn-catalog-results">
         <div className="mn-catalog-toolbar"><span>{title}</span><span>{result ? `نمایش ${result.data.length.toLocaleString('fa-IR')} از ${result.total.toLocaleString('fa-IR')}` : 'در حال دریافت محصولات…'}</span></div>
