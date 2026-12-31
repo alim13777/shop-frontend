@@ -1,0 +1,85 @@
+/* CozyLoops x Atelier x Forma — modern asymmetric editorial storefront */
+:root{--hm-paper:#fbf8f2;--hm-ink:#21170f;--hm-copper:#a64e2a;--hm-gold:#c59a59;--hm-brown:#5c4431}
+body{background:#fbf8f2}
+.handmade-home{max-width:100%;overflow:clip}
+.hm-announcement{background:#21170f;color:#f4e9d8;letter-spacing:.04em}
+.hm-bento-hero{display:grid;grid-template-columns:.92fr 1.08fr;align-items:stretch;gap:clamp(28px,5vw,76px);min-height:clamp(500px,58vw,700px);padding:clamp(36px,6vw,84px) var(--page-gutter);margin:0 calc(-1 * var(--page-gutter));background:#f0e8dc;color:#21170f;overflow:hidden;position:relative}
+.hm-bento-copy{align-self:center;max-width:570px;padding-inline-start:clamp(0px,3vw,46px);position:relative;z-index:2}
+.hm-bento-copy .hm-kicker{color:#8d552f}
+.hm-bento-copy h1{font-size:clamp(43px,6vw,78px);line-height:1.28;letter-spacing:-.06em;margin:22px 0 18px;font-weight:650}
+.hm-bento-copy h1 em{color:#a64e2a;font-style:normal}
+.hm-bento-copy>p{color:#6e5a48;max-width:420px;font-size:15px;line-height:2.2}
+.hm-bento-copy .hm-button-dark{background:#21170f;border-radius:2px}
+.hm-bento-visual{position:relative;min-height:430px;max-width:700px;width:100%;justify-self:end}
+.hm-bento-main-image{position:absolute;inset:0 9% 9% 10%;overflow:hidden;background:#d8c5a9;border-radius:3px}
+.hm-bento-main-image:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 55%,rgba(25,16,10,.22))}
+.hm-bento-main-image img,.hm-bento-small-image img{width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.hm-bento-visual:hover .hm-bento-main-image img{transform:scale(1.045)}
+.hm-bento-stamp{position:absolute;z-index:2;top:7%;inset-inline-start:0;width:116px;height:116px;display:grid;place-content:center;text-align:center;background:#bd8e52;color:#21170f;border-radius:50%;transform:rotate(-12deg);box-shadow:0 12px 35px #4b2b1c24}
+.hm-bento-stamp span{font-size:10px;letter-spacing:.24em}.hm-bento-stamp strong{font:700 21px Georgia,serif;letter-spacing:.08em}.hm-bento-stamp small{font-size:9px;margin-top:4px}
+.hm-bento-small-image{position:absolute;z-index:2;inset-inline-end:0;bottom:0;width:35%;height:38%;overflow:hidden;border:9px solid #f0e8dc;background:#d2bda0;box-shadow:0 16px 45px #38241724}
+.hm-bento-small-image img{object-position:center}
+.hm-bento-caption{position:absolute;z-index:3;bottom:3%;inset-inline-start:13%;display:grid;gap:8px;color:#fff;text-shadow:0 2px 12px #0008}
+.hm-bento-caption span{font-size:9px;letter-spacing:.16em}.hm-bento-caption strong{font-size:clamp(16px,1.8vw,22px)}
+.hm-bento-side-note{position:absolute;top:50%;inset-inline-end:12px;writing-mode:vertical-rl;transform:translateY(-50%);font-size:9px;letter-spacing:.22em;color:#8b765f}
+.hm-section{margin-top:clamp(64px,8vw,112px)}
+.hm-section-heading{border:0;align-items:end;margin-bottom:30px}
+.hm-section-heading h2{font-size:clamp(25px,3vw,38px);font-weight:650}
+.hm-eyebrow{letter-spacing:.04em}
+.hm-category-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hm-category{background:#f3ede3;border:0;padding:10px;border-radius:3px;min-height:94px}
+.hm-category-image{border-radius:2px;flex-basis:74px;width:74px;height:74px;background:#e3d5c2}
+.hm-category-copy strong{font-size:14px}
+.hm-category-arrow{width:28px;height:28px;display:grid;place-items:center;border:1px solid #d2c2ad;border-radius:50%}
+.hm-category:hover{background:#e9ddcc;border-color:transparent}
+.hm-bento-collections{grid-template-columns:1.18fr .82fr .82fr;grid-template-rows:250px 150px;gap:14px}
+.hm-bento-collections .hm-feature{min-height:0;border-radius:3px}
+.hm-bento-collections .hm-feature-0{grid-row:span 2}
+.hm-bento-collections .hm-feature-1{min-height:0}
+.hm-bento-collections .hm-feature-2{min-height:0}
+.hm-feature-label{inset-inline:24px;bottom:22px}
+.hm-feature-label strong{font-size:clamp(19px,2vw,26px)}
+.hm-process-modern{border-radius:3px;background:#e9dfd1;grid-template-columns:.7fr 1.3fr;padding:clamp(30px,5vw,62px)}
+.hm-process-step{border-color:#c8b69d}
+.hm-process-step>span{font-family:inherit;font-size:34px;font-weight:300}
+.hm-story{border-radius:3px;overflow:hidden;background:#d7c3a5}
+.hm-story-image img{transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.hm-story:hover .hm-story-image img{transform:scale(1.035)}
+.hm-product-grid .product-card{border:1px solid #e8dfd3;border-radius:3px;transition:transform .35s,box-shadow .35s}
+.hm-product-grid>div:hover .product-card{transform:translateY(-5px);box-shadow:0 16px 35px #34241612}
+.hm-values{background:#21170f}
+.hm-faq-list details{background:#f4eee5;padding-inline:16px;margin-bottom:8px;border:0;border-radius:2px}
+.hm-closing{background:#a64e2a}
+.hm-closing .hm-eyebrow{color:#f1d7b4}
+.hm-button{border-radius:2px;letter-spacing:.01em}
+@media(max-width:1000px){
+ .hm-bento-hero{grid-template-columns:1fr 1fr;gap:24px;min-height:480px}
+ .hm-bento-visual{min-height:380px}
+ .hm-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hm-bento-collections{grid-template-rows:220px 130px}
+}
+@media(max-width:700px){
+ .hm-bento-hero{grid-template-columns:1fr;gap:28px;padding-block:42px}
+ .hm-bento-copy{padding:0}
+ .hm-bento-copy h1{font-size:clamp(40px,11vw,60px);margin:14px 0}
+ .hm-bento-visual{min-height:clamp(300px,85vw,430px);width:100%}
+ .hm-bento-main-image{inset:0 7% 8% 8%}
+ .hm-bento-stamp{width:88px;height:88px}
+ .hm-bento-stamp strong{font-size:17px}
+ .hm-bento-small-image{border-width:6px}
+ .hm-bento-side-note{display:none}
+ .hm-bento-collections{grid-template-columns:1fr 1fr;grid-template-rows:240px 190px}
+ .hm-bento-collections .hm-feature-0{grid-column:span 2;grid-row:auto}
+ .hm-process-modern{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .hm-category-grid{grid-template-columns:1fr 1fr}
+ .hm-category{min-height:78px}
+ .hm-category-image{flex-basis:54px;width:54px;height:54px}
+ .hm-category-copy strong{font-size:11px}
+ .hm-bento-collections{grid-template-rows:210px 165px}
+ .hm-section-heading{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hm-bento-main-image img,.hm-bento-small-image img,.hm-story-image img,.hm-product-grid .product-card{transition:none!important}
+}
