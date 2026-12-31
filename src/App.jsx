@@ -96,10 +96,10 @@ function Footer({ categories }) {
         <span>هنر دست، برای زندگی امروز</span>
       </Link>
       <div className="mn-footer-links container">
-        <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">لیست شعب</Link><Link to="/careers">همکاری با هنرمندان</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
-        <div className="mn-footer-link-group"><h4>خدمات مشتریان</h4><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link><Link to="/products">فروشگاه</Link></div>
+        <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">راه‌های ارتباطی</Link><Link to="/careers">همکاری با هنرمندان</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
+        <div className="mn-footer-link-group"><h4>خدمات مشتریان</h4><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/club">باشگاه مشتریان</Link><Link to="/products">فروشگاه</Link></div>
         <div className="mn-footer-branches"><h4>راه‌های ارتباطی</h4><p>برای خرید آثار دست‌ساز و دریافت راهنمایی، با پشتیبانی فروشگاه در ارتباط باشید.</p><Link to="/contact">تماس با پشتیبانی</Link><p>پذیرای پیشنهادهای شما از هنرمندان و کارگاه‌های تولیدی هستیم.</p><Link to="/partnership">همکاری با ما</Link></div>
-        <div className="mn-footer-social"><Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link><a href="https://instagram.com/" target="_blank" rel="noreferrer">شبکه‌های اجتماعی</a><span>HANDMADE • ART • CULTURE</span></div>
+        <div className="mn-footer-social"><Link to="/" className="mn-wordmark mn-logo-link"><span className="mn-craft-wordmark">دست‌آفریده</span></Link><Link to="/about">داستان ما</Link><span>HANDMADE • ART • CULTURE</span></div>
       </div>
       <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق این فروشگاه محفوظ است.</span><span>HANDMADE COLLECTION</span></div></div>
     </footer>
@@ -152,7 +152,7 @@ export default function App() {
           <Route path="/همکاری-با-ما" element={<ContentPages page="partnership" />} />
           <Route path="/terms" element={<ContentPages page="terms" />} />
           <Route path="/شرایط-و-قوانین" element={<ContentPages page="terms" />} />
-          <Route path="/monaieclub" element={<ContentPages page="club" />} />
+          <Route path="/club" element={<ContentPages page="club" />} />
           <Route path="/admin" element={<Protected admin><Admin /></Protected>} />
           <Route path="*" element={<p className="center">صفحه پیدا نشد.</p>} />
         </Routes>
