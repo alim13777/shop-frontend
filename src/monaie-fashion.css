@@ -345,3 +345,30 @@ body{background:#fff;color:var(--mn-ink)}
 .mn-orders-page .order-actions{display:flex;gap:10px;margin-top:18px}
 .mn-orders-page .order-actions .btn{border-radius:0}
 @media(max-width:700px){.mn-logo-link{width:48px;height:48px}.mn-header-main .mn-logo-link{width:46px;height:46px}.mn-account-heading h1{font-size:22px}.mn-cart-page,.mn-checkout-page,.mn-orders-page{padding:18px 14px 45px}.mn-cart-page .two-col,.mn-checkout-page .two-col{grid-template-columns:1fr}.mn-cart-page .cart-row{gap:10px}.mn-cart-page .cart-thumb{width:64px;height:82px;flex-basis:64px}.mn-checkout-page .card{padding:17px}.mn-checkout-page .form{grid-template-columns:1fr}.mn-checkout-page .form label:last-of-type{grid-column:auto}.mn-auth-card{padding:24px 18px}.mn-orders-page>.card{padding:16px}}
+
+/* Handmade identity: retain the clean editorial fashion-store layout, replace fashion brand cues */
+.mn-craft-wordmark{display:inline-flex;align-items:center;justify-content:center;min-width:92px;height:54px;color:#29251f;font-family:inherit;font-size:21px;font-weight:700;letter-spacing:-1px;white-space:nowrap}
+.mn-logo-link{width:auto!important;min-width:104px}
+.mn-header-main .mn-logo-link{height:58px}
+.mn-footer-social .mn-logo-link{height:56px}
+.mn-footer-banner{display:flex;align-items:center;justify-content:center;min-height:170px;height:clamp(170px,20vw,260px);background:linear-gradient(110deg,#2f2a23,#76634c 52%,#b49b77);text-align:center}
+.mn-footer-banner:before{position:absolute;inset:0;content:"";background:radial-gradient(ellipse at 72% 45%,#ffffff18,transparent 50%),linear-gradient(90deg,#17151255,transparent)}
+.mn-footer-banner-copy{position:relative;z-index:1!important;left:auto!important;bottom:auto!important;color:#fff!important;font-family:inherit!important;font-size:clamp(24px,4vw,48px)!important;font-weight:500;letter-spacing:0;text-shadow:none!important}
+.mn-reference-hero{height:clamp(260px,34vw,440px);background:#78684f}
+.mn-craft-hero-art,.mn-craft-best-art{position:relative;display:flex;width:100%;height:100%;min-height:220px;flex-direction:column;align-items:flex-start;justify-content:center;gap:14px;padding:clamp(28px,8vw,110px);overflow:hidden;color:#fff;background:linear-gradient(105deg,#211e19 0%,#5e5140 54%,#a18a68 100%)}
+.mn-craft-hero-art:after,.mn-craft-best-art:after{position:absolute;top:-35%;left:60%;width:42vw;height:42vw;border:1px solid #ffffff38;border-radius:50%;content:"";box-shadow:0 0 0 35px #ffffff0a,0 0 0 75px #ffffff08}
+.mn-craft-hero-art span,.mn-craft-best-art span{position:relative;z-index:1;font:10px Arial,sans-serif;letter-spacing:4px;color:#e3d3b8}
+.mn-craft-hero-art strong,.mn-craft-best-art strong{position:relative;z-index:1;font-size:clamp(30px,5vw,64px);font-weight:500;line-height:1.55}
+.mn-craft-hero-art small,.mn-craft-best-art small{position:relative;z-index:1;color:#eee4d7;font-size:13px}
+.mn-craft-best-art{min-height:210px;align-items:center;text-align:center;background:linear-gradient(115deg,#554a3a,#a18a68 55%,#d0b995)}
+.mn-craft-best-art:after{left:30%;top:-70%}
+.mn-craft-best-art strong{font-size:clamp(25px,4vw,48px)}
+.mn-reference-shortcuts a{min-height:96px}
+.mn-reference-shortcuts strong{font-size:15px}
+.mn-reference-shortcuts span{letter-spacing:1.4px}
+.mn-launch-card{transition:transform .25s ease,border-color .25s ease}
+.mn-launch-card:hover{transform:translateY(-3px);border-color:#b29a76}
+.mn-launch-meta small{color:#9a805b}
+.mn-sort-control select,.mn-catalog-sidebar>button,.mn-catalog-pagination button{border-radius:0}
+.mn-info-card{border-radius:0;box-shadow:none}
+@media(max-width:700px){.mn-craft-wordmark{font-size:18px;min-width:80px}.mn-logo-link{min-width:86px}.mn-craft-hero-art,.mn-craft-best-art{min-height:190px;padding:24px}.mn-craft-hero-art strong{font-size:31px}.mn-craft-hero-art small,.mn-craft-best-art small{font-size:10px}.mn-reference-hero{height:225px}.mn-footer-banner{min-height:130px}.mn-footer-banner-copy{font-size:24px!important}}
