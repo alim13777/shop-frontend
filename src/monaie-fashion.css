@@ -127,3 +127,80 @@ body{background:#fff;color:var(--mn-ink)}
 .mn-hero-kicker,.mn-hero-content h1,.mn-hero-content p{display:none}
 .mn-hero-cta{margin:0;text-shadow:none}
 @media(max-width:700px){.mn-new-drop{gap:7px;margin:12px auto}.mn-new-drop-item{gap:8px;padding:7px}.mn-new-drop-image{flex-basis:48px;width:48px;height:54px}.mn-new-drop-item strong{font-size:10px}.mn-new-drop-item small{font-size:8px}.mn-new-drop-item em{font-size:9px}.mn-hero{height:220px}.mn-hero-content{left:15px;bottom:14px}.mn-hero-cta{padding:10px 13px;font-size:10px}}
+
+/* Reference information pages and exact home-page section order */
+.mn-nav-inner>a[href="/contact"],.mn-nav-inner>a[href="/about"],.mn-nav-inner>a[href="/monaieclub"]{font-size:12px}
+.mn-footer-main>div:not(:first-child){gap:12px}
+.mn-launch-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px auto 20px;max-width:1120px}
+.mn-launch-card{position:relative;display:flex;align-items:center;gap:16px;min-height:116px;padding:12px;border:1px solid #e8e6e2;background:#fff;color:#222}
+.mn-launch-image{width:88px;height:88px;flex:0 0 88px;background:#f2f1ee;overflow:hidden}
+.mn-launch-image img{width:100%;height:100%;object-fit:cover}
+.mn-launch-meta{display:grid;gap:7px;min-width:0}
+.mn-launch-meta small{font:9px Arial,sans-serif;letter-spacing:2px;color:#a48a68}
+.mn-launch-meta strong{font-size:14px;font-weight:500}
+.mn-launch-meta em{font-size:11px;font-style:normal;color:#888}
+.mn-launch-timer{margin-inline-start:auto;align-self:flex-end;color:#8d795d;font:12px Arial,sans-serif;white-space:nowrap}
+.mn-reference-hero,.mn-best-banner{position:relative;display:block;margin-inline:calc(-1 * var(--gutter,24px));overflow:hidden;background:#e5e3dc;color:#111}
+.mn-reference-hero{height:clamp(220px,29vw,390px)}
+.mn-reference-hero img,.mn-best-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.mn-reference-hero span{position:absolute;right:8%;bottom:10%;font-size:clamp(18px,2vw,28px);font-weight:600;color:#171717}
+.mn-reference-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:22px 0 26px;border-block:1px solid #e9e7e3}
+.mn-reference-shortcuts a{display:flex;min-height:84px;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-inline-start:1px solid #e9e7e3;color:#222;transition:background .2s}
+.mn-reference-shortcuts a:nth-child(4n+1){border-inline-start:0}
+.mn-reference-shortcuts a:hover{background:#f7f6f3}
+.mn-reference-shortcuts strong{font-size:14px;font-weight:500}
+.mn-reference-shortcuts span{font:10px Arial,sans-serif;letter-spacing:1.5px;color:#888}
+.mn-best-banner{height:clamp(180px,23vw,300px);margin-bottom:0}
+.mn-best-banner span{position:absolute;left:8%;bottom:12%;font:500 clamp(28px,4vw,54px) Arial,sans-serif;color:#fff;text-shadow:0 1px 12px #0006}
+.mn-content-page{max-width:1080px;min-height:55vh;margin:0 auto;padding:22px 0 72px}
+.mn-breadcrumb{display:flex;align-items:center;gap:10px;margin-bottom:30px;color:#999;font-size:11px}
+.mn-breadcrumb a{color:#777}
+.mn-content-page>h1{margin:0 0 28px;padding-bottom:18px;border-bottom:1px solid #e9e6e1;font-size:26px;font-weight:500}
+.mn-prose{max-width:850px;color:#4d4b47;font-size:14px;line-height:2.35}
+.mn-prose p{margin:0 0 18px}
+.mn-prose h2{margin:32px 0 12px;color:#222;font-size:19px;font-weight:500}
+.mn-prose blockquote{margin:28px 0;padding:20px 24px;border-right:2px solid #b39b78;background:#f7f6f3;color:#666}
+.mn-signature{padding-top:12px;color:#222;font-weight:600}
+.mn-branch-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mn-info-card{display:flex;flex-direction:column;gap:12px;padding:26px;border:1px solid #e8e5df;background:#fff}
+.mn-info-card h2{margin:0;font-size:19px;font-weight:500}
+.mn-info-card p{margin:0;color:#666;line-height:2}
+.mn-info-card a{color:#555}
+.mn-info-card .mn-text-link{margin-top:8px;color:#927a58}
+.mn-contact-actions{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
+.mn-contact-actions a,.mn-primary-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;background:#171717;color:#fff;border:0;font:inherit;font-size:12px;text-decoration:none}
+.mn-primary-link:disabled{opacity:.5;cursor:not-allowed}
+.mn-prose li{margin:8px 0}
+.mn-prose details{padding:15px 0;border-bottom:1px solid #e9e6e1}
+.mn-prose summary{cursor:pointer;color:#222}
+.mn-prose details p{margin:12px 0 0}
+.mn-form{max-width:850px;display:grid;gap:24px}
+.mn-form fieldset{margin:0;padding:22px;border:1px solid #e8e5df}
+.mn-form legend{padding:0 8px;font-size:15px}
+.mn-check-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.mn-check-grid label{display:flex;align-items:center;gap:8px;font-size:12px}
+.mn-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mn-form-grid label{display:grid;gap:8px;color:#555;font-size:12px}
+.mn-form-grid input,.mn-form-grid select,.mn-form-grid textarea{width:100%;min-height:42px;padding:10px;border:1px solid #ddd;background:#fff;font:inherit}
+.mn-form-grid textarea{resize:vertical}
+.mn-span-2{grid-column:1/-1}
+.mn-form-note{color:#947b59;font-size:12px}
+@media(max-width:700px){
+ .mn-launch-row{gap:7px;margin:12px auto}
+ .mn-launch-card{min-height:90px;gap:8px;padding:7px}
+ .mn-launch-image{width:54px;height:66px;flex-basis:54px}
+ .mn-launch-meta small{font-size:7px}.mn-launch-meta strong{font-size:10px}.mn-launch-meta em{font-size:9px}
+ .mn-launch-timer{font-size:9px}
+ .mn-reference-hero{height:190px}.mn-reference-hero img{object-position:center}
+ .mn-reference-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 16px}
+ .mn-reference-shortcuts a{min-height:68px;border-bottom:1px solid #eee}
+ .mn-reference-shortcuts a:nth-child(odd){border-inline-start:0}
+ .mn-reference-shortcuts strong{font-size:12px}.mn-reference-shortcuts span{font-size:8px}
+ .mn-best-banner{height:160px}
+ .mn-content-page{padding:16px 0 44px}
+ .mn-content-page>h1{font-size:21px}
+ .mn-prose{font-size:13px}
+ .mn-branch-grid,.mn-form-grid{grid-template-columns:1fr}
+ .mn-check-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mn-span-2{grid-column:auto}
+}
