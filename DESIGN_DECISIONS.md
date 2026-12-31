@@ -41,3 +41,11 @@ Scope: React storefront on `feature/storefront-redesign`. This log records choic
 - **Trust and support:** Reframe existing payment, packaging, support, and authenticity messaging as a restrained benefits strip. FAQ answers point to existing account/order and product routes.
 - **Alternatives considered:** Keep the carousel hero; build a testimonial carousel; add an Instagram feed; add a newsletter form; replace product photography with generated scenes. Chosen design omits fake testimonials, nonfunctional social/newsletter widgets, and synthetic product imagery.
 - **Trade-off:** This is a visual translation, not a pixel-identical copy of the Dribbble image. Dynamic sections depend on the real categories/products API; if category photos are missing, category tiles fall back to existing category icons.
+
+
+## Progressive motion direction — 2026-12-31
+- **Decision:** Use a staged hero entrance and viewport-triggered reveals for major homepage sections and repeated content. Items stagger by order instead of animating as one block.
+- **Motion language:** Soft upward reveal, restrained image settle/zoom, and short tactile hover feedback. IntersectionObserver unobserves each element after its first reveal to avoid repeated motion while scrolling.
+- **Accessibility/performance:** Respect `prefers-reduced-motion`; reveal immediately when reduced motion is requested or IntersectionObserver is unavailable. No scroll hijacking, autoplay video, cursor effects, or perpetual animation.
+- **Alternatives considered:** Animate every element continuously; use parallax; reveal only whole sections; use large spring/bounce transitions. The chosen approach keeps the interface lively without competing with product imagery or slowing browsing.
+- **Trade-off:** Content is initially hidden until the observer reveals it; this depends on client-side JavaScript. Reduced-motion and unsupported-browser fallback make content visible immediately.
