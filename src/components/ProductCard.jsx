@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api.js'
 import { useShop } from '../store.jsx'
 import Icon, { categoryIcon } from './Icons.jsx'
-import { useInView } from './Reveal.jsx'
 
 export function Price({ value, big = false }) {
   return (
@@ -61,15 +60,10 @@ export function AddToCart({ product, quantity = 1, compact = false }) {
   )
 }
 
-export default function ProductCard({ product, index = 0 }) {
+export default function ProductCard({ product }) {
   const soldOut = product.stock < 1
-  const [ref, inView] = useInView(0.08)
   return (
-    <article
-      ref={ref}
-      className={`product-card reveal ${inView ? 'in' : ''} ${soldOut ? 'sold-out' : ''}`}
-      style={{ '--d': `${(index % 6) * 70}ms` }}
-    >
+    <article className={`product-card ${soldOut ? 'sold-out' : ''}`}>
       <Link to={`/products/${product.slug}`} className="product-media">
         <ProductImage product={product} />
         {soldOut && <span className="tag tag-dark">ناموجود</span>}
