@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import api from './api.js'
 import { useShop } from './store.jsx'
 import Icon from './components/Icons.jsx'
@@ -17,6 +17,8 @@ import RequestProgress from './components/RequestProgress.jsx'
 import Credits from './pages/Credits.jsx'
 import ContentPages from './pages/ContentPages.jsx'
 
+
+function CategoryAlias({ categories }) { const { slug } = useParams(); return <Navigate to={`/products?category=${encodeURIComponent(slug)}`} replace /> }
 
 function Protected({ admin = false, children }) {
   const { user } = useShop()
@@ -132,7 +134,10 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home categories={categories} />} />
           <Route path="/products" element={<Products categories={categories} />} />
+          <Route path="/shop" element={<Products categories={categories} />} />
+          <Route path="/product-category/:slug" element={<CategoryAlias categories={categories} />} />
           <Route path="/products/:slug" element={<ProductDetail />} />
+          <Route path="/product/:slug" element={<ProductDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/cart" element={<Protected><Cart /></Protected>} />
