@@ -96,12 +96,41 @@ export default function Home({ categories }) {
     <>
       <Slider products={latest || []} />
 
-      {/* نوار روان نام هنرها؛ فهرست دو بار می‌آید تا حرکت بی‌وقفه باشد */}
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[...CRAFTS, ...CRAFTS].map((name, i) => <span key={i}>{name}<i>✦</i></span>)}
+      <ErrorModal text={error} />
+
+      <section className="home-categories" aria-labelledby="home-categories-title">
+        <div className="home-categories-heading">
+          <span>دنیای هنرهای دست‌ساز</span>
+          <h2 id="home-categories-title">دسته‌بندی محصولات</h2>
         </div>
-      </div>
+        <div className="home-category-strip">
+          {categories.map((category, i) => {
+            const categoryProduct = latest?.find((product) => (
+              Number(product.category_id) === Number(category.id) ||
+              Number(product.category?.id) === Number(category.id)
+            ))
+            const image = category.image_url || categoryProduct?.image_url
+            return (
+              <Link
+                key={category.id}
+                to={`/products?category=${encodeURIComponent(category.slug)}`}
+                className="home-category-item"
+              >
+                <span className="home-category-image">
+                  {image ? (
+                    <img src={image} alt={category.name} loading={i < 4 ? 'eager' : 'lazy'} />
+                  ) : (
+                    <span className="home-category-fallback"><Icon name={categoryIcon(category.slug)} size={48} /></span>
+                  )}
+                  <span className="home-category-overlay" />
+                </span>
+                <strong>{category.name}</strong>
+                <small>{Number(category.products_count || 0).toLocaleString('fa-IR')} محصول</small>
+              </Link>
+            )
+          })}
+        </div>
+      </section>
 
       <ErrorModal text={error} />
 
