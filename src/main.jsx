@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import '@fontsource-variable/vazirmatn'
 import './index.css'
 import './storefront-conversion.css'
+import './design-system.css'
 import App from './App.jsx'
 import { ShopProvider } from './store.jsx'
 
