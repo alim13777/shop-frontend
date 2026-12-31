@@ -101,7 +101,7 @@ function Header({ categories }) {
           <Link
             key={category.id}
             to={`/products?category=${encodeURIComponent(category.slug)}`}
-            className={selectedCategory === category.slug ? "category-nav-link active" : "category-nav-link"}"
+            className={selectedCategory === category.slug ? "category-nav-link active" : "category-nav-link"}
           >
             <Icon name={categoryIcon(category.slug)} size={17} />
             {category.name}
