@@ -36,6 +36,8 @@ function Protected({ admin = false, children }) {
 function Header({ categories }) {
   const { user, cart, logout } = useShop()
   const navigate = useNavigate()
+  const { search: currentSearch } = useLocation()
+  const selectedCategory = new URLSearchParams(currentSearch).get('category')
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
 
@@ -92,18 +94,18 @@ function Header({ categories }) {
       </div>
 
       <nav className="container nav category-nav" aria-label="دسته‌بندی محصولات">
-        <NavLink to="/products" end className="all-products-link">
+        <NavLink to="/products" end className={({ isActive }) => isActive && !selectedCategory ? "all-products-link active" : "all-products-link"}>
           <Icon name="store" size={18} />همه محصولات
         </NavLink>
         {categories.map((category) => (
-          <NavLink
+          <Link
             key={category.id}
             to={`/products?category=${encodeURIComponent(category.slug)}`}
-            className="category-nav-link"
+            className={selectedCategory === category.slug ? "category-nav-link active" : "category-nav-link"}"
           >
             <Icon name={categoryIcon(category.slug)} size={17} />
             {category.name}
-          </NavLink>
+          </Link>
         ))}
         {user && <NavLink to="/orders" className="orders-nav-link"><Icon name="box" size={17} />سفارش‌های من</NavLink>}
         {user?.is_admin && <NavLink to="/admin">پنل مدیریت</NavLink>}
