@@ -657,3 +657,56 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
 /* از سمت شروع (راست) به سمت پایان حرکت می‌کند */
 @keyframes request-progress { from { transform: translateX(100%); } to { transform: translateX(-300%); } }
 @media (prefers-reduced-motion: reduce) { .request-progress > div { width: 100%; animation: none; } }
+
+
+/* ---------- هدر دسته‌بندی‌محور ---------- */
+.header { box-shadow: 0 2px 12px rgb(20 20 20 / 3%); }
+.header-top { gap: clamp(.75rem, 2vw, 1.8rem); }
+.header-top .brand { flex: 0 0 auto; white-space: nowrap; }
+.header-actions { gap: .35rem; }
+.header-actions .icon-btn { width: auto; min-width: 42px; padding: 0 .55rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; }
+.header-actions .action-label { color: var(--ink); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.header-actions .cart-action { color: var(--ink); }
+.header-actions .cart-action:hover, .header-actions .account-action:hover { color: var(--primary); }
+.category-nav {
+  min-height: 46px;
+  height: 46px;
+  gap: .15rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  border-top: 1px solid var(--line);
+}
+.category-nav::-webkit-scrollbar { display: none; }
+.category-nav > a {
+  flex: 0 0 auto;
+  padding-inline: .85rem;
+  gap: .42rem;
+  font-size: .84rem;
+  color: #555765;
+}
+.category-nav > a .icon { color: #85858d; }
+.category-nav > a:hover, .category-nav > a.active { color: var(--primary); }
+.category-nav > a:hover .icon, .category-nav > a.active .icon { color: var(--primary); }
+.category-nav > .all-products-link { font-weight: 700; color: var(--ink); }
+.category-nav > .all-products-link::before {
+  content: '';
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin-inline-end: .55rem;
+}
+.category-nav > .orders-nav-link { margin-inline-start: auto; }
+@media (max-width: 800px) {
+  .category-nav { height: 43px; min-height: 43px; margin-top: .1rem; }
+  .category-nav > a { padding-inline: .7rem; }
+  .header-actions .icon-btn { min-width: 38px; width: 38px; padding: 0; }
+  .header-actions .divider { margin-inline: .15rem; }
+}
+@media (max-width: 480px) {
+  .header-top .brand { font-size: 1.35rem; }
+  .header-actions { gap: .1rem; }
+  .header-actions .icon-btn { min-width: 34px; width: 34px; height: 36px; }
+  .header-actions .divider { height: 20px; }
+}
