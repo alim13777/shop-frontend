@@ -42,10 +42,10 @@ function Header({ categories }) {
     setMobileOpen(false)
   }
   const groups = [
-    { title: 'پوشاک', items: ['بافت','کراپ تاپ','تیشرت','بارانی','پیراهن','شومیز','شلوار','مانتو','دورس','ست','ژیله','دامن','کت','پانچو','کت و شلوار','بچگانه'] },
-    { title: 'اکسسوری', items: ['کلاه','جوراب','ماسک','روسری','توت‌بگ'] },
-    { title: 'پوشاک ورزشی', items: ['سوئیشرت ورزشی','ست ورزشی','شلوار','لگینگ','هودی'] },
-    { title: 'کیف و کفش', items: ['کتانی','صندل','کفش','کیف','بوت'] },
+    { title: 'ظروف و سفال', items: ['سفال دست‌ساز','سرامیک','میناکاری','ظروف تزئینی'] },
+    { title: 'هنرهای سنتی', items: ['قلم‌زنی','خاتم‌کاری','معرق','منبت‌کاری','فیروزه‌کوبی'] },
+    { title: 'بافتنی و منسوجات', items: ['گلیم و جاجیم','رودوزی سنتی','محصولات چرمی','بافته‌های دست‌ساز'] },
+    { title: 'هدیه و دکور', items: ['اکسسوری دست‌ساز','مجسمه و تندیس','تابلوهای هنری','هدیه‌های خاص'] },
   ]
   const categoryUrl = (label) => {
     const match = categories.find(c => c.name?.trim() === label)
@@ -56,8 +56,8 @@ function Header({ categories }) {
       
       <div className="mn-header-main container">
         <button className="mn-icon-button mn-mobile-toggle" onClick={() => setMobileOpen(v => !v)} aria-label="نمایش فهرست"><Icon name="menu" size={23}/></button>
-        <Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link>
-        <form className="mn-search" onSubmit={search}><Icon name="search" size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجوی محصول..." aria-label="جستجوی محصول"/></form>
+        <Link to="/" className="mn-wordmark mn-logo-link"><span className="mn-craft-wordmark">دست‌آفریده</span></Link>
+        <form className="mn-search" onSubmit={search}><Icon name="search" size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجو در آثار دست‌ساز..." aria-label="جستجوی محصول"/></form>
         <div className="mn-header-actions">
           <button className="mn-icon-button mn-search-toggle" onClick={() => setSearchOpen(v => !v)} aria-label="جستجو"><Icon name="search" size={21}/></button>
           <Link to={user ? '/orders' : '/login'} className="mn-account"><Icon name="user" size={21}/><span>{user ? 'حساب من' : 'ورود / عضویت'}</span></Link>
@@ -69,17 +69,17 @@ function Header({ categories }) {
       <nav className={`mn-nav ${mobileOpen ? 'is-open' : ''}`}>
         <div className="container mn-nav-inner">
           <NavLink to="/" end onClick={() => setMobileOpen(false)}>خانه</NavLink>
-          <NavLink to="/shop" onClick={() => setMobileOpen(false)}>فروشگاه</NavLink>
-          <Link to="/products?q=limited">لیمیتد کالکشن</Link>
+          <NavLink to="/shop" onClick={() => setMobileOpen(false)}>همه آثار</NavLink>
+          <Link to="/products?q=limited">مجموعه منتخب</Link>
           {groups.map(group => <div className="mn-nav-group" key={group.title}>
             <Link to={categoryUrl(group.title)}>{group.title}<Icon name="chevron" size={14}/></Link>
             <div className="mn-mega"><div className="mn-mega-title">{group.title}</div><div className="mn-mega-grid">{group.items.map(label => <Link key={label} to={categoryUrl(label)} onClick={() => setMobileOpen(false)}>{label}</Link>)}</div></div>
           </div>)}
-          <Link to="/products?q=outlet">اوت‌لت</Link>
-          <Link to="/products?sort=popular">پرفروش‌ترین‌ها</Link>
+          <Link to="/products?q=outlet">تخفیف‌ها</Link>
+          <Link to="/products?sort=popular">محبوب‌ترین‌ها</Link>
           <Link to="/contact">پشتیبانی</Link>
           <Link to="/about">درباره ما</Link>
-          <Link to="/monaieclub">مونایی کلاب</Link>
+          <Link to="/club">باشگاه مشتریان</Link>
           {user?.is_admin && <NavLink to="/admin">مدیریت</NavLink>}
         </div>
       </nav>
@@ -92,16 +92,16 @@ function Footer({ categories }) {
   return (
     <footer className="mn-footer">
       <Link to="/" className="mn-footer-banner">
-        <img src="https://monaiefashion.ir/wp-content/uploads/2025/11/slider-01.webp" alt="Monaie Fashion — Be Your Best"/>
-        <span>Be Your Best</span>
+        <span className="mn-footer-campaign-title">زیبایی در جزئیات است</span>
+        <span>هنر دست، برای زندگی امروز</span>
       </Link>
       <div className="mn-footer-links container">
-        <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">لیست شعب</Link><Link to="/careers">استخدام در مونایی فشن</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
+        <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">لیست شعب</Link><Link to="/careers">همکاری با هنرمندان</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
         <div className="mn-footer-link-group"><h4>خدمات مشتریان</h4><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link><Link to="/products">فروشگاه</Link></div>
-        <div className="mn-footer-branches"><h4>شعب مونایی فشن</h4><p>شعبه ۱: تهران – سعادت‌آباد، بالاتر از میدان بهرود، مجتمع تجاری دیدار، طبقه ۱، واحد ۲۰۱</p><a href="tel:02126744817" dir="ltr">02126744817</a><p>شعبه ۲: تهران – اندرزگو، مرکز خرید سانا، طبقه G2، واحد ۲۱</p><a href="tel:02121004728" dir="ltr">02121004728</a></div>
-        <div className="mn-footer-social"><Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link><a href="https://instagram.com/monaiefashion" target="_blank" rel="noreferrer">اینستاگرام مونایی</a><span>Monaie Fashion Since 2020</span></div>
+        <div className="mn-footer-branches"><h4>راه‌های ارتباطی</h4><p>برای خرید آثار دست‌ساز و دریافت راهنمایی، با پشتیبانی فروشگاه در ارتباط باشید.</p><Link to="/contact">تماس با پشتیبانی</Link><p>پذیرای پیشنهادهای شما از هنرمندان و کارگاه‌های تولیدی هستیم.</p><Link to="/partnership">همکاری با ما</Link></div>
+        <div className="mn-footer-social"><Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link><a href="https://instagram.com/" target="_blank" rel="noreferrer">شبکه‌های اجتماعی</a><span>HANDMADE • ART • CULTURE</span></div>
       </div>
-      <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق برای مونایی فشن محفوظ است.</span><span>MONAIE FASHION</span></div></div>
+      <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق این فروشگاه محفوظ است.</span><span>HANDMADE COLLECTION</span></div></div>
     </footer>
   )
 }
