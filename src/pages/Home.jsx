@@ -4,8 +4,6 @@ import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import Reveal, { Stagger } from '../components/Reveal.jsx'
-import CategoryWheel from '../components/CategoryWheel.jsx'
-import Marquee from '../components/Marquee.jsx'
 
 const CATEGORY_EN = {
   pottery: 'Pottery',
@@ -38,7 +36,7 @@ function LaunchCountdown() {
 
   return (
     <span className="launch-timer" dir="ltr" title="زمان باقی‌مانده تا پایان امروز">
-      <b>{fmt(h)}</b><i>:</i><b>{fmt(m)}</b><i>:</i><b>{fmt(s)}</b>
+      <b key={`h${h}`}>{fmt(h)}</b><i>:</i><b key={`m${m}`}>{fmt(m)}</b><i>:</i><b key={`s${s}`}>{fmt(s)}</b>
     </span>
   )
 }
@@ -67,24 +65,36 @@ function LaunchCard({ product }) {
 function HeroSlider({ products }) {
   const slides = (products || []).filter((p) => p.image_url).slice(0, 5)
   const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (slides.length < 2) return
+    if (paused || slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000)
     return () => clearInterval(timer)
-  }, [slides.length])
+  }, [slides.length, paused])
 
   if (slides.length === 0) return null
 
+  // فاصله از اسلاید فعال، از کوتاه‌ترین سمت؛ جهت ورود و خروج سه‌بعدی از همین می‌آید
+  const offsetOf = (i) => {
+    const d = (i - index + slides.length) % slides.length
+    return d > slides.length / 2 ? d - slides.length : d
+  }
+
   return (
-    <section className="hero-slider" aria-label="بنرهای فروشگاه">
-      <div className="hero-track" style={{ transform: `translateX(${index * 100}%)` }}>
-        {slides.map((p) => (
-          <Link key={p.id} to={`/products/${p.slug}`} className="hero-slide" data-tilt="3">
-            <img src={p.image_url} alt={p.name} loading="lazy" />
-          </Link>
-        ))}
-      </div>
+    <section
+      className="hero-slider"
+      aria-label="بنرهای فروشگاه"
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      {slides.map((p, i) => (
+        <Link key={p.id} to={`/products/${p.slug}`} className={`hero-slide ${i === index ? 'active' : ''}`} style={{ '--o': offsetOf(i) }}>
+          <img src={p.image_url} alt={p.name} />
+        </Link>
+      ))}
       {slides.length > 1 && (
         <div className="hero-dots">
           {slides.map((p, i) => (
@@ -121,7 +131,7 @@ export default function Home({ categories }) {
 
       <HeroSlider products={latest} />
 
-      <CategoryWheel categories={categories} products={latest} />
+      <h1 className="pride-band">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</h1>
 
       <div className="cat-tiles">
         {categories.map((c, i) => (
@@ -140,8 +150,6 @@ export default function Home({ categories }) {
           </Reveal>
         ))}
       </div>
-
-      <Marquee products={latest} />
 
       {latest && latest.length === 0 && (
         <div className="empty">

@@ -203,23 +203,23 @@ function Footer({ categories }) {
           </div>
           <Stagger className="footer-links">
             <div>
-              <h4>خدمات مشتریان</h4>
+              <h2>خدمات مشتریان</h2>
               <Link to="/orders">پیگیری سفارش</Link>
               <Link to="/cart">سبد خرید</Link>
               <Link to="/products">همه‌ی محصولات</Link>
               <Link to="/credits">منبع عکس‌ها</Link>
             </div>
             <div>
-              <h4>دسته‌بندی‌ها</h4>
+              <h2>دسته‌بندی‌ها</h2>
               {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
             </div>
           </Stagger>
+          <Stagger className="footer-contact">
+            <div className="footer-contact-item"><Icon name="truck" size={20} />ارسال به سراسر کشور، با بسته‌بندی ایمن</div>
+            <div className="footer-contact-item"><Icon name="headset" size={20} />پشتیبانی هفت روز هفته</div>
+            <div className="footer-contact-item"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
+          </Stagger>
         </div>
-        <Stagger className="footer-contact">
-          <div className="footer-contact-item"><Icon name="truck" size={20} />ارسال به سراسر کشور، با بسته‌بندی ایمن</div>
-          <div className="footer-contact-item"><Icon name="headset" size={20} />پشتیبانی هفت روز هفته</div>
-          <div className="footer-contact-item"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
-        </Stagger>
       </div>
       <div className="footer-bottom">
         <div className="container">فروشگاه صنایع دستی — دست‌ساخته‌ی هنرمندان ایرانی</div>

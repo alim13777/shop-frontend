@@ -103,7 +103,7 @@ export default function Checkout() {
           ))}
 
           <h3>افزودن آدرس جدید</h3>
-          <form className="form" onSubmit={addAddress}>
+          <form className="form form-cols" onSubmit={addAddress}>
             {FIELDS.map(([key, label]) => (
               <label key={key}>
                 {label}

@@ -78,7 +78,7 @@ export default function ProductDetail() {
 
         <Stagger className="detail-info">
           <h1>{product.name}</h1>
-          <h4>معرفی</h4>
+          <h2>معرفی</h2>
           <p className="detail-desc">{product.description}</p>
           <ul className="perks">
             <li><Icon name="shield" size={18} />کار دست هنرمند ایرانی با ضمانت اصالت</li>
@@ -87,7 +87,7 @@ export default function ProductDetail() {
         </Stagger>
 
         <Stagger as="aside" className="panel buy-box">
-          <h4>فروشنده</h4>
+          <h2>فروشنده</h2>
           <div className="buy-line"><Icon name="store" size={20} />فروشگاه صنایع دستی</div>
           <div className="buy-line"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
           <div className={`buy-line stock ${inStock ? 'in' : 'out'}`}>

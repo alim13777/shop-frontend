@@ -45,7 +45,7 @@ export default function Products({ categories }) {
         <h1>{title}</h1>
       </div>
 
-      <div className="shop-filters">
+      <div className="shop-bar">
         <label className="filter-row">
           <span>فیلتر دسته‌بندی:</span>
           <select value={category} onChange={(e) => setFilter('category', e.target.value)}>
@@ -53,16 +53,13 @@ export default function Products({ categories }) {
             {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
           </select>
         </label>
-      </div>
-
-      <div className="shop-sort">
         {query && (
           <button className="pill active" onClick={() => setFilter('q', '')}>
             جستجو: {query} ✕
           </button>
         )}
-        <label>
-          مرتب‌سازی بر اساس
+        <label className="filter-row">
+          <span>مرتب‌سازی بر اساس</span>
           <select value={sort} onChange={(e) => setFilter('sort', e.target.value)}>
             {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
