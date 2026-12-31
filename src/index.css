@@ -710,3 +710,67 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--secondary); wi
   .header-actions .icon-btn { min-width: 34px; width: 34px; height: 36px; }
   .header-actions .divider { height: 20px; }
 }
+
+
+/* ---------- اسلایدر معرفی محصولات ---------- */
+.product-intro-slider {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 6vw, 6rem);
+  min-height: clamp(330px, 38vw, 510px);
+  margin: 1.25rem 0 2.4rem;
+  padding: clamp(2rem, 6vw, 5.5rem) clamp(1.5rem, 8vw, 8rem);
+  overflow: hidden;
+  color: #fff;
+  background: #242522;
+}
+.product-intro-slider::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 78% 48%, rgb(190 153 103 / 28%), transparent 42%), linear-gradient(110deg, #242522 5%, #34352f 100%);
+}
+.product-intro-slider .intro-copy { position: relative; z-index: 1; max-width: 510px; animation: introFade .45s ease both; }
+.product-intro-slider .slide-kicker { display: inline-block; margin-bottom: 1rem; color: #d7bb91; font-size: .82rem; letter-spacing: .04em; }
+.product-intro-slider .intro-eyebrow { display: block; color: #c4b49d; font-size: .75rem; margin-bottom: .5rem; }
+.product-intro-slider h2 { color: #fff; font-size: clamp(1.8rem, 4vw, 3.5rem); font-weight: 800; line-height: 1.5; margin: 0 0 .45rem; }
+.product-intro-slider p { color: #e0ddd6; font-size: 1rem; margin: 0 0 .75rem; }
+.product-intro-slider .intro-price { display: block; color: #f0d5aa; font-size: 1.15rem; margin-bottom: 1.25rem; }
+.product-intro-slider .intro-price small { font-size: .75rem; font-weight: 400; }
+.product-intro-slider .btn-white { display: inline-flex; align-items: center; gap: .65rem; color: #26251f; background: #f4eee4; border: 1px solid #f4eee4; }
+.product-intro-slider .intro-product-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 1 42%;
+  width: min(42%, 470px);
+  aspect-ratio: 1 / .88;
+  overflow: hidden;
+  background: #f2eee7;
+  box-shadow: 22px 22px 0 rgb(255 255 255 / 5%);
+}
+.product-intro-slider .intro-product-visual img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.product-intro-slider .intro-product-visual > .icon { color: #9b876b; }
+.product-intro-slider .intro-controls { position: absolute; inset-inline-end: 1.25rem; bottom: 1.25rem; display: flex; gap: .5rem; direction: ltr; }
+.product-intro-slider .intro-controls button { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid rgb(255 255 255 / 40%); color: #fff; background: transparent; cursor: pointer; }
+.product-intro-slider .intro-controls button:last-child .icon { transform: rotate(180deg); }
+.product-intro-slider .intro-controls button:hover { color: #242522; background: #f4eee4; }
+.product-intro-slider .intro-dots { position: absolute; inset-inline-start: clamp(1.5rem, 8vw, 8rem); bottom: 1.55rem; display: flex; gap: .45rem; }
+.product-intro-slider .intro-dots button { width: 20px; height: 3px; padding: 0; border: 0; background: rgb(255 255 255 / 35%); cursor: pointer; }
+.product-intro-slider .intro-dots button.active { width: 38px; background: #f0d5aa; }
+.product-intro-slider .intro-count { position: absolute; inset-inline-end: 6.5rem; bottom: 1.55rem; color: #d4cec4; font-size: .75rem; direction: ltr; }
+.product-intro-slider.empty { min-height: 290px; }
+@keyframes introFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 680px) {
+  .product-intro-slider { min-height: 0; flex-direction: column-reverse; align-items: stretch; gap: 1.5rem; padding: 1.5rem 1.25rem 4.25rem; margin-top: .75rem; }
+  .product-intro-slider .intro-product-visual { flex: none; width: 100%; max-height: 240px; aspect-ratio: 1.7 / 1; }
+  .product-intro-slider h2 { font-size: 1.65rem; }
+  .product-intro-slider .intro-copy { max-width: none; }
+  .product-intro-slider .intro-controls { inset-inline-end: 1rem; bottom: .85rem; }
+  .product-intro-slider .intro-dots { inset-inline-start: 1.25rem; bottom: 1.15rem; }
+  .product-intro-slider .intro-count { display: none; }
+}
