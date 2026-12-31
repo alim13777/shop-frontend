@@ -75,10 +75,8 @@ export default function ProductCard({ product, index = 0 }) {
         {soldOut && <span className="tag tag-dark">ناموجود</span>}
       </Link>
       <div className="product-body">
+        {product.category?.name && <span className="product-cat">{product.category.name}</span>}
         <Link to={`/products/${product.slug}`} className="product-name">{product.name}</Link>
-        <span className="stock-note">
-          {!soldOut && product.stock <= 5 && `تنها ${product.stock.toLocaleString('fa-IR')} عدد در انبار باقی مانده`}
-        </span>
         <div className="product-foot">
           <AddToCart product={product} compact />
           {!soldOut && <Price value={product.price} />}

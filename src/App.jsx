@@ -16,14 +16,6 @@ import { ErrorModal } from './components/Modal.jsx'
 import RequestProgress from './components/RequestProgress.jsx'
 import Credits from './pages/Credits.jsx'
 
-const FEATURES = [
-  ['truck', 'ارسال به سراسر کشور'],
-  ['wallet', 'پرداخت امن اینترنتی'],
-  ['headset', 'پشتیبانی هفت روز هفته'],
-  ['shield', 'ضمانت اصالت اثر'],
-  ['box', 'بسته‌بندی ایمن'],
-]
-
 function Protected({ admin = false, children }) {
   const { user } = useShop()
   const location = useLocation()
@@ -33,11 +25,9 @@ function Protected({ admin = false, children }) {
   return children
 }
 
-function Header({ categories }) {
-  const { user, cart, logout } = useShop()
+function Header({ searchOpen, onSearch, onMenu, categories }) {
+  const { user, cart } = useShop()
   const navigate = useNavigate()
-  const { search: currentSearch } = useLocation()
-  const selectedCategory = new URLSearchParams(currentSearch).get('category')
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
 
@@ -49,111 +39,190 @@ function Header({ categories }) {
 
   const search = (e) => {
     e.preventDefault()
+    onSearch(false)
     navigate(query.trim() ? `/products?q=${encodeURIComponent(query.trim())}` : '/products')
   }
 
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
-      <div className="container header-top">
+      <div className="container header-inner">
         <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه">صنایع دستی</Link>
 
-        <form className="search" onSubmit={search} role="search">
-          <Icon name="search" size={22} />
-          <input
-            placeholder="جستجو در میان آثار دست‌ساز"
-            aria-label="جستجو در محصولات"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </form>
-
-        <div className="header-actions">
+        <nav className="header-nav" aria-label="ناوبری اصلی">
+          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>خانه</NavLink>
+          <NavLink to="/products" end className={({ isActive }) => (isActive ? 'active' : '')}>فروشگاه</NavLink>
+          {categories.map((c) => (
+            <Link key={c.id} to={`/products?category=${encodeURIComponent(c.slug)}`}>{c.name}</Link>
+          ))}
           {user ? (
             <>
-              <Link to="/orders" className="icon-btn account-action" aria-label="حساب کاربری و سفارش‌ها" title={user.name}>
-                <Icon name="user" size={23} />
-                <span className="action-label hide-sm">{user.name}</span>
-              </Link>
-              <button className="icon-btn" onClick={logout} aria-label="خروج از حساب" title="خروج">
-                <Icon name="logout" size={21} />
-              </button>
+              <Link to="/orders">{user.name}</Link>
+              {user.is_admin && <Link to="/admin">پنل مدیریت</Link>}
             </>
           ) : (
-            <Link to="/login" className="icon-btn account-action" aria-label="ورود و عضویت" title="ورود و عضویت">
-              <Icon name="user" size={23} />
-              <span className="action-label hide-sm">ورود | عضویت</span>
-            </Link>
+            <Link to="/login">ورود / عضویت</Link>
           )}
-          <span className="divider" />
-          <Link to="/cart" className="icon-btn cart-action" aria-label="سبد خرید" title="سبد خرید">
-            <Icon name="cart" size={25} />
-            {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
-            <span className="action-label hide-sm">سبد خرید</span>
+        </nav>
+
+        <div className="header-actions">
+          <button className="icon-btn" onClick={() => onSearch(!searchOpen)} aria-label="جستجو" aria-expanded={searchOpen} title="جستجو">
+            <Icon name="search" size={23} />
+          </button>
+          <Link to={user ? '/orders' : '/login'} className="icon-btn hide-desktop" aria-label={user ? 'حساب کاربری و سفارش‌ها' : 'ورود و عضویت'} title={user ? user.name : 'ورود و عضویت'}>
+            <Icon name="user" size={23} />
           </Link>
+          <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
+            <Icon name="cart" size={24} />
+            {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
+          </Link>
+          <button className="icon-btn menu-toggle" onClick={onMenu} aria-label="فهرست" title="فهرست">
+            <Icon name="menu" size={24} />
+          </button>
         </div>
       </div>
 
-      <nav className="container nav category-nav" aria-label="دسته‌بندی محصولات">
-        <NavLink to="/products" end className={({ isActive }) => isActive && !selectedCategory ? "all-products-link active" : "all-products-link"}>
-          <Icon name="store" size={18} />همه محصولات
-        </NavLink>
-        {categories.map((category) => (
-          <Link
-            key={category.id}
-            to={`/products?category=${encodeURIComponent(category.slug)}`}
-            className={selectedCategory === category.slug ? "category-nav-link active" : "category-nav-link"}
-          >
-            <Icon name={categoryIcon(category.slug)} size={17} />
-            {category.name}
-          </Link>
-        ))}
-        {user && <NavLink to="/orders" className="orders-nav-link"><Icon name="box" size={17} />سفارش‌های من</NavLink>}
-        {user?.is_admin && <NavLink to="/admin">پنل مدیریت</NavLink>}
-      </nav>
+      {searchOpen && (
+        <div className="header-search">
+          <form className="container" onSubmit={search} role="search">
+            <input
+              autoFocus
+              placeholder="جستجو در میان آثار دست‌ساز"
+              aria-label="جستجو در محصولات"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button className="btn">جستجو</button>
+          </form>
+        </div>
+      )}
       <RequestProgress />
     </header>
   )
 }
 
+function Menu({ categories, onClose }) {
+  const { user, logout } = useShop()
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <>
+      <div className="menu-backdrop" onClick={onClose} />
+      <nav className="menu-panel" aria-label="فهرست فروشگاه">
+        <div className="menu-head">
+          <span className="brand">صنایع دستی</span>
+          <button className="icon-btn" onClick={onClose} aria-label="بستن فهرست">
+            <Icon name="close" size={22} />
+          </button>
+        </div>
+        <NavLink to="/" end className={({ isActive }) => `menu-link ${isActive ? 'active' : ''}`} onClick={onClose}>
+          <Icon name="store" size={19} />خانه
+        </NavLink>
+        <NavLink to="/products" end className={({ isActive }) => `menu-link ${isActive ? 'active' : ''}`} onClick={onClose}>
+          <Icon name="box" size={19} />فروشگاه
+        </NavLink>
+        <div className="menu-title">دسته‌بندی‌ها</div>
+        {categories.map((c) => (
+          <Link key={c.id} to={`/products?category=${encodeURIComponent(c.slug)}`} className="menu-link" onClick={onClose}>
+            <Icon name={categoryIcon(c.slug)} size={19} />
+            {c.name}
+            <span>{c.products_count.toLocaleString('fa-IR')}</span>
+          </Link>
+        ))}
+        <div className="menu-title">حساب کاربری</div>
+        {user ? (
+          <>
+            <Link to="/orders" className="menu-link" onClick={onClose}><Icon name="box" size={19} />سفارش‌های من</Link>
+            {user.is_admin && <Link to="/admin" className="menu-link" onClick={onClose}><Icon name="edit" size={19} />پنل مدیریت</Link>}
+            <button className="menu-link" onClick={() => { logout(); onClose() }}>
+              <Icon name="logout" size={19} />خروج از حساب
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/login" className="menu-link" onClick={onClose}><Icon name="user" size={19} />ورود</Link>
+            <Link to="/register" className="menu-link" onClick={onClose}><Icon name="plus" size={19} />ثبت‌نام</Link>
+          </>
+        )}
+      </nav>
+    </>
+  )
+}
+
+function BottomNav({ onMenu }) {
+  const { user, cart } = useShop()
+  const support = () => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' })
+  return (
+    <nav className="bottom-nav" aria-label="ناوبری پایین صفحه">
+      <button onClick={onMenu}><Icon name="menu" size={23} /><span>فهرست</span></button>
+      <button onClick={support}><Icon name="headset" size={23} /><span>پشتیبانی</span></button>
+      <Link to={user ? '/orders' : '/login'}><Icon name="user" size={23} /><span>حساب</span></Link>
+      <Link to="/cart">
+        <span className="bottom-cart">
+          <Icon name="cart" size={23} />
+          {cart.count > 0 && <span className="badge">{cart.count.toLocaleString('fa-IR')}</span>}
+        </span>
+        <span>سبد خرید</span>
+      </Link>
+    </nav>
+  )
+}
+
+function ScrollTop() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 400)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  if (!show) return null
+  return (
+    <button className="scroll-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="بازگشت به بالای صفحه">
+      <Icon name="up" size={20} />
+    </button>
+  )
+}
+
 function Footer({ categories }) {
   return (
-    <footer className="footer">
-      <div className="footer-band" aria-hidden="true" />
-      <div className="container footer-head">
-        <span className="brand">صنایع دستی</span>
-        <button className="btn btn-ghost" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          بازگشت به بالا
-        </button>
-      </div>
+    <footer className="footer" id="footer">
       <div className="container">
-        <div className="features">
-          {FEATURES.map(([icon, text]) => (
-            <div key={icon} className="feature"><Icon name={icon} size={40} />{text}</div>
-          ))}
+        <div className="footer-grid">
+          <div className="footer-brand">
+            <span className="brand">صنایع دستی</span>
+            <small>هر اثر، روایت یک هنر</small>
+          </div>
+          <div className="footer-links">
+            <div>
+              <h4>خدمات مشتریان</h4>
+              <Link to="/orders">پیگیری سفارش</Link>
+              <Link to="/cart">سبد خرید</Link>
+              <Link to="/products">همه‌ی محصولات</Link>
+              <Link to="/credits">منبع عکس‌ها</Link>
+            </div>
+            <div>
+              <h4>دسته‌بندی‌ها</h4>
+              {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
+            </div>
+          </div>
+        </div>
+        <div className="footer-contact">
+          <div className="footer-contact-item"><Icon name="truck" size={20} />ارسال به سراسر کشور، با بسته‌بندی ایمن</div>
+          <div className="footer-contact-item"><Icon name="headset" size={20} />پشتیبانی هفت روز هفته</div>
+          <div className="footer-contact-item"><Icon name="shield" size={20} />ضمانت اصالت اثر</div>
         </div>
       </div>
-      <div className="container footer-grid">
-        <div>
-          <h4>دسته‌بندی‌ها</h4>
-          {categories.map((c) => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}
-        </div>
-        <div>
-          <h4>خدمات مشتریان</h4>
-          <Link to="/orders">پیگیری سفارش</Link>
-          <Link to="/cart">سبد خرید</Link>
-          <Link to="/products">همه‌ی محصولات</Link>
-        </div>
-        <div>
-          <h4>حساب کاربری</h4>
-          <Link to="/login">ورود به حساب</Link>
-          <Link to="/register">ثبت‌نام</Link>
-        </div>
-        <div>
-          <h4>درباره‌ی فروشگاه</h4>
-          <p>فروشگاه آثار دست‌ساز هنرمندان ایرانی؛ از سفال و خاتم تا گلیم و ترمه، با بسته‌بندی ایمن و ارسال به سراسر کشور.</p>
-        </div>
+      <div className="footer-bottom">
+        <div className="container">فروشگاه صنایع دستی — دست‌ساخته‌ی هنرمندان ایرانی</div>
       </div>
-      <div className="container footer-bottom">فروشگاه صنایع دستی — ساخته‌شده با لاراول و ری‌اکت · <Link to="/credits">منبع عکس‌ها</Link></div>
     </footer>
   )
 }
@@ -162,6 +231,8 @@ export default function App() {
   const { ready, toasts, errorText, clearError } = useShop()
   const { pathname } = useLocation()
   const [categories, setCategories] = useState([])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const isAdmin = pathname.startsWith('/admin')
 
   useEffect(() => {
@@ -171,13 +242,22 @@ export default function App() {
   // آکولاد لازم است: scrollTo در مرورگرهای جدید Promise برمی‌گرداند و نباید از افکت برگردد.
   useEffect(() => {
     window.scrollTo(0, 0)
+    setMenuOpen(false)
+    setSearchOpen(false)
   }, [pathname])
+
+  // باز کردن جستجو، نوار جستجوی هدر را در دید می‌آورد.
+  const toggleSearch = (open) => {
+    setSearchOpen(open)
+    if (open) window.scrollTo({ top: 0 })
+  }
 
   if (!ready) return <div className="splash"><span className="spinner" /></div>
 
   return (
     <>
-      <Header categories={categories} />
+      <Header searchOpen={searchOpen} onSearch={toggleSearch} onMenu={() => setMenuOpen(true)} categories={categories} />
+      {menuOpen && <Menu categories={categories} onClose={() => setMenuOpen(false)} />}
 
       <main key={pathname} className={`container main page ${isAdmin ? 'admin-page' : ''}`}>
         <Routes>
@@ -196,8 +276,10 @@ export default function App() {
         </Routes>
       </main>
 
-      {/* پنل مدیریت پاورقی ندارد تا نوار کناری تا پایین صفحه بیاید */}
+      {/* پنل مدیریت پاورقی و نوار پایین ندارد تا نوار کناری تا پایین صفحه بیاید */}
       {!isAdmin && <Footer categories={categories} />}
+      {!isAdmin && <BottomNav onMenu={() => setMenuOpen(true)} />}
+      {!isAdmin && <ScrollTop />}
 
       <div className="toasts" role="status">
         <ErrorModal text={errorText} onClose={clearError} />

@@ -2,76 +2,93 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
-import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
-import Reveal, { CountUp } from '../components/Reveal.jsx'
+import Reveal from '../components/Reveal.jsx'
 
-// [نامک دسته برای عکس، آیکون، عنوان، متن، نشانی، متن دکمه]
-const SLIDES = [
-  ['pottery', 'pottery', 'صنایع دستی اصیل ایرانی', 'مستقیم از کارگاه هنرمند تا خانه‌ی شما', '/products', 'مشاهده‌ی محصولات'],
-  ['carpet', 'carpet', 'فرش و گلیم دست‌باف', 'بافت عشایر با پشم دست‌ریس و رنگ گیاهی', '/products?category=carpet', 'خرید فرش و گلیم'],
-  ['metal', 'metal', 'مس و قلم‌زنی اصفهان', 'میناکاری، قلم‌زنی و ظروف مسی چکشی', '/products?category=metal', 'خرید آثار مسی'],
-]
+const CATEGORY_EN = {
+  pottery: 'Pottery',
+  carpet: 'Carpet & Kilim',
+  wood: 'Woodwork',
+  metal: 'Metalwork',
+  textile: 'Textiles',
+}
 
-const CRAFTS = ['سفال لالجین', 'خاتم اصفهان', 'گلیم قشقایی', 'ترمه‌ی یزد', 'مس زنجان', 'پته‌ی کرمان', 'میناکاری', 'قلمکار', 'منبت', 'فرش ابریشم قم', 'سفال میبد', 'جاجیم اردبیل']
+const secondsToMidnight = () => {
+  const now = new Date()
+  const midnight = new Date(now)
+  midnight.setHours(24, 0, 0, 0)
+  return Math.max(0, Math.floor((midnight - now) / 1000))
+}
 
-const STEPS = [
-  ['search', 'انتخاب اثر', 'از میان آثار دست‌ساز هنرمندان سراسر ایران انتخاب کنید.'],
-  ['box', 'بسته‌بندی ایمن', 'هر اثر با ضربه‌گیر و جعبه‌ی محکم بسته‌بندی می‌شود.'],
-  ['truck', 'تحویل درِ خانه', 'سفارش به هر شهرستانی در ایران فرستاده می‌شود.'],
-]
-
-function Slider({ products = [] }) {
-  const items = products.slice(0, 5)
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
+// شمارش معکوس تا پایان امروز؛ ساعت : دقیقه : ثانیه
+function LaunchCountdown() {
+  const [left, setLeft] = useState(secondsToMidnight)
 
   useEffect(() => {
-    if (paused || items.length < 2) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % items.length), 5000)
+    const timer = setInterval(() => setLeft(secondsToMidnight()), 1000)
     return () => clearInterval(timer)
-  }, [paused, items.length])
+  }, [])
 
-  const move = (step) => setIndex((i) => (i + step + items.length) % items.length)
+  const fmt = (n) => n.toLocaleString('fa-IR', { minimumIntegerDigits: 2, useGrouping: false })
+  const h = Math.floor(left / 3600)
+  const m = Math.floor((left % 3600) / 60)
+  const s = left % 60
 
-  if (!items.length) {
-    return (
-      <section className="product-intro-slider empty">
-        <div className="intro-copy">
-          <span className="slide-kicker">✦ دست‌ساخته‌های ایران ✦</span>
-          <h2>هر اثر، روایت یک هنر</h2>
-          <p>برای دیدن تازه‌ترین ساخته‌های هنرمندان، به فروشگاه سر بزنید.</p>
-          <Link to="/products" className="btn btn-lg btn-white">مشاهده‌ی محصولات <Icon name="arrow" size={18} /></Link>
-        </div>
-      </section>
-    )
-  }
-
-  const product = items[index]
   return (
-    <section className="product-intro-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-label="معرفی محصولات">
-      <div className="intro-copy" key={product.id}>
-        <span className="slide-kicker">✦ منتخب دست‌سازه‌ها ✦</span>
-        <span className="intro-eyebrow">اثر شماره {String(index + 1).padStart(2, '0').toLocaleString('fa-IR')}</span>
-        <h2>{product.name}</h2>
-        <p>{product.category?.name || 'ساخته‌ی دست هنرمند ایرانی'}</p>
-        <strong className="intro-price">{Number(product.price).toLocaleString('fa-IR')} <small>تومان</small></strong>
-        <Link to={`/products/${product.slug}`} className="btn btn-lg btn-white">مشاهده‌ی محصول <Icon name="arrow" size={18} /></Link>
+    <span className="launch-timer" dir="ltr" title="زمان باقی‌مانده تا پایان امروز">
+      <b>{fmt(h)}</b><i>:</i><b>{fmt(m)}</b><i>:</i><b>{fmt(s)}</b>
+    </span>
+  )
+}
+
+// در دسکتاپ عکس سمت راست و جعبه‌ی نام + شمارش معکوس سمت چپ؛ در موبایل نواری بالای عکس
+function LaunchCard({ product }) {
+  return (
+    <Link to={`/products/${product.slug}`} className="launch-card">
+      <div className="launch-media">
+        {product.image_url
+          ? <img src={product.image_url} alt={product.name} />
+          : <Icon name={categoryIcon(product.category?.slug)} size={96} />}
       </div>
-      <Link to={`/products/${product.slug}`} className="intro-product-visual" aria-label={`مشاهده ${product.name}`}>
-        {product.image_url ? <img src={product.image_url} alt={product.name} /> : <Icon name="image" size={88} />}
-      </Link>
-      {items.length > 1 && (
-        <>
-          <div className="intro-controls">
-            <button onClick={() => move(1)} aria-label="محصول بعدی"><Icon name="chevron" /></button>
-            <button onClick={() => move(-1)} aria-label="محصول قبلی"><Icon name="chevron" /></button>
-          </div>
-          <div className="intro-dots">
-            {items.map((item, i) => <button key={item.id} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`نمایش ${item.name}`} />)}
-          </div>
-          <span className="intro-count">{(index + 1).toLocaleString('fa-IR')} / {items.length.toLocaleString('fa-IR')}</span>
-        </>
+      <div className="launch-side">
+        <div className="launch-name">{product.name}</div>
+        <div className="launch-bar">
+          <span>رونمایی محصول جدید...</span>
+          <LaunchCountdown />
+        </div>
+      </div>
+    </Link>
+  )
+}
+
+// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار، مانند اسلایدر صفحه‌ی اصلی مونایی
+function HeroSlider({ products }) {
+  const slides = (products || []).filter((p) => p.image_url).slice(0, 5)
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (slides.length < 2) return
+    const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000)
+    return () => clearInterval(timer)
+  }, [slides.length])
+
+  if (slides.length === 0) return null
+
+  return (
+    <section className="hero-slider" aria-label="بنرهای فروشگاه">
+      <div className="hero-track" style={{ transform: `translateX(${index * 100}%)` }}>
+        {slides.map((p) => (
+          <Link key={p.id} to={`/products/${p.slug}`} className="hero-slide">
+            <img src={p.image_url} alt={p.name} loading="lazy" />
+          </Link>
+        ))}
+      </div>
+      {slides.length > 1 && (
+        <div className="hero-dots">
+          {slides.map((p, i) => (
+            <button key={p.id} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`نمایش بنر ${p.name}`} />
+          ))}
+        </div>
       )}
     </section>
   )
@@ -79,77 +96,55 @@ function Slider({ products = [] }) {
 
 export default function Home({ categories }) {
   const [latest, setLatest] = useState(null)
-  const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
 
   useEffect(() => {
     api
       .get('/products')
-      .then(({ data }) => {
-        setLatest(data.data)
-        setTotal(data.total)
-      })
+      .then(({ data }) => setLatest(data.data))
       .catch((e) => setError(errorMessage(e)))
   }, [])
 
   return (
     <>
-      <Slider products={latest || []} />
-
-      {/* نوار روان نام هنرها؛ فهرست دو بار می‌آید تا حرکت بی‌وقفه باشد */}
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[...CRAFTS, ...CRAFTS].map((name, i) => <span key={i}>{name}<i>✦</i></span>)}
-        </div>
-      </div>
-
       <ErrorModal text={error} />
 
-      <Reveal as="h2" className="section-title">خرید بر اساس دسته‌بندی</Reveal>
-      <div className="cat-grid">
+      {latest === null && !error && <div className="splash"><span className="spinner" /></div>}
+
+      {latest && latest.length > 0 && (
+        <section className="launch-grid" aria-label="تازه‌ترین آثار">
+          {latest.slice(0, 2).map((p) => <LaunchCard key={p.id} product={p} />)}
+        </section>
+      )}
+
+      <HeroSlider products={latest} />
+
+      <p className="pride-band">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</p>
+
+      <div className="cat-tiles">
         {categories.map((c, i) => (
-          <Reveal key={c.id} delay={i * 90}>
-            <Link to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 5}`}>
-              <span className="cat-circle">
-                {c.image_url ? <img src={c.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(c.slug)} size={56} />}
+          <Reveal key={c.id} delay={i * 60}>
+            <Link to={`/products?category=${encodeURIComponent(c.slug)}`} className="cat-tile">
+              <span className="cat-tile-media">
+                {c.image_url
+                  ? <img src={c.image_url} alt="" loading="lazy" />
+                  : <Icon name={categoryIcon(c.slug)} size={72} />}
               </span>
-              <strong>{c.name}</strong>
-              <span>{c.products_count.toLocaleString('fa-IR')} کالا</span>
+              <span className="cat-tile-label">
+                <strong>{c.name}</strong>
+                <small dir="ltr">{CATEGORY_EN[c.slug] || c.slug}</small>
+              </span>
             </Link>
           </Reveal>
         ))}
       </div>
 
-      <Reveal as="section" className="story">
-        <div className="story-head">
-          <span className="story-kicker">✦ از کارگاه تا خانه ✦</span>
-          <h2>هر اثر، قصه‌ی دست‌های یک هنرمند</h2>
-          <div className="stats">
-            <div><strong><CountUp value={total} /></strong>اثر دست‌ساز</div>
-            <div><strong><CountUp value={categories.length} /></strong>رشته‌ی هنری</div>
-            <div><strong><CountUp value={31} /></strong>استان زیر پوشش ارسال</div>
-          </div>
+      {latest && latest.length === 0 && (
+        <div className="empty">
+          <Icon name="box" size={44} />
+          <p>هنوز اثری در فروشگاه ثبت نشده است.</p>
         </div>
-        <div className="steps">
-          {STEPS.map(([icon, title, text], i) => (
-            <Reveal key={icon} className="step" delay={i * 140}>
-              <span className="step-icon"><Icon name={icon} size={28} /></span>
-              <strong>{title}</strong>
-              <p>{text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="box">
-        <div className="box-head">
-          <h2>تازه‌ترین آثار</h2>
-          <Link to="/products" className="more">مشاهده‌ی همه <Icon name="chevron" size={16} /></Link>
-        </div>
-        <div className="grid">
-          {latest ? latest.map((p, i) => <ProductCard key={p.id} product={p} index={i} />) : !error && <ProductSkeletons />}
-        </div>
-      </Reveal>
+      )}
     </>
   )
 }

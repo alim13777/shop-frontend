@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
-import Icon, { categoryIcon } from '../components/Icons.jsx'
+import Icon from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import ProductCard, { ProductSkeletons } from '../components/ProductCard.jsx'
 
@@ -32,82 +32,76 @@ export default function Products({ categories }) {
     setParams(next)
   }
 
-  const title = categories.find((c) => c.slug === category)?.name || 'همه‌ی محصولات'
+  const categoryName = categories.find((c) => c.slug === category)?.name
+  const title = query ? `جستجو: ${query}` : categoryName || 'فروشگاه'
 
   return (
-    <div className="catalog">
-      <aside className="panel side">
-        <h3>دسته‌بندی</h3>
-        <button className={`side-link ${category === '' ? 'active' : ''}`} onClick={() => setFilter('category', '')}>
-          <Icon name="box" size={18} />همه‌ی دسته‌ها
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c.id}
-            className={`side-link ${category === c.slug ? 'active' : ''}`}
-            onClick={() => setFilter('category', c.slug)}
-          >
-            <Icon name={categoryIcon(c.slug)} size={18} />
-            {c.name}
-            <span>{c.products_count.toLocaleString('fa-IR')}</span>
+    <>
+      <div className="page-head">
+        <nav className="crumbs" aria-label="مسیر صفحه">
+          <Link to="/">خانه</Link> <span>»</span> <Link to="/products">فروشگاه</Link>
+          {categoryName && <><span>»</span> <span>{categoryName}</span></>}
+        </nav>
+        <h1>{title}</h1>
+      </div>
+
+      <div className="shop-filters">
+        <label className="filter-row">
+          <span>فیلتر دسته‌بندی:</span>
+          <select value={category} onChange={(e) => setFilter('category', e.target.value)}>
+            <option value="">همه‌ی دسته‌ها</option>
+            {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div className="shop-sort">
+        {query && (
+          <button className="pill active" onClick={() => setFilter('q', '')}>
+            جستجو: {query} ✕
           </button>
-        ))}
-      </aside>
-
-      <section>
-        <div className="catalog-head">
-          <div>
-            <h1>{title}</h1>
-            {query && (
-              <button className="pill active" onClick={() => setFilter('q', '')}>
-                جستجو: {query} ✕
-              </button>
-            )}
-          </div>
-          <div className="pills">
-            <span className="muted small">مرتب‌سازی:</span>
-            {SORTS.map(([value, label]) => (
-              <button key={value} className={`pill ${sort === value ? 'active' : ''}`} onClick={() => setFilter('sort', value)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <ErrorModal text={error} />
-        {result?.data.length === 0 && (
-          <div className="empty">
-            <Icon name="search" size={44} />
-            <p>محصولی با این مشخصات پیدا نشد.</p>
-          </div>
         )}
+        <label>
+          مرتب‌سازی بر اساس
+          <select value={sort} onChange={(e) => setFilter('sort', e.target.value)}>
+            {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      </div>
 
-        <div className="grid">
-          {result ? result.data.map((p, i) => <ProductCard key={p.id} product={p} index={i} />) : !error && <ProductSkeletons />}
+      <ErrorModal text={error} />
+      {result?.data.length === 0 && (
+        <div className="empty">
+          <Icon name="search" size={44} />
+          <p>محصولی با این مشخصات پیدا نشد.</p>
         </div>
+      )}
 
-        {result && result.last_page > 1 && (
-          <div className="pager">
-            <button
-              className="btn btn-ghost"
-              disabled={result.current_page <= 1}
-              onClick={() => setFilter('page', String(result.current_page - 1))}
-            >
-              قبلی
-            </button>
-            <span className="muted">
-              صفحه‌ی {result.current_page.toLocaleString('fa-IR')} از {result.last_page.toLocaleString('fa-IR')}
-            </span>
-            <button
-              className="btn btn-ghost"
-              disabled={result.current_page >= result.last_page}
-              onClick={() => setFilter('page', String(result.current_page + 1))}
-            >
-              بعدی
-            </button>
-          </div>
-        )}
-      </section>
-    </div>
+      <div className="grid">
+        {result ? result.data.map((p, i) => <ProductCard key={p.id} product={p} index={i} />) : !error && <ProductSkeletons />}
+      </div>
+
+      {result && result.last_page > 1 && (
+        <div className="pager">
+          <button
+            className="btn btn-ghost"
+            disabled={result.current_page <= 1}
+            onClick={() => setFilter('page', String(result.current_page - 1))}
+          >
+            قبلی
+          </button>
+          <span className="muted">
+            صفحه‌ی {result.current_page.toLocaleString('fa-IR')} از {result.last_page.toLocaleString('fa-IR')}
+          </span>
+          <button
+            className="btn btn-ghost"
+            disabled={result.current_page >= result.last_page}
+            onClick={() => setFilter('page', String(result.current_page + 1))}
+          >
+            بعدی
+          </button>
+        </div>
+      )}
+    </>
   )
 }
