@@ -15,6 +15,7 @@ import PaymentResult from './pages/PaymentResult.jsx'
 import { ErrorModal } from './components/Modal.jsx'
 import RequestProgress from './components/RequestProgress.jsx'
 import Credits from './pages/Credits.jsx'
+import ContentPages from './pages/ContentPages.jsx'
 
 
 function Protected({ admin = false, children }) {
@@ -75,7 +76,9 @@ function Header({ categories }) {
           </div>)}
           <Link to="/products?q=outlet">اوت‌لت</Link>
           <Link to="/products?sort=popular">پرفروش‌ترین‌ها</Link>
-          <Link to="/products">پشتیبانی</Link>
+          <Link to="/contact">پشتیبانی</Link>
+          <Link to="/about">درباره ما</Link>
+          <Link to="/monaieclub">مونایی کلاب</Link>
           {user?.is_admin && <NavLink to="/admin">مدیریت</NavLink>}
         </div>
       </nav>
@@ -95,9 +98,9 @@ function Footer({ categories }) {
       </div></div>
       <div className="container mn-footer-main">
         <div className="mn-footer-about"><Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION & LIFESTYLE</small></Link><p>مجموعه‌ای از انتخاب‌های خاص برای سبک زندگی امروز؛ با توجه به کیفیت، جزئیات و تجربه خرید.</p></div>
-        <div><h4>دسترسی سریع</h4><Link to="/">خانه</Link><Link to="/products">فروشگاه</Link><Link to="/products?q=limited">لیمیتد کالکشن</Link><Link to="/products?q=outlet">اوت‌لت</Link></div>
+        <div><h4>دسترسی سریع</h4><Link to="/">خانه</Link><Link to="/products">فروشگاه</Link><Link to="/products?q=limited">لیمیتد کالکشن</Link><Link to="/products?q=outlet">اوت‌لت</Link><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link></div>
         <div><h4>دسته‌بندی‌ها</h4>{categories.slice(0,7).map(c => <Link key={c.id} to={`/products?category=${c.slug}`}>{c.name}</Link>)}</div>
-        <div><h4>حساب کاربری</h4><Link to="/login">ورود / عضویت</Link><Link to="/orders">پیگیری سفارش</Link><Link to="/cart">سبد خرید</Link><Link to="/credits">اطلاعات تصاویر</Link></div>
+        <div><h4>حساب کاربری</h4><Link to="/login">ورود / عضویت</Link><Link to="/orders">پیگیری سفارش</Link><Link to="/cart">سبد خرید</Link><Link to="/branches">لیست شعب</Link><Link to="/careers">استخدام</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
       </div>
       <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق این فروشگاه محفوظ است.</span><span>MONAIE · FASHION & LIFESTYLE</span></div></div>
     </footer>
@@ -137,6 +140,17 @@ export default function App() {
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
           <Route path="/payment/result" element={<PaymentResult />} />
           <Route path="/credits" element={<Credits />} />
+          <Route path="/about" element={<ContentPages page="about" />} />
+          <Route path="/contact" element={<ContentPages page="contact" />} />
+          <Route path="/branches" element={<ContentPages page="branches" />} />
+          <Route path="/204621-2" element={<ContentPages page="branches" />} />
+          <Route path="/careers" element={<ContentPages page="careers" />} />
+          <Route path="/استخدام-در-مونایی-فشن" element={<ContentPages page="careers" />} />
+          <Route path="/partnership" element={<ContentPages page="partnership" />} />
+          <Route path="/همکاری-با-ما" element={<ContentPages page="partnership" />} />
+          <Route path="/terms" element={<ContentPages page="terms" />} />
+          <Route path="/شرایط-و-قوانین" element={<ContentPages page="terms" />} />
+          <Route path="/monaieclub" element={<ContentPages page="club" />} />
           <Route path="/admin" element={<Protected admin><Admin /></Protected>} />
           <Route path="*" element={<p className="center">صفحه پیدا نشد.</p>} />
         </Routes>
