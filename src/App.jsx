@@ -53,12 +53,12 @@ function Header({ categories }) {
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-top">
-        <Link to="/" className="brand">صنایع دستی</Link>
+        <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه">صنایع دستی</Link>
 
         <form className="search" onSubmit={search} role="search">
           <Icon name="search" size={22} />
           <input
-            placeholder="جستجو"
+            placeholder="جستجو در میان آثار دست‌ساز"
             aria-label="جستجو در محصولات"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -68,45 +68,45 @@ function Header({ categories }) {
         <div className="header-actions">
           {user ? (
             <>
-              <span className="user-chip hide-sm"><Icon name="user" size={20} />{user.name}</span>
-              <button className="icon-btn" onClick={logout} aria-label="خروج" title="خروج">
-                <Icon name="logout" size={22} />
+              <Link to="/orders" className="icon-btn account-action" aria-label="حساب کاربری و سفارش‌ها" title={user.name}>
+                <Icon name="user" size={23} />
+                <span className="action-label hide-sm">{user.name}</span>
+              </Link>
+              <button className="icon-btn" onClick={logout} aria-label="خروج از حساب" title="خروج">
+                <Icon name="logout" size={21} />
               </button>
             </>
           ) : (
-            <Link to="/login" className="btn btn-ghost"><Icon name="logout" size={20} />ورود | ثبت‌نام</Link>
+            <Link to="/login" className="icon-btn account-action" aria-label="ورود و عضویت" title="ورود و عضویت">
+              <Icon name="user" size={23} />
+              <span className="action-label hide-sm">ورود | عضویت</span>
+            </Link>
           )}
           <span className="divider" />
-          <Link to="/cart" className="icon-btn" aria-label="سبد خرید" title="سبد خرید">
-            <Icon name="cart" size={24} />
-            {/* key باعث می‌شود با هر تغییر تعداد، انیمیشن نشان دوباره اجرا شود */}
+          <Link to="/cart" className="icon-btn cart-action" aria-label="سبد خرید" title="سبد خرید">
+            <Icon name="cart" size={25} />
             {cart.count > 0 && <span key={cart.count} className="badge bump">{cart.count.toLocaleString('fa-IR')}</span>}
+            <span className="action-label hide-sm">سبد خرید</span>
           </Link>
         </div>
       </div>
 
-      <nav className="container nav">
-        <div className="cat-menu">
-          <button className="cat-toggle" aria-haspopup="true"><Icon name="menu" size={20} />دسته‌بندی کالاها</button>
-          <div className="cat-drop">
-            {categories.map((c) => (
-              <Link key={c.id} to={`/products?category=${c.slug}`}>
-                <Icon name={categoryIcon(c.slug)} size={18} />{c.name}
-                <span>{c.products_count.toLocaleString('fa-IR')}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-        <span className="nav-divider" />
-        <NavLink to="/products" end><Icon name="store" size={18} />همه‌ی محصولات</NavLink>
-        <Link to="/products?sort=price_asc"><Icon name="percent" size={18} />ارزان‌ترین‌ها</Link>
-        {user && <NavLink to="/orders"><Icon name="box" size={18} />سفارش‌های من</NavLink>}
-        {user?.is_admin && (
-          <>
-            <span className="nav-divider" />
-            <NavLink to="/admin">پنل مدیریت</NavLink>
-          </>
-        )}
+      <nav className="container nav category-nav" aria-label="دسته‌بندی محصولات">
+        <NavLink to="/products" end className="all-products-link">
+          <Icon name="store" size={18} />همه محصولات
+        </NavLink>
+        {categories.map((category) => (
+          <NavLink
+            key={category.id}
+            to={`/products?category=${encodeURIComponent(category.slug)}`}
+            className="category-nav-link"
+          >
+            <Icon name={categoryIcon(category.slug)} size={17} />
+            {category.name}
+          </NavLink>
+        ))}
+        {user && <NavLink to="/orders" className="orders-nav-link"><Icon name="box" size={17} />سفارش‌های من</NavLink>}
+        {user?.is_admin && <NavLink to="/admin">پنل مدیریت</NavLink>}
       </nav>
       <RequestProgress />
     </header>
