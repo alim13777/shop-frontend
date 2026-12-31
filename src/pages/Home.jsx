@@ -29,7 +29,7 @@ function Slider({ categories }) {
         return (
           <div key={slug} className={`slide s${i} ${i === index ? 'active' : ''}`} aria-hidden={i !== index}>
             <div className="slide-text">
-                  <h2>{title}</h2>
+              <h2>{title}</h2>
               <p>{text}</p>
               <Link to={to} className="btn btn-lg btn-white" tabIndex={i === index ? 0 : -1}>
                 {cta} <Icon name="arrow" size={18} />
@@ -52,7 +52,6 @@ function Slider({ categories }) {
 
 export default function Home({ categories }) {
   const [latest, setLatest] = useState(null)
-  const [total, setTotal] = useState(0)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -60,7 +59,6 @@ export default function Home({ categories }) {
       .get('/products')
       .then(({ data }) => {
         setLatest(data.data)
-        setTotal(data.total)
       })
       .catch((e) => setError(errorMessage(e)))
   }, [])
@@ -73,8 +71,8 @@ export default function Home({ categories }) {
 
       <h2 className="section-title">خرید بر اساس دسته‌بندی</h2>
       <div className="cat-grid">
-        {categories.map((c, i) => (
-<Link to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 5}`}>
+        {categories.map((c) => (
+<Link key={c.id} to={`/products?category=${c.slug}`} className={`cat-card tone-${c.id % 5}`}>
               <span className="cat-circle">
                 {c.image_url ? <img src={c.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(c.slug)} size={56} />}
               </span>
