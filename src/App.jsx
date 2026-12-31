@@ -53,10 +53,10 @@ function Header({ categories }) {
   }
   return (
     <header className="mn-header">
-      <div className="mn-topline"><span>ارسال به سراسر کشور</span><span>انتخابی برای سبک زندگی شما</span><span>پشتیبانی مشتریان</span></div>
+      
       <div className="mn-header-main container">
         <button className="mn-icon-button mn-mobile-toggle" onClick={() => setMobileOpen(v => !v)} aria-label="نمایش فهرست"><Icon name="menu" size={23}/></button>
-        <Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION & LIFESTYLE</small></Link>
+        <Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link>
         <form className="mn-search" onSubmit={search}><Icon name="search" size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="جستجوی محصول..." aria-label="جستجوی محصول"/></form>
         <div className="mn-header-actions">
           <button className="mn-icon-button mn-search-toggle" onClick={() => setSearchOpen(v => !v)} aria-label="جستجو"><Icon name="search" size={21}/></button>
@@ -99,7 +99,7 @@ function Footer({ categories }) {
         <div className="mn-footer-link-group"><h4>دسترسی سریع</h4><Link to="/branches">لیست شعب</Link><Link to="/careers">استخدام در مونایی فشن</Link><Link to="/partnership">همکاری با ما</Link><Link to="/terms">شرایط و قوانین</Link></div>
         <div className="mn-footer-link-group"><h4>خدمات مشتریان</h4><Link to="/contact">پشتیبانی</Link><Link to="/about">درباره ما</Link><Link to="/monaieclub">مونایی کلاب</Link><Link to="/products">فروشگاه</Link></div>
         <div className="mn-footer-branches"><h4>شعب مونایی فشن</h4><p>شعبه ۱: تهران – سعادت‌آباد، بالاتر از میدان بهرود، مجتمع تجاری دیدار، طبقه ۱، واحد ۲۰۱</p><a href="tel:02126744817" dir="ltr">02126744817</a><p>شعبه ۲: تهران – اندرزگو، مرکز خرید سانا، طبقه G2، واحد ۲۱</p><a href="tel:02121004728" dir="ltr">02121004728</a></div>
-        <div className="mn-footer-social"><Link to="/" className="mn-wordmark"><strong>MONAIE</strong><small>FASHION</small></Link><a href="https://instagram.com/monaiefashion" target="_blank" rel="noreferrer">اینستاگرام مونایی</a><span>Monaie Fashion Since 2020</span></div>
+        <div className="mn-footer-social"><Link to="/" className="mn-wordmark mn-logo-link"><img src="https://monaiefashion.ir/wp-content/uploads/2025/06/cropped-logooooo1.png" alt="MONAIE"/></Link><a href="https://instagram.com/monaiefashion" target="_blank" rel="noreferrer">اینستاگرام مونایی</a><span>Monaie Fashion Since 2020</span></div>
       </div>
       <div className="mn-footer-bottom"><div className="container"><span>تمامی حقوق برای مونایی فشن محفوظ است.</span><span>MONAIE FASHION</span></div></div>
     </footer>
