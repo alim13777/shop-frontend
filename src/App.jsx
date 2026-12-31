@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import api from './api.js'
 import { useShop } from './store.jsx'
-import Icon, { categoryIcon } from './components/Icons.jsx'
+import Icon from './components/Icons.jsx'
 import Home from './pages/Home.jsx'
 import Products from './pages/Products.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
@@ -16,13 +16,6 @@ import { ErrorModal } from './components/Modal.jsx'
 import RequestProgress from './components/RequestProgress.jsx'
 import Credits from './pages/Credits.jsx'
 
-const FEATURES = [
-  ['truck', 'ارسال به سراسر کشور'],
-  ['wallet', 'پرداخت امن اینترنتی'],
-  ['headset', 'پشتیبانی هفت روز هفته'],
-  ['shield', 'ضمانت اصالت اثر'],
-  ['box', 'بسته‌بندی ایمن'],
-]
 
 function Protected({ admin = false, children }) {
   const { user } = useShop()
