@@ -348,7 +348,6 @@
   font-weight: 700;
   cursor: pointer;
 }
-.catalog-select-copy select option { background: var(--surface); color: var(--ink); }
 .catalog-sort-field { min-width: 215px; }
 .catalog-select-field > .icon:last-child {
   flex: 0 0 auto;
