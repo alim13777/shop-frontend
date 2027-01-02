@@ -41,7 +41,7 @@ function LaunchCard({ product }) {
           : <Icon name={categoryIcon(product.category?.slug)} size={72} />}
       </div>
       <div className="ava-launch-copy">
-        <span className="ava-eyebrow">به‌زودی در آوا</span>
+        <span className="ava-eyebrow">رونمایی محصول جدید</span>
         <strong>{product.name}</strong>
         <span className="ava-launch-time-label">زمان باقی‌مانده تا رونمایی</span>
         <LaunchCountdown target={product.launch_at} />
@@ -61,11 +61,11 @@ function GalleryHero({ products, categories }) {
   return (
     <section className="ava-gallery-hero" aria-labelledby="ava-gallery-title">
       <div className="ava-gallery-copy">
-        <span className="ava-eyebrow"><i /> گالری دست‌ساخته‌های ایرانی</span>
-        <h1 id="ava-gallery-title">هنر، در جزئیات زندگی</h1>
+        <span className="ava-eyebrow"><i /> فروشگاه آوا</span>
+        <h1 id="ava-gallery-title">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</h1>
         <p>با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</p>
         <div className="ava-gallery-actions">
-          <Link className="ava-primary-link" to="/products">مشاهده‌ی آثار <Icon name="arrow" size={18} /></Link>
+          <Link className="ava-primary-link" to="/products">فروشگاه <Icon name="arrow" size={18} /></Link>
           <span className="ava-gallery-note">هر اثر، روایت یک هنر</span>
         </div>
       </div>
@@ -77,7 +77,7 @@ function GalleryHero({ products, categories }) {
           {lead ? (
             <Link to={`/products/${lead.slug}`} aria-label={lead.name}>
               <img src={lead.image_url} alt={lead.name} fetchPriority="high" />
-              <span className="ava-artwork-caption"><small>اثر منتخب</small><strong>{lead.name}</strong></span>
+              <span className="ava-artwork-caption"><small>محصول</small><strong>{lead.name}</strong></span>
             </Link>
           ) : fallbackCategory ? (
             <img src={fallbackCategory.image_url} alt={fallbackCategory.name} />
@@ -139,7 +139,7 @@ export default function Home({ categories }) {
 
       {categories.length > 0 && (
         <section className="ava-gallery-section ava-categories-section" aria-labelledby="ava-categories-title">
-          <SectionHeading eyebrow="دسته‌بندی آثار" title="از میان هنرها انتخاب کنید" to="/products" linkText="همه‌ی دسته‌ها" />
+          <SectionHeading eyebrow="دسته‌بندی‌ها" title="دسته‌بندی‌ها" to="/products" linkText="همه‌ی دسته‌ها" />
           <Stagger className="ava-category-gallery">
             {categories.map((category, index) => (
               <Link key={category.id} to={`/products?category=${encodeURIComponent(category.slug)}`} className={`ava-category-art ava-category-art-${index % 4}`}>
@@ -158,7 +158,7 @@ export default function Home({ categories }) {
 
       {visibleProducts.length > 0 && (
         <section className="ava-gallery-section ava-products-section" aria-labelledby="ava-products-title">
-          <SectionHeading eyebrow="انتخاب‌های آوا" title="آثاری برای ماندن" />
+          <SectionHeading eyebrow="محصولات" title="محصولات" />
           <Stagger className="ava-product-gallery">
             {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}
           </Stagger>
