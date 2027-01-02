@@ -47,7 +47,7 @@ function Header({ searchOpen, onSearch, onMenu, categories }) {
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-inner">
-        <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه">صنایع دستی</Link>
+        <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه"><img src="/ava-logo.svg" alt="آوا" className="brand-logo" /></Link>
 
         <Stagger as="nav" className="header-nav" aria-label="ناوبری اصلی">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>خانه</NavLink>
@@ -124,7 +124,7 @@ function Menu({ categories, onClose }) {
       <div className="menu-backdrop" onClick={onClose} />
       <Stagger as="nav" className="menu-panel" aria-label="فهرست فروشگاه">
         <div className="menu-head">
-          <span className="brand">صنایع دستی</span>
+          <span className="brand"><img src="/ava-logo.svg" alt="آوا" className="brand-logo" /></span>
           <button className="icon-btn" onClick={onClose} aria-label="بستن فهرست">
             <Icon name="close" size={22} />
           </button>
@@ -227,7 +227,7 @@ function Footer({ categories }) {
         </div>
       </div>
       <div className="footer-bottom">
-        <div className="container">فروشگاه صنایع دستی — دست‌ساخته‌ی هنرمندان ایرانی</div>
+        <div className="container">فروشگاه آوا — دست‌ساخته‌ی هنرمندان ایرانی</div>
       </div>
     </footer>
   )
