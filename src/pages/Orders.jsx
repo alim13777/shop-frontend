@@ -67,7 +67,7 @@ export default function Orders() {
     try {
       await downloadInvoice(order.id)
     } catch (e) {
-      toast(errorMessage(e), 'error')
+      toast(e.message || errorMessage(e), 'error')
     } finally {
       setInvoiceBusy(null)
     }
