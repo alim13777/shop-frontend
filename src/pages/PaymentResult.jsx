@@ -1,5 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import Icon from '../components/Icons.jsx'
+import { downloadInvoice } from '../utils/invoice.js'
 
 // این صفحه فقط نتیجه‌ای را که سرور بعد از تأیید درگاه فرستاده نشان می‌دهد؛
 // وضعیت واقعی سفارش همیشه همان چیزی است که در «سفارش‌های من» دیده می‌شود.
@@ -8,6 +10,18 @@ export default function PaymentResult() {
   const success = params.get('status') === 'success'
   const order = params.get('order')
   const ref = params.get('ref')
+  const [invoiceBusy, setInvoiceBusy] = useState(false)
+
+  const invoice = async () => {
+    setInvoiceBusy(true)
+    try {
+      await downloadInvoice(order)
+    } catch (error) {
+      window.alert(error.response?.data?.message || error.message || 'دریافت فاکتور انجام نشد.')
+    } finally {
+      setInvoiceBusy(false)
+    }
+  }
 
   return (
     <div className={`panel result ${success ? 'ok' : 'bad'}`}>
@@ -24,6 +38,7 @@ export default function PaymentResult() {
           برمی‌گرداند. سفارش شما محفوظ است و می‌توانید دوباره پرداخت کنید.
         </p>
       )}
+      {success && order && <button type="button" className="btn btn-lg" onClick={invoice} disabled={invoiceBusy}>{invoiceBusy ? 'در حال آماده‌سازی…' : 'دریافت فاکتور PDF'}</button>}
       <Link to="/orders" className="btn btn-lg">{success ? 'مشاهده‌ی سفارش‌ها' : 'بازگشت به سفارش‌ها و پرداخت دوباره'}</Link>
     </div>
   )
