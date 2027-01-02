@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api.js'
 import { ErrorModal } from '../components/Modal.jsx'
@@ -12,7 +12,14 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
   const [step, setStep] = useState('phone')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [resendIn, setResendIn] = useState(0)
   const target = location.state?.from || '/'
+
+  useEffect(() => {
+    if (resendIn <= 0) return undefined
+    const timer = window.setTimeout(() => setResendIn((value) => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendIn])
 
   if (user && !busy) return <Navigate to={target} replace />
 
@@ -22,6 +29,7 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
     try {
       await requestOtp({ phone: form.phone, purpose, ...(isRegister ? { name: form.name } : {}) })
       setStep('code')
+      setResendIn(60)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -99,7 +107,9 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
         </button>
       </form>
       {step === 'code' && (
-        <button type="button" className="text-btn" disabled={busy} onClick={sendCode}>ارسال مجدد کد</button>
+        <button type="button" className="btn btn-ghost block" disabled={busy || resendIn > 0} onClick={sendCode}>
+          {resendIn > 0 ? `ارسال مجدد کد پس از ${resendIn} ثانیه` : 'ارسال مجدد کد'}
+        </button>
       )}
       <p className="muted">{footer}</p>
     </div>
