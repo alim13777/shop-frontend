@@ -13,35 +13,33 @@ const CATEGORY_EN = {
   textile: 'Textiles',
 }
 
-const secondsToMidnight = () => {
-  const now = new Date()
-  const midnight = new Date(now)
-  midnight.setHours(24, 0, 0, 0)
-  return Math.max(0, Math.floor((midnight - now) / 1000))
-}
-
-// شمارش معکوس تا پایان امروز؛ ساعت : دقیقه : ثانیه
-function LaunchCountdown() {
-  const [left, setLeft] = useState(secondsToMidnight)
+// شمارش معکوس تا زمان تنظیم‌شده‌ی رونمایی
+function LaunchCountdown({ target }) {
+  const getLeft = () => Math.max(0, Math.floor((new Date(target).getTime() - Date.now()) / 1000))
+  const [left, setLeft] = useState(getLeft)
 
   useEffect(() => {
-    const timer = setInterval(() => setLeft(secondsToMidnight()), 1000)
+    const timer = setInterval(() => setLeft(getLeft()), 1000)
     return () => clearInterval(timer)
-  }, [])
+  }, [target])
+
+  if (left <= 0) return <span className="launch-now">اکنون رونمایی شد</span>
 
   const fmt = (n) => n.toLocaleString('fa-IR', { minimumIntegerDigits: 2, useGrouping: false })
-  const h = Math.floor(left / 3600)
+  const days = Math.floor(left / 86400)
+  const h = Math.floor((left % 86400) / 3600)
   const m = Math.floor((left % 3600) / 60)
-  const s = left % 60
+  const sec = left % 60
 
   return (
-    <span className="launch-timer" dir="ltr" title="زمان باقی‌مانده تا پایان امروز">
-      <b key={`h${h}`}>{fmt(h)}</b><i>:</i><b key={`m${m}`}>{fmt(m)}</b><i>:</i><b key={`s${s}`}>{fmt(s)}</b>
+    <span className="launch-timer" dir="ltr" title="زمان باقی‌مانده تا رونمایی">
+      {days > 0 && <><b>{fmt(days)}</b><i>روز</i></>}
+      <b>{fmt(h)}</b><i>:</i><b>{fmt(m)}</b><i>:</i><b>{fmt(sec)}</b>
     </span>
   )
 }
 
-// در دسکتاپ عکس سمت راست و جعبه‌ی نام + شمارش معکوس سمت چپ؛ در موبایل نواری بالای عکس
+// بخش رونمایی فقط با انتخاب محصول از پنل مدیریت نمایش داده می‌شود.
 function LaunchCard({ product }) {
   return (
     <Link to={`/products/${product.slug}`} className="launch-card">
@@ -53,8 +51,8 @@ function LaunchCard({ product }) {
       <div className="launch-side">
         <div className="launch-name">{product.name}</div>
         <div className="launch-bar">
-          <span>رونمایی محصول جدید...</span>
-          <LaunchCountdown />
+          <span>زمان باقی‌مانده تا رونمایی</span>
+          <LaunchCountdown target={product.launch_at} />
         </div>
       </div>
     </Link>
@@ -108,13 +106,12 @@ function HeroSlider({ products }) {
 
 export default function Home({ categories }) {
   const [latest, setLatest] = useState(null)
+  const [launchProduct, setLaunchProduct] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api
-      .get('/products')
-      .then(({ data }) => setLatest(data.data))
-      .catch((e) => setError(errorMessage(e)))
+    api.get('/products').then(({ data }) => setLatest(data.data)).catch((e) => setError(errorMessage(e)))
+    api.get('/launch-product').then(({ data }) => setLaunchProduct(data)).catch(() => setLaunchProduct(null))
   }, [])
 
   return (
@@ -123,9 +120,9 @@ export default function Home({ categories }) {
 
       {latest === null && !error && <div className="splash"><span className="spinner" /></div>}
 
-      {latest && latest.length > 0 && (
-        <Stagger as="section" className="launch-grid" aria-label="تازه‌ترین آثار">
-          {latest.slice(0, 2).map((p) => <LaunchCard key={p.id} product={p} />)}
+      {launchProduct && (
+        <Stagger as="section" className="launch-grid" aria-label="رونمایی محصول جدید">
+          <LaunchCard product={launchProduct} />
         </Stagger>
       )}
 
