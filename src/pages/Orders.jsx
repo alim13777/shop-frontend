@@ -7,7 +7,7 @@ import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
 import { downloadInvoice } from '../utils/invoice.js'
 
-export function OrderCard({ order, children, onInvoice }) {
+export function OrderCard({ order, children, onInvoice, invoiceBusy }) {
   return (
     <div className="card pad order">
       <div className="row">
@@ -31,7 +31,7 @@ export function OrderCard({ order, children, onInvoice }) {
       {order.ref_id && <p className="muted small">شماره‌ی پیگیری پرداخت: <span dir="ltr">{order.ref_id}</span></p>}
       {['paid', 'processing', 'shipped', 'delivered'].includes(order.status) && (
         <div className="order-actions">
-          <button className="btn btn-ghost" onClick={() => onInvoice(order)}><Icon name="download" size={18} />دریافت فاکتور PDF</button>
+          <button className="btn btn-ghost" disabled={invoiceBusy} onClick={() => onInvoice(order)}><Icon name="download" size={18} />{invoiceBusy ? 'در حال آماده‌سازی…' : 'دریافت فاکتور PDF'}</button>
         </div>
       )}
       {children}
@@ -98,7 +98,7 @@ export default function Orders() {
       {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
       {orders?.length === 0 && <p className="muted">هنوز سفارشی ثبت نکرده‌اید.</p>}
       {orders?.length > 0 && <Stagger>{orders.map((order) => (
-        <OrderCard key={order.id} order={order} onInvoice={invoiceBusy === order.id ? () => {} : invoice}>
+        <OrderCard key={order.id} order={order} onInvoice={invoice} invoiceBusy={invoiceBusy === order.id}>
           {order.status === 'pending_payment' && (
             <div className="order-actions">
               <button className="btn" disabled={busy === order.id} onClick={() => pay(order)}>پرداخت</button>
