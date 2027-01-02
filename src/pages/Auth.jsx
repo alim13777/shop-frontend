@@ -86,7 +86,6 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
         ) : (
           <>
             <label>
-              کد تأیید پیامک‌شده
               <div className="otp-input-wrap" dir="ltr">
                 <div className="otp-boxes" aria-hidden="true">
                   {Array.from({ length: 6 }, (_, index) => (
