@@ -4,26 +4,42 @@ import { errorMessage } from '../api.js'
 import { ErrorModal } from '../components/Modal.jsx'
 import { useShop } from '../store.jsx'
 
-function AuthForm({ title, fields, action, footer }) {
-  const { user } = useShop()
+function AuthForm({ title, purpose, isRegister = false, footer }) {
+  const { user, requestOtp, verifyOtp } = useShop()
   const navigate = useNavigate()
   const location = useLocation()
-  const [form, setForm] = useState({})
+  const [form, setForm] = useState({ name: '', phone: '', code: '' })
+  const [step, setStep] = useState('phone')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const target = location.state?.from || '/'
 
   if (user && !busy) return <Navigate to={target} replace />
 
-  const submit = async (e) => {
-    e.preventDefault()
+  const sendCode = async () => {
     setBusy(true)
     setError('')
     try {
-      await action(form)
+      await requestOtp({ phone: form.phone, purpose, ...(isRegister ? { name: form.name } : {}) })
+      setStep('code')
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (step === 'phone') return sendCode()
+    setBusy(true)
+    setError('')
+    try {
+      await verifyOtp({ phone: form.phone, code: form.code, purpose })
       navigate(target, { replace: true })
     } catch (err) {
       setError(errorMessage(err))
+    } finally {
       setBusy(false)
     }
   }
@@ -31,56 +47,83 @@ function AuthForm({ title, fields, action, footer }) {
   return (
     <div className="card pad auth">
       <h1>{title}</h1>
+      <p className="muted">{step === 'phone' ? 'برای ورود امن، شماره موبایلت را وارد کن تا کد تأیید برایت پیامک شود.' : `کد شش‌رقمی ارسال‌شده به ${form.phone} را وارد کن.`}</p>
       <ErrorModal text={error} />
       <form className="form" onSubmit={submit}>
-        {fields.map(([key, label, type, required = true]) => (
-          <label key={key}>
-            {label}
-            <input
-              type={type}
-              required={required}
-              dir={type === 'text' ? undefined : 'ltr'}
-              value={form[key] || ''}
-              onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-            />
-          </label>
-        ))}
-        <button className="btn block" disabled={busy}>{title}</button>
+        {step === 'phone' ? (
+          <>
+            {isRegister && (
+              <label>
+                نام و نام خانوادگی
+                <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              </label>
+            )}
+            <label>
+              شماره موبایل
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
+                required
+                placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            <label>
+              کد تأیید پیامک‌شده
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                dir="ltr"
+                required
+                maxLength={6}
+                pattern="[0-9۰-۹]{6}"
+                placeholder="------"
+                value={form.code}
+                onChange={(e) => setForm({ ...form, code: e.target.value })}
+              />
+            </label>
+            <button type="button" className="btn btn-outline block" disabled={busy} onClick={() => { setStep('phone'); setForm({ ...form, code: '' }); setError('') }}>
+              ویرایش شماره موبایل
+            </button>
+          </>
+        )}
+        <button className="btn block" disabled={busy}>
+          {busy ? 'لطفاً صبر کنید...' : step === 'phone' ? 'ارسال کد تأیید' : 'تأیید و ورود'}
+        </button>
       </form>
+      {step === 'code' && (
+        <button type="button" className="text-btn" disabled={busy} onClick={sendCode}>ارسال مجدد کد</button>
+      )}
       <p className="muted">{footer}</p>
     </div>
   )
 }
 
 export function Login() {
-  const { login } = useShop()
   const { state } = useLocation()
   return (
     <AuthForm
-      title="ورود"
-      action={login}
-      fields={[
-        ['phone', 'شماره موبایل', 'tel'],
-        ['password', 'رمز عبور', 'password'],
-      ]}
+      title="ورود با کد یک‌بارمصرف"
+      purpose="login"
       footer={<>حساب ندارید؟ <Link to="/register" state={state}>ثبت‌نام کنید</Link></>}
     />
   )
 }
 
 export function Register() {
-  const { register } = useShop()
   const { state } = useLocation()
   return (
     <AuthForm
-      title="ثبت‌نام"
-      action={register}
-      fields={[
-        ['name', 'نام و نام خانوادگی', 'text'],
-        ['phone', 'شماره موبایل (مثلاً ۰۹۱۲۳۴۵۶۷۸۹)', 'tel'],
-        ['password', 'رمز عبور (حداقل ۸ نویسه)', 'password'],
-        ['password_confirmation', 'تکرار رمز عبور', 'password'],
-      ]}
+      title="ثبت‌نام با شماره موبایل"
+      purpose="register"
+      isRegister
       footer={<>قبلاً ثبت‌نام کرده‌اید؟ <Link to="/login" state={state}>وارد شوید</Link></>}
     />
   )
