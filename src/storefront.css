@@ -44,7 +44,7 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.6rem; }
 .header { position: sticky; top: 0; z-index: var(--z-header); background: rgb(255 255 255 / 92%); backdrop-filter: blur(16px) saturate(1.4); border-bottom: 1px solid var(--border-subtle); transition: box-shadow 0.3s; }
 .header.scrolled { box-shadow: var(--elevation-2); }
 .header-inner { display: flex; align-items: center; gap: var(--space-2); height: 64px; }
-.brand { display: inline-flex; align-items: center; font-size: var(--type-lg); font-weight: 900; letter-spacing: -0.02em; color: var(--text-strong); line-height: 1; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; justify-content: center; line-height: 1; white-space: nowrap; text-decoration: none; }\n.brand-logo { display: block; width: auto; height: 48px; max-width: min(150px, 34vw); object-fit: contain; }
 .header-nav { display: none; }
 /* آیکون‌ها لبه‌ی نوری را با ستون محتوا یکی می‌کنند: ۱۲ پیکسل فضای خالی دکمه جبران می‌شود */
 .header-actions { display: flex; align-items: center; margin-inline: auto -12px; }
@@ -54,7 +54,7 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.6rem; }
 .header-search .btn { min-height: var(--control); }
 @media (min-width: 1080px) {
   .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'brand brand' 'nav actions'; grid-template-rows: 56px 48px; gap: 0 var(--space-3); height: auto; }
-  .header-inner .brand { grid-area: brand; justify-self: center; padding-top: var(--space-1); font-size: var(--type-xl); }
+  .header-inner .brand { grid-area: brand; justify-self: center; padding-top: var(--space-1); }\n  .header-inner .brand-logo { height: 58px; max-width: 180px; }
   .header-nav { grid-area: nav; display: flex; align-items: center; gap: var(--space-3); overflow-x: auto; scrollbar-width: none; }
   .header-nav a { position: relative; display: flex; align-items: center; height: 48px; color: var(--text-strong); font-size: calc(var(--type-base) * 0.9375); white-space: nowrap; }
   .header-nav a::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--action-bg); transform: scaleX(0); transition: transform 0.6s var(--spring-soft); }
@@ -68,7 +68,7 @@ h3 { font-size: 1rem; margin: 1.25rem 0 0.6rem; }
 .menu-backdrop { position: fixed; inset: 0; z-index: var(--z-drawer); background: rgb(17 17 17 / 48%); backdrop-filter: blur(4px); animation: fade-in 0.2s ease-out; }
 .menu-panel { position: fixed; inset-block: 0; left: 0; z-index: calc(var(--z-drawer) + 1); width: min(320px, 86vw); background: var(--surface-raised); overflow-y: auto; box-shadow: var(--elevation-3); animation: menu-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @keyframes menu-in { from { transform: translateX(-100%); } }
-.menu-head { display: flex; align-items: center; justify-content: space-between; height: 64px; padding-inline: var(--space-3) 12px; border-bottom: 1px solid var(--border-subtle); }
+.menu-head { display: flex; align-items: center; justify-content: space-between; height: 64px; padding-inline: var(--space-3) 12px; border-bottom: 1px solid var(--border-subtle); }\n.menu-head .brand-logo { height: 44px; max-width: 140px; }
 .menu-title { padding: var(--space-3) var(--space-3) var(--space-1); font-size: var(--type-xs); color: var(--text-muted); }
 .menu-link { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; padding: 0 var(--space-3); border: 0; background: none; text-align: start; color: var(--text-strong); font-size: var(--type-base); cursor: pointer; transition: background-color 0.2s, padding 0.4s var(--spring-soft); }
 .menu-link .icon { color: var(--text-muted); }
@@ -284,7 +284,7 @@ input[type='radio'], input[type='checkbox'] { accent-color: var(--action-bg); wi
 .footer { margin-top: auto; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: calc(var(--type-base) * 0.9375); }
 .footer-grid { display: grid; }
 .footer-brand { display: grid; align-content: center; justify-items: center; gap: var(--space-1); padding: var(--space-5) 0; text-align: center; }
-.footer-brand .brand { font-size: var(--type-2xl); }
+.footer-brand .brand-logo { height: 72px; max-width: 220px; }
 .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--border-subtle); }
 .footer h2 { margin: 0 0 var(--space-1); font-size: var(--type-base); }
 .footer-links a { display: block; width: fit-content; padding: var(--space-05) 0; transition: translate 0.6s var(--spring-soft), color 0.2s; }
