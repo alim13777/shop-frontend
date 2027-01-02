@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f1e5"/><stop offset="1" stop-color="#eee0c9"/></linearGradient>
-    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0d625b"/><stop offset="1" stop-color="#123d3b"/></linearGradient>
-    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dfa15c"/><stop offset="1" stop-color="#a95f38"/></linearGradient>
-  </defs>
-  <rect x="3" y="3" width="122" height="122" rx="30" fill="url(#bg)"/>
-  <circle cx="64" cy="64" r="48" fill="none" stroke="url(#teal)" stroke-width="3.5"/>
-  <circle cx="64" cy="64" r="40" fill="none" stroke="#c58a52" stroke-width="1.5" stroke-dasharray="2 4"/>
-  <path d="M64 18 C75 34 90 38 106 34 C96 49 96 60 112 64 C96 75 92 90 96 106 C80 96 69 96 64 112 C53 96 38 92 22 96 C32 80 32 69 16 64 C32 53 36 38 32 22 C48 32 59 32 64 18Z" fill="url(#teal)"/>
-  <path d="M64 43 C72 56 76 60 88 64 C76 72 72 76 64 88 C56 76 52 72 40 64 C52 56 56 52 64 43Z" fill="#f8f1e5" stroke="url(#copper)" stroke-width="2"/>
-  <circle cx="64" cy="64" r="5" fill="url(#copper)"/>
+<defs><linearGradient id="j" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17685f"/><stop offset="1" stop-color="#063b36"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0ad69"/><stop offset="1" stop-color="#a65b35"/></linearGradient></defs>
+<path d="M18 66 C25 12 103 5 112 59 M16 76 C30 120 98 126 113 78" fill="none" stroke="url(#c)" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M34 75 C18 55 27 35 44 32 C39 49 48 55 59 57 C46 65 46 73 53 82Z" fill="url(#j)" stroke="url(#c)" stroke-width="2"/>
+<path d="M50 48 C47 28 63 19 78 24 C68 35 71 42 82 47 C68 50 60 56 50 48Z" fill="url(#j)" stroke="url(#c)" stroke-width="2"/>
+<path d="M64 61 C73 48 84 49 91 57 C82 60 81 67 87 74 C75 73 69 78 64 88 C59 78 52 73 41 74 C49 65 48 60 38 56 C50 54 56 54 64 61Z" fill="url(#j)" stroke="url(#c)" stroke-width="2"/>
+<text x="68" y="83" text-anchor="middle" direction="rtl" font-family="Tahoma,sans-serif" font-size="34" font-weight="bold" fill="#fff4e3">آوا</text>
 </svg>
