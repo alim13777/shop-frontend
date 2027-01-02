@@ -8,7 +8,15 @@ import ImagePicker from '../components/ImagePicker.jsx'
 import Modal, { ErrorModal, useConfirm } from '../components/Modal.jsx'
 import { OrderCard } from './Orders.jsx'
 
-const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
+const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true, is_launch_featured: false, launch_at: '' }
+
+const toLocalDateTime = (value) => {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
 const EMPTY_CATEGORY = { id: null, name: '', slug: '' }
 const EMPTY_USER = { id: null, name: '', phone: '', is_admin: false }
 
@@ -95,7 +103,7 @@ function ProductsTab({ categories, onError }) {
   const open = (product) => {
     setFiles([])
     setCover('current')
-    modal.open({ ...EMPTY_PRODUCT, ...product })
+    modal.open({ ...EMPTY_PRODUCT, ...product, launch_at: toLocalDateTime(product.launch_at) })
   }
 
   const save = async (e) => {
@@ -103,6 +111,8 @@ function ProductsTab({ categories, onError }) {
     const body = new FormData()
     for (const key of ['name', 'category_id', 'price', 'stock', 'description']) body.append(key, form[key] ?? '')
     body.append('is_active', form.is_active ? '1' : '0')
+    body.append('is_launch_featured', form.is_launch_featured ? '1' : '0')
+    body.append('launch_at', form.is_launch_featured && form.launch_at ? new Date(form.launch_at).toISOString() : '')
     for (const file of files) body.append('images[]', file)
     if (cover !== 'current') body.append('cover', cover)
     // PHP فایل را در درخواست PUT نمی‌خواند؛ برای ویرایش از POST با ‎_method استفاده می‌شود.
@@ -205,6 +215,16 @@ function ProductsTab({ categories, onError }) {
               <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
               <span>نمایش در فروشگاه</span>
             </label>
+            <label className="radio align-end span-2">
+              <input type="checkbox" checked={!!form.is_launch_featured} onChange={(e) => setForm({ ...form, is_launch_featured: e.target.checked })} />
+              <span>نمایش در بخش «رونمایی محصولات جدید» صفحه اصلی</span>
+            </label>
+            {form.is_launch_featured && (
+              <label className="span-2">زمان رونمایی
+                <input required type="datetime-local" value={form.launch_at ?? ''} onChange={(e) => setForm({ ...form, launch_at: e.target.value })} />
+                <small className="muted">با انتخاب این گزینه، محصول قبلی از بخش رونمایی خارج می‌شود.</small>
+              </label>
+            )}
             <label>قیمت (تومان)<input required type="number" min="0" dir="ltr" {...field('price')} /></label>
             <label>موجودی<input required type="number" min="0" dir="ltr" {...field('stock')} /></label>
             <label className="span-2">توضیحات<textarea rows="3" {...field('description')} /></label>
