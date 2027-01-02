@@ -249,3 +249,13 @@
   /* بدون حرکت، چیزهایی که با انیمیشن ظاهر می‌شوند باید از اول دیده شوند */
   .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+
+/* ---------- ورودی کد یک‌بارمصرف ---------- */
+.otp-input-wrap { position: relative; width: 100%; }
+.otp-boxes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.55rem; direction: ltr; }
+.otp-boxes span { display: grid; place-items: center; min-width: 0; height: 58px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; transition: border-color .18s, box-shadow .18s, background .18s; }
+.otp-boxes span.active { border-color: var(--gold); box-shadow: 0 0 0 3px rgb(200 151 58 / 16%); background: #fffdf8; }
+.otp-native-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; }
+.otp-input-wrap:focus-within .otp-boxes span.active { border-color: var(--secondary); box-shadow: 0 0 0 3px rgb(25 191 211 / 16%); }
+@media (max-width: 380px) { .otp-boxes { gap: .35rem; } .otp-boxes span { height: 50px; border-radius: 9px; } }
