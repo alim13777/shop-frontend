@@ -202,7 +202,7 @@ function Footer({ categories }) {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src="/logo.png" alt="" className="brand-logo" />
+            {/*<img src="/logo.png" alt="" className="brand-logo" />*/}
             <small>هر اثر، روایت یک هنر</small>
           </div>
           <Stagger className="footer-links">
