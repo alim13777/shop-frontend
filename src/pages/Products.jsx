@@ -56,49 +56,22 @@ export default function Products({ categories }) {
         </div>
       </div>
 
-      <div className="catalog-toolbar" aria-label="فیلتر و مرتب‌سازی محصولات">
-        <label className="catalog-select-field">
-          <span className="catalog-select-icon"><Icon name="box" size={18} /></span>
-          <span className="catalog-select-copy">
-            <small>نمایش دسته‌بندی</small>
-            <select
-              aria-label="فیلتر دسته‌بندی"
-              value={category}
-              onChange={(e) => setFilter('category', e.target.value)}
-            >
-              <option value="">همه‌ی دسته‌ها</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.slug}>
-                  {c.name} ({c.products_count?.toLocaleString('fa-IR') ?? '—'})
-                </option>
-              ))}
-            </select>
-          </span>
-          <Icon name="chevron" size={17} />
+      <div className="shop-bar">
+        <label className="filter-row">
+          <span>فیلتر دسته‌بندی:</span>
+          <select value={category} onChange={(e) => setFilter('category', e.target.value)}>
+            <option value="">همه‌ی دسته‌ها</option>
+            {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          </select>
         </label>
-
-        <label className="catalog-select-field catalog-sort-field">
-          <span className="catalog-select-icon"><Icon name="sort" size={18} /></span>
-          <span className="catalog-select-copy">
-            <small>مرتب‌سازی بر اساس</small>
-            <select
-              aria-label="مرتب‌سازی محصولات"
-              value={sort}
-              onChange={(e) => setFilter('sort', e.target.value)}
-            >
-              {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </span>
-          <Icon name="chevron" size={17} />
+        <label className="filter-row">
+          <span>مرتب‌سازی بر اساس</span>
+          <select value={sort} onChange={(e) => setFilter('sort', e.target.value)}>
+            {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
         </label>
-
         {(category || sort || query) && (
-          <button
-            type="button"
-            className="catalog-clear"
-            onClick={() => setParams(new URLSearchParams())}
-          >
-            <Icon name="close" size={15} />
+          <button className="pill active" onClick={() => setParams(new URLSearchParams())}>
             پاک‌کردن فیلترها
           </button>
         )}
