@@ -59,7 +59,7 @@ function LaunchCard({ product }) {
   )
 }
 
-// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار، مانند اسلایدر صفحه‌ی اصلی مونایی
+// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار، مانند اسلایدر صفحه‌ی اصلی
 function HeroSlider({ products }) {
   const slides = (products || []).filter((p) => p.image_url).slice(0, 5)
   const [index, setIndex] = useState(0)
@@ -73,7 +73,6 @@ function HeroSlider({ products }) {
 
   if (slides.length === 0) return null
 
-  // فاصله از اسلاید فعال، از کوتاه‌ترین سمت؛ جهت ورود و خروج سه‌بعدی از همین می‌آید
   const offsetOf = (i) => {
     const d = (i - index + slides.length) % slides.length
     return d > slides.length / 2 ? d - slides.length : d
@@ -120,13 +119,13 @@ export default function Home({ categories }) {
 
       {latest === null && !error && <div className="splash"><span className="spinner" /></div>}
 
+      <HeroSlider products={latest} />
+
       {launchProduct && (
         <Stagger as="section" className="launch-grid" aria-label="رونمایی محصول جدید">
           <LaunchCard product={launchProduct} />
         </Stagger>
       )}
-
-      <HeroSlider products={latest} />
 
       <h1 className="pride-band">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</h1>
 
