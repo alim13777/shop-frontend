@@ -65,7 +65,7 @@ function GalleryHero({ products, categories }) {
         <h1 id="ava-gallery-title">هنر، در جزئیات زندگی</h1>
         <p>با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</p>
         <div className="ava-gallery-actions">
-          <Link className="ava-primary-link" to="/products">مشاهده‌ی آثار <Icon name="arrow-left" size={18} /></Link>
+          <Link className="ava-primary-link" to="/products">مشاهده‌ی آثار <Icon name="arrow" size={18} /></Link>
           <span className="ava-gallery-note">هر اثر، روایت یک هنر</span>
         </div>
       </div>
@@ -81,7 +81,7 @@ function GalleryHero({ products, categories }) {
             </Link>
           ) : fallbackCategory ? (
             <img src={fallbackCategory.image_url} alt={fallbackCategory.name} />
-          ) : <div className="ava-artwork-placeholder"><Icon name="flower" size={76} /></div>}
+          ) : <div className="ava-artwork-placeholder"><Icon name="pottery" size={76} /></div>}
         </div>
         {second && (
           <Link className="ava-artwork-float ava-artwork-float-one" to={`/products/${second.slug}`} aria-label={second.name}>
@@ -107,7 +107,7 @@ function SectionHeading({ eyebrow, title, to = '/products', linkText = 'مشاه
         <span className="ava-eyebrow">{eyebrow}</span>
         <h2>{title}</h2>
       </div>
-      <Link to={to} className="ava-section-link">{linkText}<Icon name="arrow-left" size={17} /></Link>
+      <Link to={to} className="ava-section-link">{linkText}<Icon name="arrow" size={17} /></Link>
     </div>
   )
 }
