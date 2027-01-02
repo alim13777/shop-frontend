@@ -11,7 +11,7 @@ function AuthForm({ mode = 'login' }) {
   const { user, requestOtp, verifyOtp, loginWithPassword } = useShop()
   const navigate = useNavigate()
   const location = useLocation()
-  const [method, setMethod] = useState(mode === 'register' ? 'otp' : 'otp')
+  const [method, setMethod] = useState('password')
   const [step, setStep] = useState('details')
   const [form, setForm] = useState({ name: '', phone: '', password: '', password_confirmation: '', code: '' })
   const [error, setError] = useState('')
@@ -76,10 +76,14 @@ function AuthForm({ mode = 'login' }) {
     <div className="card pad auth">
       <h1>{mode === 'register' ? 'ایجاد حساب کاربری' : mode === 'forgot' ? 'بازیابی رمز عبور' : 'ورود به حساب کاربری'}</h1>
       {mode === 'login' && (
-        <div className="auth-methods" role="group" aria-label="روش ورود">
-          <button type="button" className={method === 'otp' ? 'btn' : 'btn btn-outline'} onClick={() => changeMethod('otp')}>ورود با پیامک</button>
-          <button type="button" className={method === 'password' ? 'btn' : 'btn btn-outline'} onClick={() => changeMethod('password')}>ورود با رمز عبور</button>
-        </div>
+        <label className="auth-sms-toggle" style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={method === 'otp'}
+            onChange={(event) => changeMethod(event.target.checked ? 'otp' : 'password')}
+          />
+          ورود با کد پیامکی
+        </label>
       )}
       <p className="muted">
         {step === 'code' ? `کد شش‌رقمی ارسال‌شده به ${form.phone} را وارد کنید.` :
@@ -139,7 +143,7 @@ function AuthForm({ mode = 'login' }) {
           <>حساب ندارید؟ <Link to="/register" state={location.state}>ثبت‌نام کنید</Link>
             {method === 'password' && <> · <Link to="/forgot-password" state={location.state}>فراموشی رمز عبور</Link></>}</>}
       </p>
-      {mode === 'login' && method === 'otp' && <p className="muted"><Link to="/forgot-password" state={location.state}>فراموشی رمز عبور</Link></p>}
+      {mode === 'login' && <p className="muted"><Link to="/forgot-password" state={location.state}>فراموشی رمز عبور</Link></p>}
     </div>
   )
 }
