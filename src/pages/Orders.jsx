@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import api, { STATUS_LABELS, errorMessage, toman } from '../api.js'
 import Icon from '../components/Icons.jsx'
-import { ErrorModal } from '../components/Modal.jsx'
+import { ErrorModal, useConfirm } from '../components/Modal.jsx'
 import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
 import { downloadInvoice } from '../utils/invoice.js'
@@ -46,6 +46,7 @@ export default function Orders() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)
   const [invoiceBusy, setInvoiceBusy] = useState(null)
+  const [confirm, confirmModal] = useConfirm()
 
   useEffect(() => {
     api.get('/orders').then(({ data }) => setOrders(data)).catch((e) => setError(errorMessage(e)))
@@ -89,6 +90,7 @@ export default function Orders() {
 
   return (
     <>
+      {confirmModal}
       <div className="title-row">
         <h1>سفارش‌های من</h1>
         <button className="btn btn-ghost" onClick={logout}><Icon name="logout" size={19} />خروج از حساب</button>
