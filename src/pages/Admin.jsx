@@ -10,7 +10,7 @@ import { OrderCard } from './Orders.jsx'
 
 const EMPTY_PRODUCT = { id: null, name: '', category_id: '', price: '', stock: '', description: '', is_active: true }
 const EMPTY_CATEGORY = { id: null, name: '', slug: '' }
-const EMPTY_USER = { id: null, name: '', phone: '', password: '', is_admin: false }
+const EMPTY_USER = { id: null, name: '', phone: '', is_admin: false }
 
 // سرور عکس بزرگ‌تر از ۲ مگابایت را نمی‌پذیرد؛ عکس‌های بزرگ (مثلاً عکس گوشی) پیش از ارسال
 // در مرورگر تا ضلع ۱۶۰۰ پیکسل کوچک و به JPEG تبدیل می‌شوند. اگر نشد، همان فایل اصلی برمی‌گردد.
@@ -456,7 +456,6 @@ function UsersTab({ onError }) {
   const save = async (e) => {
     e.preventDefault()
     const body = { name: form.name, phone: form.phone, is_admin: form.is_admin }
-    if (form.password) body.password = form.password
     const saved = await modal.submit(() => (form.id ? api.put(`/admin/users/${form.id}`, body) : api.post('/admin/users', body)))
     if (saved) {
       toast(form.id ? 'تغییرات کاربر ذخیره شد' : 'کاربر جدید ساخته شد')
@@ -513,17 +512,6 @@ function UsersTab({ onError }) {
             <label>نام<input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
             <label>شماره موبایل
               <input required type="tel" dir="ltr" placeholder="09xxxxxxxxx" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </label>
-            <label>{form.id ? 'رمز عبور جدید (اگر خالی بماند عوض نمی‌شود)' : 'رمز عبور (دست‌کم ۸ نویسه)'}
-              <input
-                type="password"
-                dir="ltr"
-                autoComplete="new-password"
-                minLength={8}
-                required={!form.id}
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-              />
             </label>
             <label className="radio">
               <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })} />
