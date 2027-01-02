@@ -58,6 +58,7 @@ function AuthForm({ mode = 'login' }) {
         return
       }
       const purpose = mode === 'register' ? 'register' : mode === 'forgot' ? 'reset_password' : 'login'
+      if (mode === 'forgot' && form.password !== form.password_confirmation) throw new Error('تکرار رمز عبور مطابقت ندارد.')
       await verifyOtp({
         phone: toEnglishDigits(form.phone),
         code: toEnglishDigits(form.code),
