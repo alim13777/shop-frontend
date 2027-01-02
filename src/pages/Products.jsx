@@ -52,7 +52,7 @@ export default function Products({ categories }) {
 
         <div className="catalog-toolbar" aria-label="فیلتر و مرتب‌سازی محصولات">
           <label className="catalog-select-field">
-            <span className="catalog-select-icon"><Icon name="grid" size={18} /></span>
+            <span className="catalog-select-icon"><Icon name="box" size={18} /></span>
             <span className="catalog-select-copy">
               <small>نمایش دسته‌بندی</small>
               <select
@@ -68,11 +68,11 @@ export default function Products({ categories }) {
                 ))}
               </select>
             </span>
-            <Icon name="chevron-down" size={17} />
+            <Icon name="chevron" size={17} />
           </label>
 
           <label className="catalog-select-field catalog-sort-field">
-            <span className="catalog-select-icon"><Icon name="sliders" size={18} /></span>
+            <span className="catalog-select-icon"><Icon name="sort" size={18} /></span>
             <span className="catalog-select-copy">
               <small>مرتب‌سازی بر اساس</small>
               <select
@@ -94,7 +94,7 @@ export default function Products({ categories }) {
               className="catalog-clear"
               onClick={() => setParams(new URLSearchParams())}
             >
-              <Icon name="x" size={16} />
+              <Icon name="close" size={16} />
               پاک‌کردن فیلترها
             </button>
           )}
@@ -104,7 +104,7 @@ export default function Products({ categories }) {
           <div className="catalog-active-filters">
             <span>نتایج جستجو برای «{query}»</span>
             <button type="button" onClick={() => setFilter('q', '')} aria-label="حذف عبارت جستجو">
-              <Icon name="x" size={14} />
+              <Icon name="close" size={14} />
             </button>
           </div>
         )}
