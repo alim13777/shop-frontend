@@ -5,14 +5,6 @@ import Icon, { categoryIcon } from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import Reveal, { Stagger } from '../components/Reveal.jsx'
 
-const CATEGORY_EN = {
-  pottery: 'Pottery',
-  carpet: 'Carpet & Kilim',
-  wood: 'Woodwork',
-  metal: 'Metalwork',
-  textile: 'Textiles',
-}
-
 // شمارش معکوس تا زمان تنظیم‌شده‌ی رونمایی
 function LaunchCountdown({ target }) {
   const getLeft = () => Math.max(0, Math.floor((new Date(target).getTime() - Date.now()) / 1000))
@@ -59,7 +51,7 @@ function LaunchCard({ product }) {
   )
 }
 
-// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار، مانند اسلایدر صفحه‌ی اصلی
+// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار
 function HeroSlider({ products }) {
   const slides = (products || []).filter((p) => p.image_url).slice(0, 5)
   const [index, setIndex] = useState(0)
@@ -140,7 +132,6 @@ export default function Home({ categories }) {
               </span>
               <span className="cat-tile-label">
                 <strong>{c.name}</strong>
-                <small dir="ltr">{CATEGORY_EN[c.slug] || c.slug}</small>
               </span>
             </Link>
           </Reveal>
