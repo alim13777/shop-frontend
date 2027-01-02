@@ -5,8 +5,9 @@ import Icon from '../components/Icons.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import { Stagger } from '../components/Reveal.jsx'
 import { useShop } from '../store.jsx'
+import { downloadInvoice } from '../utils/invoice.js'
 
-export function OrderCard({ order, children }) {
+export function OrderCard({ order, children, onInvoice }) {
   return (
     <div className="card pad order">
       <div className="row">
@@ -28,6 +29,11 @@ export function OrderCard({ order, children }) {
         <strong>{toman(order.total)}</strong>
       </div>
       {order.ref_id && <p className="muted small">شماره‌ی پیگیری پرداخت: <span dir="ltr">{order.ref_id}</span></p>}
+      {['paid', 'processing', 'shipped', 'delivered'].includes(order.status) && (
+        <div className="order-actions">
+          <button className="btn btn-ghost" onClick={() => onInvoice(order)}><Icon name="download" size={18} />دریافت فاکتور PDF</button>
+        </div>
+      )}
       {children}
     </div>
   )
@@ -39,6 +45,7 @@ export default function Orders() {
   const [orders, setOrders] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)
+  const [invoiceBusy, setInvoiceBusy] = useState(null)
 
   useEffect(() => {
     api.get('/orders').then(({ data }) => setOrders(data)).catch((e) => setError(errorMessage(e)))
@@ -52,6 +59,17 @@ export default function Orders() {
     } catch (e) {
       toast(errorMessage(e), 'error')
       setBusy(null)
+    }
+  }
+
+  const invoice = async (order) => {
+    setInvoiceBusy(order.id)
+    try {
+      await downloadInvoice(order.id)
+    } catch (e) {
+      toast(errorMessage(e), 'error')
+    } finally {
+      setInvoiceBusy(null)
     }
   }
 
@@ -80,7 +98,7 @@ export default function Orders() {
       {orders === null && !error && <div className="splash"><span className="spinner" /></div>}
       {orders?.length === 0 && <p className="muted">هنوز سفارشی ثبت نکرده‌اید.</p>}
       {orders?.length > 0 && <Stagger>{orders.map((order) => (
-        <OrderCard key={order.id} order={order}>
+        <OrderCard key={order.id} order={order} onInvoice={invoiceBusy === order.id ? () => {} : invoice}>
           {order.status === 'pending_payment' && (
             <div className="order-actions">
               <button className="btn" disabled={busy === order.id} onClick={() => pay(order)}>پرداخت</button>
