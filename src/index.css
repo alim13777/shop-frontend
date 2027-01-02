@@ -1234,6 +1234,7 @@ body { color: var(--text); background: #fff; line-height: 1.85; }
   background: #fff;
 }
 .catalog-sort-field { min-width: 215px; }
+.catalog-select-field > .icon:last-child { flex: 0 0 auto; transform: rotate(90deg); color: #8b918f; }
 .catalog-clear {
   display: inline-flex;
   align-items: center;
