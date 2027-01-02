@@ -37,40 +37,88 @@ export default function Products({ categories }) {
 
   return (
     <>
-      <div className="page-head">
+      <div className="page-head catalog-page-head">
         <nav className="crumbs" aria-label="مسیر صفحه">
           <Link to="/">خانه</Link> <span>»</span> <Link to="/products">فروشگاه</Link>
           {categoryName && <><span>»</span> <span>{categoryName}</span></>}
         </nav>
-        <h1>{title}</h1>
+        <div className="catalog-heading">
+          <div>
+            <span className="catalog-eyebrow">مجموعه‌ی فروشگاه</span>
+            <h1>{title}</h1>
+            <p className="catalog-description">محصولات را بر اساس دسته‌بندی و ترتیب دلخواه پیدا کنید.</p>
+          </div>
+          {result && (
+            <span className="catalog-result-count">
+              {result.total.toLocaleString('fa-IR')} محصول
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="shop-bar">
-        <label className="filter-row">
-          <span>فیلتر دسته‌بندی:</span>
-          <select value={category} onChange={(e) => setFilter('category', e.target.value)}>
-            <option value="">همه‌ی دسته‌ها</option>
-            {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
-          </select>
+      <div className="catalog-toolbar" aria-label="فیلتر و مرتب‌سازی محصولات">
+        <label className="catalog-select-field">
+          <span className="catalog-select-icon"><Icon name="box" size={18} /></span>
+          <span className="catalog-select-copy">
+            <small>نمایش دسته‌بندی</small>
+            <select
+              aria-label="فیلتر دسته‌بندی"
+              value={category}
+              onChange={(e) => setFilter('category', e.target.value)}
+            >
+              <option value="">همه‌ی دسته‌ها</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name} ({c.products_count?.toLocaleString('fa-IR') ?? '—'})
+                </option>
+              ))}
+            </select>
+          </span>
+          <Icon name="chevron" size={17} />
         </label>
-        {query && (
-          <button className="pill active" onClick={() => setFilter('q', '')}>
-            جستجو: {query} ✕
+
+        <label className="catalog-select-field catalog-sort-field">
+          <span className="catalog-select-icon"><Icon name="sort" size={18} /></span>
+          <span className="catalog-select-copy">
+            <small>مرتب‌سازی بر اساس</small>
+            <select
+              aria-label="مرتب‌سازی محصولات"
+              value={sort}
+              onChange={(e) => setFilter('sort', e.target.value)}
+            >
+              {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </span>
+          <Icon name="chevron" size={17} />
+        </label>
+
+        {(category || sort || query) && (
+          <button
+            type="button"
+            className="catalog-clear"
+            onClick={() => setParams(new URLSearchParams())}
+          >
+            <Icon name="close" size={15} />
+            پاک‌کردن فیلترها
           </button>
         )}
-        <label className="filter-row">
-          <span>مرتب‌سازی بر اساس</span>
-          <select value={sort} onChange={(e) => setFilter('sort', e.target.value)}>
-            {SORTS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
       </div>
+
+      {query && (
+        <div className="catalog-active-filters">
+          <span>نتایج جستجو برای «{query}»</span>
+          <button type="button" onClick={() => setFilter('q', '')} aria-label="حذف عبارت جستجو">
+            <Icon name="close" size={13} />
+          </button>
+        </div>
+      )}
 
       <ErrorModal text={error} />
       {result?.data.length === 0 && (
         <div className="empty">
           <Icon name="search" size={44} />
           <p>محصولی با این مشخصات پیدا نشد.</p>
+          <button className="btn btn-ghost" onClick={() => setParams(new URLSearchParams())}>نمایش همه‌ی محصولات</button>
         </div>
       )}
 
