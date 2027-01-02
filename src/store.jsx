@@ -43,8 +43,10 @@ export function ShopProvider({ children }) {
       .finally(() => setReady(true))
   }, [loadCart])
 
-  const signIn = async (path, payload) => {
-    const { data } = await api.post(path, payload)
+  const requestOtp = (payload) => api.post('/otp/send', payload)
+
+  const verifyOtp = async (payload) => {
+    const { data } = await api.post('/otp/verify', payload)
     localStorage.setItem('token', data.token)
     setUser(data.user)
     await loadCart()
@@ -66,8 +68,8 @@ export function ShopProvider({ children }) {
     errorText,
     showError: setErrorText,
     clearError,
-    login: (payload) => signIn('/login', payload),
-    register: (payload) => signIn('/register', payload),
+    requestOtp,
+    verifyOtp,
     logout,
     loadCart,
     addToCart: async (productId, quantity = 1) =>
