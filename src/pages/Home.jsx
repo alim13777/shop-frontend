@@ -61,7 +61,7 @@ function SectionHeading({ eyebrow, title, description, to = '/products', linkTex
         <h2>{title}</h2>
         {description && <p>{description}</p>}
       </div>
-      <Link to={to} className="home-text-link">{linkText}<Icon name="arrow-left" size={17} /></Link>
+      <Link to={to} className="home-text-link">{linkText}<Icon name="arrow" size={17} /></Link>
     </div>
   )
 }
@@ -74,8 +74,8 @@ function HomeHero({ product, companions }) {
         <h1>زیباییِ دست‌ساز،<br /><em>ماندگارتر از زمان</em></h1>
         <p>هر اثر، ردّی از ذوق و دستان هنرمندی‌ست که با عشق آفریده؛ مجموعه‌ای از هنر اصیل ایرانی را کشف کنید.</p>
         <div className="home-hero-actions">
-          <Link to="/products" className="home-primary-cta">گشت‌وگذار در فروشگاه<Icon name="arrow-left" size={18} /></Link>
-          <span className="home-hero-note"><Icon name="sparkles" size={17} /> انتخاب‌هایی با اصالت و هویت</span>
+          <Link to="/products" className="home-primary-cta">گشت‌وگذار در فروشگاه<Icon name="arrow" size={18} /></Link>
+          <span className="home-hero-note"><Icon name="carpet" size={17} /> انتخاب‌هایی با اصالت و هویت</span>
         </div>
         <div className="home-hero-stats">
           <div><strong>هنر ایرانی</strong><span>با روایت هنرمندان</span></div>
@@ -86,8 +86,8 @@ function HomeHero({ product, companions }) {
         <div className="home-hero-main-image">
           {product?.image_url
             ? <img src={product.image_url} alt={product.name} />
-            : <div className="home-hero-placeholder"><Icon name="flower-2" size={86} /></div>}
-          {product && <Link to={`/products/${product.slug}`} className="home-hero-product"><span>پیشنهاد آوا</span><strong>{product.name}</strong><Icon name="arrow-left" size={18} /></Link>}
+            : <div className="home-hero-placeholder"><Icon name="pottery" size={86} /></div>}
+          {product && <Link to={`/products/${product.slug}`} className="home-hero-product"><span>پیشنهاد آوا</span><strong>{product.name}</strong><Icon name="arrow" size={18} /></Link>}
         </div>
         {companions[0]?.image_url && <Link to={`/products/${companions[0].slug}`} className="home-float-image home-float-one"><img src={companions[0].image_url} alt={companions[0].name} /></Link>}
         {companions[1]?.image_url && <Link to={`/products/${companions[1].slug}`} className="home-float-image home-float-two"><img src={companions[1].image_url} alt={companions[1].name} /></Link>}
@@ -132,7 +132,7 @@ export default function Home({ categories }) {
               <Link to={`/products?category=${encodeURIComponent(c.slug)}`} className="cat-tile">
                 <span className="cat-tile-media">
                   {c.image_url ? <img src={c.image_url} alt="" loading="lazy" /> : <Icon name={categoryIcon(c.slug)} size={72} />}
-                  <span className="cat-tile-arrow"><Icon name="arrow-up-left" size={18} /></span>
+                  <span className="cat-tile-arrow"><Icon name="arrow" size={18} /></span>
                 </span>
                 <span className="cat-tile-label"><strong>{c.name}</strong><small>{Number(c.products_count || 0).toLocaleString('fa-IR')} اثر</small></span>
               </Link>
@@ -151,9 +151,9 @@ export default function Home({ categories }) {
       )}
 
       <section className="home-story">
-        <div className="home-story-mark"><Icon name="flower-2" size={42} /></div>
+        <div className="home-story-mark"><Icon name="pottery" size={42} /></div>
         <div><span className="home-eyebrow">فراتر از یک خرید</span><h2>هر اثر، قصه‌ای برای گفتن دارد.</h2><p>با انتخاب دست‌ساخته‌های ایرانی، بخشی از هنر، فرهنگ و خلاقیت هنرمندان این سرزمین را به زندگی روزمره دعوت می‌کنید.</p></div>
-        <Link to="/products" className="home-story-link">کشف آثار آوا<Icon name="arrow-left" size={18} /></Link>
+        <Link to="/products" className="home-story-link">کشف آثار آوا<Icon name="arrow" size={18} /></Link>
       </section>
 
       {latest?.length === 0 && <div className="empty"><Icon name="box" size={44} /><p>هنوز اثری در فروشگاه ثبت نشده است.</p></div>}
