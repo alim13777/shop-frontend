@@ -4,6 +4,9 @@ import { errorMessage } from '../api.js'
 import { ErrorModal } from '../components/Modal.jsx'
 import { useShop } from '../store.jsx'
 
+const toPersianDigits = (value) => String(value).replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
+const toEnglishDigits = (value) => String(value).replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))).replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+
 function AuthForm({ title, purpose, isRegister = false, footer }) {
   const { user, requestOtp, verifyOtp } = useShop()
   const navigate = useNavigate()
@@ -27,7 +30,7 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
     setBusy(true)
     setError('')
     try {
-      await requestOtp({ phone: form.phone, purpose, ...(isRegister ? { name: form.name } : {}) })
+      await requestOtp({ phone: toEnglishDigits(form.phone), purpose, ...(isRegister ? { name: form.name } : {}) })
       setStep('code')
       setResendIn(60)
     } catch (err) {
@@ -43,7 +46,7 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
     setBusy(true)
     setError('')
     try {
-      await verifyOtp({ phone: form.phone, code: form.code, purpose })
+      await verifyOtp({ phone: toEnglishDigits(form.phone), code: toEnglishDigits(form.code), purpose })
       navigate(target, { replace: true })
     } catch (err) {
       setError(errorMessage(err))
@@ -84,18 +87,28 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
           <>
             <label>
               کد تأیید پیامک‌شده
-              <input
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                dir="ltr"
-                required
-                maxLength={6}
-                pattern="[0-9۰-۹]{6}"
-                placeholder="------"
-                value={form.code}
-                onChange={(e) => setForm({ ...form, code: e.target.value })}
-              />
+              <div className="otp-input-wrap" dir="ltr">
+                <div className="otp-boxes" aria-hidden="true">
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <span className={index === form.code.length ? 'active' : ''} key={index}>
+                      {form.code[index] || ''}
+                    </span>
+                  ))}
+                </div>
+                <input
+                  className="otp-native-input"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  dir="ltr"
+                  aria-label="کد شش‌رقمی تأیید"
+                  required
+                  maxLength={6}
+                  pattern="[0-9۰-۹]{6}"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: toPersianDigits(toEnglishDigits(e.target.value).replace(/[^0-9]/g, '').slice(0, 6)) })}
+                />
+              </div>
             </label>
             <button type="button" className="btn btn-outline block" disabled={busy} onClick={() => { setStep('phone'); setForm({ ...form, code: '' }); setError('') }}>
               ویرایش شماره موبایل
