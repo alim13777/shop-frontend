@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { errorMessage } from '../api.js'
 import Icon, { categoryIcon } from '../components/Icons.jsx'
+import ProductCard from '../components/ProductCard.jsx'
 import { ErrorModal } from '../components/Modal.jsx'
 import Reveal, { Stagger } from '../components/Reveal.jsx'
 
@@ -31,67 +32,83 @@ function LaunchCountdown({ target }) {
   )
 }
 
-// بخش رونمایی فقط با انتخاب محصول از پنل مدیریت نمایش داده می‌شود.
 function LaunchCard({ product }) {
   return (
-    <Link to={`/products/${product.slug}`} className="launch-card">
-      <div className="launch-media" data-tilt="9">
+    <Link to={`/products/${product.slug}`} className="ava-launch-card">
+      <div className="ava-launch-image">
         {product.image_url
           ? <img src={product.image_url} alt={product.name} />
-          : <Icon name={categoryIcon(product.category?.slug)} size={96} />}
+          : <Icon name={categoryIcon(product.category?.slug)} size={72} />}
       </div>
-      <div className="launch-side">
-        <div className="launch-name">{product.name}</div>
-        <div className="launch-bar">
-          <span>زمان باقی‌مانده تا رونمایی</span>
-          <LaunchCountdown target={product.launch_at} />
-        </div>
+      <div className="ava-launch-copy">
+        <span className="ava-eyebrow">به‌زودی در آوا</span>
+        <strong>{product.name}</strong>
+        <span className="ava-launch-time-label">زمان باقی‌مانده تا رونمایی</span>
+        <LaunchCountdown target={product.launch_at} />
       </div>
+      <span className="ava-launch-mark" aria-hidden="true">✳</span>
     </Link>
   )
 }
 
-// بنرهای بزرگ با نقطه‌های راهنما و تعویض خودکار
-function HeroSlider({ products }) {
-  const slides = (products || []).filter((p) => p.image_url).slice(0, 5)
-  const [index, setIndex] = useState(0)
-  const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (paused || slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = setInterval(() => setIndex((i) => (i + 1) % slides.length), 5000)
-    return () => clearInterval(timer)
-  }, [slides.length, paused])
-
-  if (slides.length === 0) return null
-
-  const offsetOf = (i) => {
-    const d = (i - index + slides.length) % slides.length
-    return d > slides.length / 2 ? d - slides.length : d
-  }
+function GalleryHero({ products, categories }) {
+  const artworks = (products || []).filter((product) => product.image_url).slice(0, 3)
+  const lead = artworks[0]
+  const second = artworks[1]
+  const third = artworks[2]
+  const fallbackCategory = categories.find((category) => category.image_url)
 
   return (
-    <section
-      className="hero-slider"
-      aria-label="بنرهای فروشگاه"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      {slides.map((p, i) => (
-        <Link key={p.id} to={`/products/${p.slug}`} className={`hero-slide ${i === index ? 'active' : ''}`} style={{ '--o': offsetOf(i) }}>
-          <img src={p.image_url} alt={p.name} />
-        </Link>
-      ))}
-      {slides.length > 1 && (
-        <div className="hero-dots">
-          {slides.map((p, i) => (
-            <button key={p.id} className={i === index ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`نمایش بنر ${p.name}`} />
-          ))}
+    <section className="ava-gallery-hero" aria-labelledby="ava-gallery-title">
+      <div className="ava-gallery-copy">
+        <span className="ava-eyebrow"><i /> گالری دست‌ساخته‌های ایرانی</span>
+        <h1 id="ava-gallery-title">هنر، در جزئیات زندگی</h1>
+        <p>با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</p>
+        <div className="ava-gallery-actions">
+          <Link className="ava-primary-link" to="/products">مشاهده‌ی آثار <Icon name="arrow-left" size={18} /></Link>
+          <span className="ava-gallery-note">هر اثر، روایت یک هنر</span>
         </div>
-      )}
+      </div>
+
+      <div className="ava-gallery-stage" aria-label="گزیده‌ای از آثار فروشگاه">
+        <span className="ava-stage-orbit ava-stage-orbit-one" aria-hidden="true" />
+        <span className="ava-stage-orbit ava-stage-orbit-two" aria-hidden="true" />
+        <div className="ava-artwork-main">
+          {lead ? (
+            <Link to={`/products/${lead.slug}`} aria-label={lead.name}>
+              <img src={lead.image_url} alt={lead.name} fetchPriority="high" />
+              <span className="ava-artwork-caption"><small>اثر منتخب</small><strong>{lead.name}</strong></span>
+            </Link>
+          ) : fallbackCategory ? (
+            <img src={fallbackCategory.image_url} alt={fallbackCategory.name} />
+          ) : <div className="ava-artwork-placeholder"><Icon name="flower" size={76} /></div>}
+        </div>
+        {second && (
+          <Link className="ava-artwork-float ava-artwork-float-one" to={`/products/${second.slug}`} aria-label={second.name}>
+            <img src={second.image_url} alt={second.name} />
+          </Link>
+        )}
+        {third && (
+          <Link className="ava-artwork-float ava-artwork-float-two" to={`/products/${third.slug}`} aria-label={third.name}>
+            <img src={third.image_url} alt={third.name} />
+          </Link>
+        )}
+        <span className="ava-stage-seal" aria-hidden="true">آوا</span>
+      </div>
+      <div className="ava-hero-index"><span>۰۱</span><i /><span>گالری آوا</span></div>
     </section>
+  )
+}
+
+function SectionHeading({ eyebrow, title, to = '/products', linkText = 'مشاهده‌ی همه' }) {
+  return (
+    <div className="ava-section-heading">
+      <div>
+        <span className="ava-eyebrow">{eyebrow}</span>
+        <h2>{title}</h2>
+      </div>
+      <Link to={to} className="ava-section-link">{linkText}<Icon name="arrow-left" size={17} /></Link>
+    </div>
   )
 }
 
@@ -101,42 +118,52 @@ export default function Home({ categories }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    api.get('/products').then(({ data }) => setLatest(data.data)).catch((e) => setError(errorMessage(e)))
+    api.get('/products').then(({ data }) => setLatest(Array.isArray(data.data) ? data.data : [])).catch((e) => setError(errorMessage(e)))
     api.get('/launch-product').then(({ data }) => setLaunchProduct(data)).catch(() => setLaunchProduct(null))
   }, [])
 
-  return (
-    <>
-      <ErrorModal text={error} />
+  const visibleProducts = useMemo(() => (latest || []).slice(0, 8), [latest])
 
+  return (
+    <div className="ava-gallery-home">
+      <ErrorModal text={error} />
       {latest === null && !error && <div className="splash"><span className="spinner" /></div>}
 
-      <HeroSlider products={latest} />
+      <GalleryHero products={latest || []} categories={categories} />
 
       {launchProduct && (
-        <Stagger as="section" className="launch-grid" aria-label="رونمایی محصول جدید">
+        <Reveal as="section" className="ava-launch-section" aria-label="رونمایی محصول جدید">
           <LaunchCard product={launchProduct} />
-        </Stagger>
+        </Reveal>
       )}
 
-      <h1 className="pride-band">با افتخار، دست‌ساخته‌ی هنرمندان ایرانی</h1>
+      {categories.length > 0 && (
+        <section className="ava-gallery-section ava-categories-section" aria-labelledby="ava-categories-title">
+          <SectionHeading eyebrow="دسته‌بندی آثار" title="از میان هنرها انتخاب کنید" to="/products" linkText="همه‌ی دسته‌ها" />
+          <Stagger className="ava-category-gallery">
+            {categories.map((category, index) => (
+              <Link key={category.id} to={`/products?category=${encodeURIComponent(category.slug)}`} className={`ava-category-art ava-category-art-${index % 4}`}>
+                <span className="ava-category-image">
+                  {category.image_url
+                    ? <img src={category.image_url} alt="" loading="lazy" />
+                    : <Icon name={categoryIcon(category.slug)} size={54} />}
+                </span>
+                <span className="ava-category-name">{category.name}</span>
+                <span className="ava-category-number">{String(index + 1).padStart(2, '0')}</span>
+              </Link>
+            ))}
+          </Stagger>
+        </section>
+      )}
 
-      <div className="cat-tiles">
-        {categories.map((c, i) => (
-          <Reveal key={c.id} delay={i * 60}>
-            <Link to={`/products?category=${encodeURIComponent(c.slug)}`} className="cat-tile">
-              <span className="cat-tile-media" data-tilt="9">
-                {c.image_url
-                  ? <img src={c.image_url} alt="" loading="lazy" />
-                  : <Icon name={categoryIcon(c.slug)} size={72} />}
-              </span>
-              <span className="cat-tile-label">
-                <strong>{c.name}</strong>
-              </span>
-            </Link>
-          </Reveal>
-        ))}
-      </div>
+      {visibleProducts.length > 0 && (
+        <section className="ava-gallery-section ava-products-section" aria-labelledby="ava-products-title">
+          <SectionHeading eyebrow="انتخاب‌های آوا" title="آثاری برای ماندن" />
+          <Stagger className="ava-product-gallery">
+            {visibleProducts.map((product, index) => <ProductCard key={product.id} product={product} index={index} />)}
+          </Stagger>
+        </section>
+      )}
 
       {latest && latest.length === 0 && (
         <div className="empty">
@@ -144,6 +171,12 @@ export default function Home({ categories }) {
           <p>هنوز اثری در فروشگاه ثبت نشده است.</p>
         </div>
       )}
-    </>
+
+      <section className="ava-gallery-manifesto" aria-label="درباره‌ی آوا">
+        <span className="ava-manifesto-flower" aria-hidden="true">✳</span>
+        <p>هر اثر، روایت یک هنر</p>
+        <span>فروشگاه آوا — دست‌ساخته‌ی هنرمندان ایرانی</span>
+      </section>
+    </div>
   )
 }
