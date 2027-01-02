@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 150" role="img" aria-labelledby="title desc">
+  <title id="title">آوا</title>
+  <desc id="desc">نشان فروشگاه آوا با الهام از نقوش هنرهای ایرانی</desc>
+  <defs>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d625b"/>
+      <stop offset="1" stop-color="#123d3b"/>
+    </linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d99a55"/>
+      <stop offset="1" stop-color="#a95f38"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(365 75)">
+    <circle r="58" fill="none" stroke="url(#teal)" stroke-width="4"/>
+    <circle r="48" fill="none" stroke="#d7a46a" stroke-width="1.6" stroke-dasharray="2 5"/>
+    <path d="M0-42 C10-28 23-24 37-27 C27-13 27-2 42 0 C27 10 23 23 27 37 C13 27 2 27 0 42 C-10 27-23 23-37 27 C-27 13-27 2-42 0 C-27-10-23-23-27-37 C-13-27-2-27 0-42Z" fill="url(#teal)"/>
+    <path d="M0-25 C7-12 12-7 25 0 C12 7 7 12 0 25 C-7 12-12 7-25 0 C-12-7-7-12 0-25Z" fill="#f8f1e5" stroke="url(#copper)" stroke-width="2"/>
+    <circle r="6" fill="url(#copper)"/>
+    <path d="M-70 0 C-57-7-53-18-50-31 M70 0 C57 7 53 18 50 31" fill="none" stroke="url(#copper)" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="270" y="91" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="Vazirmatn, Tahoma, sans-serif" font-size="78" font-weight="800" fill="#123f3c">آوا</text>
+  <path d="M104 113 Q185 132 274 113" fill="none" stroke="url(#copper)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="91" cy="112" r="3" fill="#c17a48"/>
+</svg>
