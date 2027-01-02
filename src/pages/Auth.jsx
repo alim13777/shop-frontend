@@ -79,7 +79,7 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
                 required
                 placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => setForm({ ...form, phone: toPersianDigits(e.target.value.replace(/[^0-9۰-۹٠-٩]/g, '').slice(0, 11)) })}
               />
             </label>
           </>
@@ -121,7 +121,7 @@ function AuthForm({ title, purpose, isRegister = false, footer }) {
       </form>
       {step === 'code' && (
         <button type="button" className="btn btn-ghost block" disabled={busy || resendIn > 0} onClick={sendCode}>
-          {resendIn > 0 ? `ارسال مجدد کد پس از ${resendIn} ثانیه` : 'ارسال مجدد کد'}
+          {resendIn > 0 ? `ارسال مجدد کد پس از ${toPersianDigits(resendIn)} ثانیه` : 'ارسال مجدد کد'}
         </button>
       )}
       <p className="muted">{footer}</p>
