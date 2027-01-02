@@ -47,8 +47,7 @@ function Header({ searchOpen, onSearch, onMenu, categories }) {
   return (
     <header className={`header ${scrolled ? 'scrolled' : ''}`}>
       <div className="container header-inner">
-        <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه"><img src="/ava-logo.svg" alt="" className="brand-logo" /><span className="brand-wordmark">آوا</span></Link>
-
+        <Link to="/" className="brand" aria-label="صفحه اصلی فروشگاه"><img height={"50"} width={"100"} src="/logo.png" alt=""  /></Link>
         <Stagger as="nav" className="header-nav" aria-label="ناوبری اصلی">
           <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>خانه</NavLink>
           <NavLink to="/products" end className={({ isActive }) => (isActive ? 'active' : '')}>فروشگاه</NavLink>
@@ -124,7 +123,7 @@ function Menu({ categories, onClose }) {
       <div className="menu-backdrop" onClick={onClose} />
       <Stagger as="nav" className="menu-panel" aria-label="فهرست فروشگاه">
         <div className="menu-head">
-          <span className="brand"><img src="/ava-logo.svg" alt="" className="brand-logo" /><span className="brand-wordmark">آوا</span></span>
+          <img src="/logo.png" />
           <button className="icon-btn" onClick={onClose} aria-label="بستن فهرست">
             <Icon name="close" size={22} />
           </button>
@@ -203,7 +202,7 @@ function Footer({ categories }) {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <span className="brand"><img src="/ava-logo.svg" alt="" className="brand-logo" /><span className="brand-wordmark">آوا</span></span>
+            <img src="/logo.png" alt="" className="brand-logo" />
             <small>هر اثر، روایت یک هنر</small>
           </div>
           <Stagger className="footer-links">
