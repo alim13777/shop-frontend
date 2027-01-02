@@ -75,7 +75,14 @@ export default function Orders() {
   }
 
   const cancel = async (order) => {
-    if (!window.confirm(`سفارش شماره‌ی ${order.id} لغو شود؟`)) return
+    const accepted = await confirm({
+      title: 'لغو سفارش',
+      text: `آیا از لغو سفارش شماره‌ی ${order.id.toLocaleString('fa-IR')} اطمینان دارید؟`,
+      note: 'در صورت تأیید، این سفارش لغو خواهد شد و امکان ادامه‌ی پرداخت آن وجود ندارد.',
+      icon: 'alert',
+      confirmText: 'بله، لغو شود',
+    })
+    if (!accepted) return
     setBusy(order.id)
     try {
       const { data } = await api.post(`/orders/${order.id}/cancel`)
