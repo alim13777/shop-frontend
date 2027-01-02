@@ -203,7 +203,7 @@ function Footer({ categories }) {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <span className="brand">صنایع دستی</span>
+            <span className="brand"><img src="/ava-logo.svg" alt="آوا" className="brand-logo" /></span>
             <small>هر اثر، روایت یک هنر</small>
           </div>
           <Stagger className="footer-links">
