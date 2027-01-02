@@ -8,7 +8,7 @@ import Products from './pages/Products.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
 import Cart from './pages/Cart.jsx'
 import Checkout from './pages/Checkout.jsx'
-import { Login, Register } from './pages/Auth.jsx'
+import { Login, Register, ForgotPassword } from './pages/Auth.jsx'
 import Orders from './pages/Orders.jsx'
 import Admin from './pages/Admin.jsx'
 import PaymentResult from './pages/PaymentResult.jsx'
@@ -272,6 +272,7 @@ export default function App() {
           <Route path="/products/:slug" element={<ProductDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/cart" element={<Protected><Cart /></Protected>} />
           <Route path="/checkout" element={<Protected><Checkout /></Protected>} />
           <Route path="/orders" element={<Protected><Orders /></Protected>} />
